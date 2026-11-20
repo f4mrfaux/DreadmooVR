@@ -42,8 +42,9 @@ be limited to a combination that passes this checklist.
    remain aligned with and rotate together with the base `Small_Boat_Steerwheel`, without lag or
    snapping back. This sync is implemented in M3 but has no live validation yet.
 5. **Throttle:** on entering first-person helm, hold the right hand in a comfortable hip-fire pose
-   for neutral, and keep both hands still through the brief calibration poll (at least 1.4 s,
-   including 0.4 s of stable pose). No axes should be sent during calibration. Move the right hand
+   for neutral, and keep both hands still until the calibration haptic (0.2 s after the home pose
+   is recognized, plus 0.25 s held within 2.5 cm of where the hold began; any larger movement
+   restarts the hold). No axes should be sent during calibration. Move the right hand
    back toward/behind the hip for reverse; return to hip-fire neutral; then move it forward while
    keeping it on the low hip plane for forward. Up/down hand motion and HMD pitch are ignored by the
    throttle axis. Full positive input is reached after about 22 cm of forward travel, matching the
@@ -242,7 +243,8 @@ timed out or accepted input.
 - **Small boat:** confirm the third-person view keeps the game's native stick steering/throttle.
   Switch to the BP_SmallBoat_V2 first-person helm view: left-hand horizontal travel
   steers through IA_BoatMove.X; after calibrating with the right hand in a hip-fire neutral pose,
-  lower the right hand to the hip for reverse or extend it diagonally forward for forward.
+  pull the right hand back about 22 cm for reverse or push it forward at hip height for forward.
+  Hand height is ignored.
   Switching back to third-person must immediately restore the native stick axes. Other boat types
   always keep their native controls.
   Each detent transition requests a short click on the right controller. The transition logs the

@@ -485,6 +485,28 @@ return {
         no_failures(W)
     end,
 
+    test_boat_calibration_waits_for_the_hand_to_stop = function()
+        -- "Hold still" must mean still. A hand still travelling to the hip at 30 cm/s moves only
+        -- 0.5 cm per frame, so a frame-to-frame check would lock neutral mid-motion and leave
+        -- the resting hand already past a throttle threshold.
+        local W = world("None", false)
+        W.set_mode("boat")
+        local start_time = W.t
+        W.right = function(t)
+            local a = math.min(1, (t - start_time) / 2.0)
+            return v(0.2, 1.2, -0.6 + 0.6 * a) -- slides 60 cm back through the home box, then rests
+        end
+        run(W, 1.8)
+        assert(not has(W, "boat control frame locked from home pose"),
+            "calibration does not lock while the right hand is still moving")
+        run(W, 1.0)
+        assert(has(W, "boat control frame locked from home pose"), "calibration locks once the hand rests")
+        local state = { Gamepad = { sThumbLX = 0, sThumbLY = 0 } }
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY == 0, "the resting hand is neutral, not reverse")
+        no_failures(W)
+    end,
+
     test_boat_zero_hmd_tracking_fails_safe_to_neutral = function()
         local W = world("None", false)
         W.set_mode("boat")

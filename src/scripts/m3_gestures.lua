@@ -1060,12 +1060,17 @@ local function step_boat(pawn)
             end)
         end
         boat_calibration_started = boat_calibration_started or clock
-        local prior = boat_calibration_sample
-        local stable = prior ~= nil and math.abs(lx - prior.lx) < 0.025 and math.abs(ly - prior.ly) < 0.025
-            and math.abs(ry - prior.ry) < 0.025
-            and math.abs(rp.Z - prior.rz) < 0.025
-        boat_calibration_sample = { lx = lx, ly = ly, ry = ry, rz = rp.Z }
-        if stable then boat_stable_since = boat_stable_since or clock else boat_stable_since = nil end
+        -- Stillness is measured against the pose where the hold began, not the previous frame:
+        -- at 60-90 Hz a hand still travelling to the hip moves well under 2.5 cm per frame, and a
+        -- frame-to-frame check would lock neutral mid-motion. Any 2.5 cm excursion restarts the hold.
+        local anchor = boat_calibration_sample
+        local stable = anchor ~= nil and math.abs(lx - anchor.lx) < 0.025 and math.abs(ly - anchor.ly) < 0.025
+            and math.abs(ry - anchor.ry) < 0.025
+            and math.abs(rp.Z - anchor.rz) < 0.025
+        if not stable then
+            boat_calibration_sample = { lx = lx, ly = ly, ry = ry, rz = rp.Z }
+            boat_stable_since = clock
+        end
         -- The home pose itself defines neutral. Require a brief stable hold after recognition.
         if clock - boat_calibration_started >= 0.20 and boat_stable_since ~= nil and clock - boat_stable_since >= 0.25 then
             boat_reference_inv = live_reference_inv
