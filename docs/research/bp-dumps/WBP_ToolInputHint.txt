@@ -1,0 +1,102 @@
+# /Game/Dreadmoor/UI/Common/WBP_ToolInputHint
+# file: Dreadmoor/Content/Dreadmoor/UI/Common/WBP_ToolInputHint.uasset
+
+## imported packages (5)
+  /Game/Dreadmoor/Core/Input/Character/IA_SecondaryUse
+  /Game/Dreadmoor/InventoryFramework/Components/BP_HandObjectsVisibilityComponent
+  /Game/Dreadmoor/Localization/ST_UI
+  /Game/Dreadmoor/UI/Common/WBP_InputHint
+  /Game/Dreadmoor/UI/Inventory/WBP_DrdCoreItem
+
+## exports (14)
+  [0] CanvasPanel_29 : CanvasPanel (outer WidgetTree) size=18
+        refs: exp:CanvasPanelSlot_2, name:AreHandObjectsHidden
+  [1] CanvasPanelSlot_0 : CanvasPanelSlot (outer CanvasPanel_29) size=70
+        refs: exp:Destruct, name:CallFunc_GetOwningPlayer_ReturnValue
+  [2] CanvasPanelSlot_2 : CanvasPanelSlot (outer CanvasPanel_29) size=79
+        refs: exp:Destruct, name:CallFunc_IsValid_ReturnValue
+  [9] WBP_DrdCoreItem : WBP_DrdCoreItem_C (outer WidgetTree) size=28
+        refs: exp:CanvasPanelSlot_2
+  [10] WBP_InputHint : WBP_InputHint_C (outer WidgetTree) size=41
+        refs: exp:CanvasPanelSlot_2, exp:SetInputs, obj:/Game/Dreadmoor/Core/Input/Character/IA_SecondaryUse.IA_SecondaryUse, name:bEnabled
+  [11] Default__WBP_ToolInputHint_C : WBP_ToolInputHint_C (outer None) size=15
+  [12] WBP_ToolInputHint_C : WidgetBlueprintGeneratedClass (outer None) super=DrdCommonActivatableWidget size=572
+        refs: exp:WidgetTree, name:bShowIcon, exp:Construct, name:Enhanced Input Action, name:ShipDockingComponent, name:WBP_DrdCoreItem, name:WBP_InputHint, obj:/Script/Dreadmoor.DrdCommonActivatableWidget, exp:ExecuteUbergraph_WBP_ToolInputHint, exp:SetInputs, exp:SetToollItem, exp:Destruct, exp:OnHandObjectsHiddenChangedHandle, name:StructProperty, name:UberGraphFrame, name:K2Node_MakeStruct_Int32Interval, name:None, obj:/Script/Engine.PointerToUberGraphFrame, name:ObjectProperty, obj:/Game/Dreadmoor/UI/Common/WBP_InputHint.WBP_InputHint_C, obj:/Game/Dreadmoor/UI/Inventory/WBP_DrdCoreItem.WBP_DrdCoreItem_C, name:CallFunc_GetComponentByClass_ReturnValue, obj:/Script/Dreadmoor.DrdShipDockingComponent, name:BoolProperty, obj:/Script/EnhancedInput.InputAction, name:ExecuteUbergraph_WBP_ToolInputHint, name:OnHandObjectsHiddenChangedHandle, name:Destruct, name:SetToollItem, name:SetInputs, name:Construct, obj:/Script/CoreUObject.Object, name:Engine, exp:Default__WBP_ToolInputHint_C, name:BlueprintType
+  [13] WidgetTree : WidgetTree (outer WBP_ToolInputHint_C) size=10
+
+## function Construct  flags=0x08020808
+  L0000: WBP_ToolInputHint_C.ExecuteUbergraph_WBP_ToolInputHint(10)
+  L000F: return
+
+## function Destruct  flags=0x08020808
+  L0000: WBP_ToolInputHint_C.ExecuteUbergraph_WBP_ToolInputHint(787)
+  L000F: return
+
+## function ExecuteUbergraph_WBP_ToolInputHint  flags=0x00808001
+  L0000: goto computed(EntryPoint)
+  L000A: UserWidget.Construct()
+  L0014: self.WBP_InputHint.self.EnhancedInputAction = self.Enhanced Input Action
+  L003D: self.WBP_DrdCoreItem.SetVisibility(1)
+  L0063: CallFunc_GetOwningPlayer_ReturnValue = GetOwningPlayer()
+  L007B: CallFunc_GetComponentByClass_ReturnValue = CallFunc_GetOwningPlayer_ReturnValue.Actor.GetComponentByClass(BP_HandObjectsVisibilityComponent_C)
+  L00AE: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(CallFunc_GetComponentByClass_ReturnValue)
+  L00CB: if not (CallFunc_IsValid_ReturnValue) goto L058F
+  L00D9: CallFunc_GetOwningPlayer_ReturnValue = GetOwningPlayer()
+  L00F1: CallFunc_GetComponentByClass_ReturnValue = CallFunc_GetOwningPlayer_ReturnValue.Actor.GetComponentByClass(BP_HandObjectsVisibilityComponent_C)
+  L0124: bind(K2Node_CreateDelegate_OutputDelegate_1, self, 'OnHandObjectsHiddenChangedHandle')
+  L013B: CallFunc_GetComponentByClass_ReturnValue.self.OnHandObjectsHiddenChanged += K2Node_CreateDelegate_OutputDelegate_1
+  L0164: OnHandObjectsHiddenChangedHandle()
+  L0172: goto L058F
+  L0177: if not (K2Node_CustomEvent_bEnabled) goto L058F
+  L0185: self.WBP_InputHint.self.EnhancedInputAction = K2Node_CustomEvent_EnhancedInputAction
+  L01AE: self.WBP_InputHint.SetText(K2Node_CustomEvent_Text)
+  L01DB: goto L058F
+  L01E0: self.WBP_DrdCoreItem.SetInventoryItem(K2Node_CustomEvent_InItem)
+  L020D: Temp_byte_Variable = 2
+  L0221: Temp_byte_Variable_3 = 4
+  L0235: Temp_bool_Variable_1 = K2Node_CustomEvent_bShowIcon
+  L0248: self.WBP_DrdCoreItem.SetVisibility(switch(Temp_bool_Variable_1){false: Temp_byte_Variable; true: Temp_byte_Variable_3; default: K2Node_Select_Default})
+  L02A1: K2Node_MakeStruct_Int32Interval.Min = 0
+  L02C1: K2Node_MakeStruct_Int32Interval.Max = 0
+  L02E1: self.WBP_DrdCoreItem.SetUpgrade(K2Node_MakeStruct_Int32Interval)
+  L030E: goto L058F
+  L0313: UserWidget.Destruct()
+  L031D: CallFunc_GetOwningPlayer_ReturnValue_1 = GetOwningPlayer()
+  L0335: CallFunc_GetComponentByClass_ReturnValue_1 = CallFunc_GetOwningPlayer_ReturnValue_1.Actor.GetComponentByClass(BP_HandObjectsVisibilityComponent_C)
+  L0368: CallFunc_IsValid_ReturnValue_1 = KismetSystemLibrary.IsValid(CallFunc_GetComponentByClass_ReturnValue_1)
+  L0385: if not (CallFunc_IsValid_ReturnValue_1) goto L058F
+  L0393: bind(K2Node_CreateDelegate_OutputDelegate, self, 'OnHandObjectsHiddenChangedHandle')
+  L03AA: CallFunc_GetOwningPlayer_ReturnValue_1 = GetOwningPlayer()
+  L03C2: CallFunc_GetComponentByClass_ReturnValue_1 = CallFunc_GetOwningPlayer_ReturnValue_1.Actor.GetComponentByClass(BP_HandObjectsVisibilityComponent_C)
+  L03F5: CallFunc_GetComponentByClass_ReturnValue_1.self.OnHandObjectsHiddenChanged -= K2Node_CreateDelegate_OutputDelegate
+  L041E: goto L058F
+  L0423: CallFunc_GetOwningPlayer_ReturnValue_2 = GetOwningPlayer()
+  L043B: CallFunc_GetComponentByClass_ReturnValue_2 = CallFunc_GetOwningPlayer_ReturnValue_2.Actor.GetComponentByClass(BP_HandObjectsVisibilityComponent_C)
+  L046E: CallFunc_IsValid_ReturnValue_2 = KismetSystemLibrary.IsValid(CallFunc_GetComponentByClass_ReturnValue_2)
+  L048B: if not (CallFunc_IsValid_ReturnValue_2) goto L058F
+  L0499: Temp_byte_Variable_1 = 1
+  L04AD: Temp_byte_Variable_2 = 4
+  L04C1: CallFunc_GetOwningPlayer_ReturnValue_2 = GetOwningPlayer()
+  L04D9: CallFunc_GetComponentByClass_ReturnValue_2 = CallFunc_GetOwningPlayer_ReturnValue_2.Actor.GetComponentByClass(BP_HandObjectsVisibilityComponent_C)
+  L050C: CallFunc_GetComponentByClass_ReturnValue_2.AreHandObjectsHidden(CallFunc_AreHandObjectsHidden_bHidden)
+  L0539: Temp_bool_Variable = CallFunc_AreHandObjectsHidden_bHidden
+  L054C: SetVisibility(switch(Temp_bool_Variable){false: Temp_byte_Variable_2; true: Temp_byte_Variable_1; default: K2Node_Select_Default_1})
+  L058F: return
+
+## function OnHandObjectsHiddenChangedHandle  flags=0x0C000000
+  L0000: WBP_ToolInputHint_C.ExecuteUbergraph_WBP_ToolInputHint(1059)
+  L000F: return
+
+## function SetInputs  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_Index = Index
+  L0012: frame.K2Node_CustomEvent_bEnabled = bEnabled
+  L0024: frame.K2Node_CustomEvent_EnhancedInputAction = EnhancedInputAction
+  L0036: frame.K2Node_CustomEvent_Text = Text
+  L0048: WBP_ToolInputHint_C.ExecuteUbergraph_WBP_ToolInputHint(375)
+  L0057: return
+
+## function SetToollItem  flags=0x0C400000
+  L0000: frame.K2Node_CustomEvent_bShowIcon = bShowIcon
+  L0012: frame.K2Node_CustomEvent_InItem = InItem
+  L0024: WBP_ToolInputHint_C.ExecuteUbergraph_WBP_ToolInputHint(480)
+  L0033: return

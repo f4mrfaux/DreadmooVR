@@ -1,0 +1,59 @@
+# /Game/Dreadmoor/Core/Features/InteractableContainers/Furniture/GAS/GA_DrawerInteraction
+# file: Dreadmoor/Content/Dreadmoor/Core/Features/InteractableContainers/Furniture/GAS/GA_DrawerInteraction.uasset
+
+## imported packages (1)
+  /Game/Dreadmoor/Core/Features/InteractableContainers/Furniture/BP_InteractableDrawer_Base
+
+## exports (5)
+  [0] GA_DrawerInteraction_C : BlueprintGeneratedClass (outer None) super=DrdGameplayAbility size=309
+  [4] Default__GA_DrawerInteraction_C : GA_DrawerInteraction_C (outer None) size=54
+        refs: exp:HasAnyLockpick, name:IFP.Items.Type.Consumables.Lockpick.Crude, name:IFP.Items.Type.Consumables.Lockpick.Master, name:IFP.Items.Type.Consumables.Lockpick.Standard, name:GAS.Character.IsInteracting
+
+## function ExecuteUbergraph_GA_DrawerInteraction  flags=0x00808001
+  L0000: goto computed(EntryPoint)
+  L000A: K2_EndAbility()
+  L0018: goto L009E
+  L001D: K2Node_DynamicCast_AsBP_Interactable_Drawer_Base = cast<BP_InteractableDrawer_Base_C>(K2Node_Event_EventData.Target)
+  L004A: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Interactable_Drawer_Base
+  L0067: if not (K2Node_DynamicCast_bSuccess) goto L009E
+  L0075: K2Node_DynamicCast_AsBP_Interactable_Drawer_Base.SwitchOpenState()
+  L0099: goto L000A
+  L009E: return
+
+## function HasAnyLockpick  flags=0x1CC20000
+  L0000: push L02E4
+  L0005: CallFunc_GetActorInfo_ReturnValue = GameplayAbility.GetActorInfo()
+  L0021: K2Node_DynamicCast_AsI_Inventory = iface<I_Inventory>(CallFunc_GetActorInfo_ReturnValue.PlayerController)
+  L004E: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsI_Inventory
+  L006B: if not (K2Node_DynamicCast_bSuccess) goto L027A
+  L0079: K2Node_DynamicCast_AsI_Inventory.GetInventoryComponent(CallFunc_GetInventoryComponent_Component)
+  L00A7: Temp_int_Loop_Counter_Variable = 0
+  L00BE: Temp_int_Array_Index_Variable = 0
+  L00D5: CallFunc_BreakGameplayTagContainer_GameplayTags = []
+  L00E0: BlueprintGameplayTagLibrary.BreakGameplayTagContainer(self.ItemsToCheck, CallFunc_BreakGameplayTagContainer_GameplayTags)
+  L00FC: CallFunc_Array_Length_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_Length(CallFunc_BreakGameplayTagContainer_GameplayTags)
+  L0137: CallFunc_Less_IntInt_ReturnValue = Less_IntInt(Temp_int_Loop_Counter_Variable, CallFunc_Array_Length_ReturnValue)
+  L015D: if not (CallFunc_Less_IntInt_ReturnValue) goto L028A
+  L016B: Temp_int_Array_Index_Variable = Temp_int_Loop_Counter_Variable
+  L0186: push L029A
+  L018B: CallFunc_BreakGameplayTagContainer_GameplayTags = []
+  L0196: BlueprintGameplayTagLibrary.BreakGameplayTagContainer(self.ItemsToCheck, CallFunc_BreakGameplayTagContainer_GameplayTags)
+  L01B2: Default__KismetArrayLibrary.KismetArrayLibrary.Array_Get(CallFunc_BreakGameplayTagContainer_GameplayTags, Temp_int_Array_Index_Variable, CallFunc_Array_Get_Item)
+  L01ED: CallFunc_GetItemsByType_ReturnValue = CallFunc_GetInventoryComponent_Component.AC_Inventory.GetItemsByType(CallFunc_Array_Get_Item, -1)
+  L022D: CallFunc_Array_IsNotEmpty_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_IsNotEmpty(CallFunc_GetItemsByType_ReturnValue)
+  L0260: if not (CallFunc_Array_IsNotEmpty_ReturnValue) pop-flow
+  L026A: bOut = true
+  L0275: goto L02E4
+  L027A: CallFunc_GetInventoryComponent_Component = null
+  L0285: goto L00A7
+  L028A: bOut = false
+  L0295: goto L02E4
+  L029A: CallFunc_Add_IntInt_ReturnValue = Add_IntInt(Temp_int_Loop_Counter_Variable, 1)
+  L02C4: Temp_int_Loop_Counter_Variable = CallFunc_Add_IntInt_ReturnValue
+  L02DF: goto L00D5
+  L02E4: return
+
+## function K2_ActivateAbilityFromEvent  flags=0x08480800
+  L0000: frame.K2Node_Event_EventData = EventData
+  L0012: GA_DrawerInteraction_C.ExecuteUbergraph_GA_DrawerInteraction(29)
+  L0021: return

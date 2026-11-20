@@ -1,0 +1,56 @@
+# /Game/Dreadmoor/Core/Features/Ship/BoatCrane/BP_SecondLever
+# file: Dreadmoor/Content/Dreadmoor/Core/Features/Ship/BoatCrane/BP_SecondLever.uasset
+
+## imported packages (8)
+  /Engine/BasicShapes/BasicShapeMaterial
+  /Engine/BasicShapes/Cube
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Lever/dm_demo_lever_armature
+  /Game/Dreadmoor/Core/Features/Ship/BoatCrane/Abp/ABP_LeverSecond
+  /Game/Dreadmoor/Localization/ST_GameplayTags
+  /Game/Dreadmoor/Localization/ST_ObjectDispalyNames
+  /Game/Dreadmoor/UI/Atlases/Icons/Frames/SPR_IcCompassUnknown002
+  /Game/Dreadmoor/UI/Common/WBP_CUI_InteractionInfo
+
+## exports (17)
+  [0] BP_SecondLever_C : BlueprintGeneratedClass (outer None) super=Actor size=684
+  [1] Default__BP_SecondLever_C : BP_SecondLever_C (outer None) size=22
+        refs: name:GameEntityStatuses.Ship.PulledOutOfWater
+  [2] DrdActorTag_GEN_VARIABLE : DrdActorTagComponent (outer BP_SecondLever_C) size=41
+        refs: name:GameEntities.Interactable.BoatCrane
+  [3] DrdInteractable_GEN_VARIABLE : DrdInteractableComponent (outer BP_SecondLever_C) size=132
+        refs: exp:DrdInteractable_GEN_VARIABLE, name:GA_SecondLevelStart_C, exp:OnPreSave, exp:PostLoadInitializationBlank, obj:/Game/Dreadmoor/UI/Atlases/Icons/Frames/SPR_IcCompassUnknown002.SPR_IcCompassUnknown002, obj:/Game/Dreadmoor/UI/Common/WBP_CUI_InteractionInfo.WBP_CUI_InteractionInfo_C
+  [8] DefaultSceneRoot_GEN_VARIABLE : SceneComponent (outer BP_SecondLever_C) size=10
+  [9] SCS_Node_0 : SCS_Node (outer SimpleConstructionScript_0) size=54
+        refs: obj:/Script/Engine.SceneComponent, exp:DefaultSceneRoot_GEN_VARIABLE, exp:SCS_Node_4, exp:SCS_Node_6, name:DefaultSceneRoot
+  [10] SCS_Node_1 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Dreadmoor.DrdActorTagComponent, exp:DrdActorTag_GEN_VARIABLE, name:DrdActorTag
+  [11] SCS_Node_2 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Dreadmoor.DrdInteractableComponent, exp:DrdInteractable_GEN_VARIABLE, name:DrdInteractable
+  [12] SCS_Node_4 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.SkeletalMeshComponent, exp:dm_demo_lever_armature_GEN_VARIABLE, name:dm_demo_lever_armature
+  [13] SCS_Node_6 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:collision_GEN_VARIABLE, name:collision
+  [14] SimpleConstructionScript_0 : SimpleConstructionScript (outer BP_SecondLever_C) size=50
+        refs: exp:DrdActorTag_GEN_VARIABLE, exp:SCS_Node_0, exp:SCS_Node_2, exp:SCS_Node_1, exp:ExecuteUbergraph_BP_SecondLever, exp:SCS_Node_4, exp:SCS_Node_6
+  [15] dm_demo_lever_armature_GEN_VARIABLE : SkeletalMeshComponent (outer BP_SecondLever_C) size=24
+        refs: obj:/Game/Dreadmoor/Core/Features/Ship/BoatCrane/Abp/ABP_LeverSecond.ABP_LeverSecond_C, obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Lever/dm_demo_lever_armature.dm_demo_lever_armature
+  [16] collision_GEN_VARIABLE : StaticMeshComponent (outer BP_SecondLever_C) size=65
+        refs: obj:/Engine/BasicShapes/Cube.<7a0de0d40eda6c16>, obj:/Engine/BasicShapes/BasicShapeMaterial.<0c7bc1162118fbb9>
+
+## function ExecuteUbergraph_BP_SecondLever  flags=0x00008001
+  L0000: goto computed(EntryPoint)
+  L000A: goto L0014
+  L000F: goto L0014
+  L0014: return
+
+## function OnPreSave  flags=0x0C020800
+  L0000: BP_SecondLever_C.ExecuteUbergraph_BP_SecondLever(15)
+  L000F: return
+
+## function PostLoadInitialization  flags=0x0C020800
+  L0000: BP_SecondLever_C.ExecuteUbergraph_BP_SecondLever(10)
+  L000F: return
+
+## function PostLoadInitializationBlank  flags=0x0C020800
+  L0000: BP_SecondLever_C.ExecuteUbergraph_BP_SecondLever(20)
+  L000F: return

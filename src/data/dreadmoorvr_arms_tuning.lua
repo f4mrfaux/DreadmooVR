@@ -47,5 +47,6 @@ return {
         boat_throttle_release_m = 0.025,                    -- return to neutral inside this range
         boat_throttle_turnaround_m = 0.08,                  -- cross through neutral to change direction
         boat_throttle_reverse_enter_m = 0.22,               -- deliberate pull toward/behind the hip for reverse
+        boat_throttle_full_m = 0.22,                        -- full forward input at about the left hand's full-steer travel, on the hip-level plane
     },
 }

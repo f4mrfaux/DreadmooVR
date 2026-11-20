@@ -248,3 +248,23 @@ the rod gesture axes. It also needs a headset retest.
 OBS samples and the full runtime excerpt referenced above remain in the local `artifacts/` folder;
 they are intentionally not part of the source commit. The updated cooked boat Blueprint dump is
 tracked at `docs/research/bp-dumps/BP_SmallBoat_V2-build-26786104.txt`.
+
+## Throttle check-in and hip-plane refinement
+
+The previous throttle reference projected hand travel onto the full HMD forward vector. That
+captured head pitch and roll as well as yaw, so a downward/upward hand movement could contribute to
+forward/reverse travel. The current implementation instead rotates the right-hand displacement
+through the yaw-only frame captured at the recognized helm home and reads only fore/aft Z. Vertical
+hand travel is logged as `hand_drop` but does not affect throttle sign or magnitude. Later HMD turns
+and pitch changes do not rotate the locked throttle axis.
+
+The full-forward threshold is now 0.22 m, matching the default left-hand full-steer travel. The
+right hand stays at the hip-level plane while fore/aft motion controls acceleration; reverse still
+requires a deliberate 0.22 m pullback in the live tuning file, crosses through neutral to change
+direction, and holds each candidate for 250 ms. Neutral check-ins report the measured hand drop
+and haptic once after a steady return, without adapting the locked references. Pose jumps above
+4 m/s still fail safe to neutral and require a fresh home-pose calibration.
+
+The local boat harness was updated to cover height-only motion, low-plane forward travel, the 22 cm
+full-input point, and unchanged throttle during combined HMD pitch/yaw movement. These are logic
+checks only; headset validation is still required for physical comfort and actual boat response.

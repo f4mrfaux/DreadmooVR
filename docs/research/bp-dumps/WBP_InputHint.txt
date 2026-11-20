@@ -1,0 +1,150 @@
+# /Game/Dreadmoor/UI/Common/WBP_InputHint
+# file: Dreadmoor/Content/Dreadmoor/UI/Common/WBP_InputHint.uasset
+
+## imported packages (7)
+  /Game/Dreadmoor/Audio/SFX/UI/SWAVE_Ui_Click_Cue
+  /Game/Dreadmoor/Audio/SFX/UI/SWAVE_Ui_Hover_Cue
+  /Game/Dreadmoor/UI/Atlases/WindowUI/Frames/SPR_BtHotkey001_Default
+  /Game/Dreadmoor/UI/Fonts/Font_NotoSans
+  /Game/Dreadmoor/UI/Materials/MT_FontBlurredOutline
+  /Game/Dreadmoor/UI/Materials/M_UI_ImageTint
+  /Game/Dreadmoor/UI/Textures/MainMenu/T_HintHoverBg
+
+## exports (31)
+  [0] Button : Button (outer WidgetTree) size=54
+        refs: obj:/Game/Dreadmoor/UI/Textures/MainMenu/T_HintHoverBg.T_HintHoverBg, exp:CanvasPanelSlot_4
+  [1] CanvasPanel_0 : CanvasPanel (outer WidgetTree) size=22
+        refs: exp:CanvasPanelSlot_0, exp:CanvasPanelSlot_3, exp:CanvasPanelSlot_4
+  [2] CanvasPanelSlot_0 : CanvasPanelSlot (outer CanvasPanel_0) size=17
+        refs: name:Color
+  [3] CanvasPanelSlot_3 : CanvasPanelSlot (outer CanvasPanel_0) size=52
+        refs: exp:CanvasPanelSlot_0, name:CommonActionWidget
+  [4] CanvasPanelSlot_4 : CanvasPanelSlot (outer CanvasPanel_0) size=54
+        refs: exp:CanvasPanelSlot_0, name:bHighlight
+  [5] ComponentDelegateBinding_0 : ComponentDelegateBinding (outer WBP_InputHint_C) size=62
+        refs: name:Button, name:OnHovered, exp:CanvasPanelSlot_4, name:OnClicked, exp:CanvasPanelSlot_3
+  [6] CommonActionWidget : DrdCommonActionWidget (outer WidgetTree) size=16
+        refs: exp:PanelSlot_0, exp:CanvasPanelSlot_0
+  [19] HorizontalBox_0 : HorizontalBox (outer WidgetTree) size=25
+        refs: exp:HorizontalBoxSlot_3, exp:HorizontalBoxSlot_1, exp:CanvasPanelSlot_0
+  [20] HorizontalBoxSlot_1 : HorizontalBoxSlot (outer HorizontalBox_0) size=16
+        refs: exp:HorizontalBox_0, name:EnhancedInputAction
+  [21] HorizontalBoxSlot_3 : HorizontalBoxSlot (outer HorizontalBox_0) size=14
+        refs: exp:HorizontalBox_0, name:DoubleProperty
+  [22] HoverImage : Image (outer WidgetTree) size=29
+        refs: obj:/Game/Dreadmoor/UI/Textures/MainMenu/T_HintHoverBg.T_HintHoverBg, exp:CanvasPanelSlot_3
+  [23] PanelSlot_0 : PanelSlot (outer RetainerBoxTint) size=14
+        refs: exp:RetainerBoxTint, name:BorderSprite
+  [24] RetainerBoxTint : RetainerBox (outer WidgetTree) size=24
+        refs: obj:/Game/Dreadmoor/UI/Materials/M_UI_ImageTint.M_UI_ImageTint, exp:PanelSlot_0, name:Engine
+  [25] SizeBox_0 : SizeBox (outer WidgetTree) size=21
+        refs: exp:SizeBoxSlot_0, exp:HorizontalBoxSlot_3
+  [26] SizeBoxSlot_0 : SizeBoxSlot (outer SizeBox_0) size=14
+        refs: exp:SizeBox_0, name:CustomSize
+  [27] TextBlock : TextBlock (outer WidgetTree) size=110
+        refs: exp:CanvasPanelSlot_3, obj:/Game/Dreadmoor/UI/Fonts/Font_NotoSans.Font_NotoSans, exp:Get_TextBlock_ColorAndOpacity, obj:/Game/Dreadmoor/UI/Materials/MT_FontBlurredOutline.MT_FontBlurredOutline, name:CondensedBold, exp:HorizontalBoxSlot_1, exp:CanvasPanelSlot_0
+  [28] Default__WBP_InputHint_C : WBP_InputHint_C (outer None) size=100
+        refs: obj:/Game/Dreadmoor/UI/Atlases/WindowUI/Frames/SPR_BtHotkey001_Default.SPR_BtHotkey001_Default
+  [29] WBP_InputHint_C : WidgetBlueprintGeneratedClass (outer None) super=UserWidget size=1994
+        refs: exp:WidgetTree, exp:ExecuteUbergraph_WBP_InputHint, name:ColorAndOpacity, name:Get_TextBlock_ColorAndOpacity, exp:Get_HoverImage_Visibility, name:Visibility, name:Get_HoverImage_Visibility, exp:ComponentDelegateBinding_0, name:CallFunc_BooleanAND_ReturnValue, exp:HorizontalBox_0, name:FallbackMappingContext, name:bHighlight, name:HighlightedColor, name:CustomSize, name:HoverColor, name:NormalColor, name:OnClickBtn, name:HasButton, name:EnhancedInputAction, name:Text, name:BorderSprite, name:ImageSize, name:Button, name:CommonActionWidget, name:HoverImage, name:RetainerBoxTint, name:TextBlock, obj:/Script/UMG.UserWidget, exp:Get_TextBlock_ColorAndOpacity, exp:SetIsHighlighted, exp:IsEnabled, exp:SetText, exp:SetEnabled, exp:PreConstruct, exp:BndEvt__WBP_InputHint_Button_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature, exp:BndEvt__WBP_InputHint_Button_K2Node_ComponentBoundEvent_1_OnButtonHoverEvent__DelegateSignature, exp:SetInputAction, exp:OnClickBtn__DelegateSignature, exp:HorizontalBoxSlot_1, name:StructProperty, name:UberGraphFrame, name:None, obj:/Script/Engine.PointerToUberGraphFrame, name:ObjectProperty, obj:/Script/UMG.TextBlock, obj:/Script/UMG.SizeBox, obj:/Script/UMG.RetainerBox, obj:/Script/UMG.Image, obj:/Script/UMG.HorizontalBox, obj:/Script/Dreadmoor.DrdCommonActionWidget, obj:/Script/UMG.Button, exp:CanvasPanelSlot_4, obj:/Script/CoreUObject.Vector2D, obj:/Script/Paper2D.PaperSprite, name:TextProperty, obj:/Script/EnhancedInput.InputAction, name:BoolProperty, name:MulticastInlineDelegateProperty, exp:PanelSlot_0, obj:/Script/SlateCore.SlateColor
+  [30] WidgetTree : WidgetTree (outer WBP_InputHint_C) size=10
+        refs: name:bIsEnabled
+
+## function BndEvt__WBP_InputHint_Button_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature  flags=0x08000000
+  L0000: WBP_InputHint_C.ExecuteUbergraph_WBP_InputHint(171)
+  L000F: return
+
+## function BndEvt__WBP_InputHint_Button_K2Node_ComponentBoundEvent_1_OnButtonHoverEvent__DelegateSignature  flags=0x08000000
+  L0000: WBP_InputHint_C.ExecuteUbergraph_WBP_InputHint(255)
+  L000F: return
+
+## function ExecuteUbergraph_WBP_InputHint  flags=0x00008001
+  L0000: goto computed(EntryPoint)
+  L000A: SetText(self.Text)
+  L0021: if not (self.HasButton) goto L005A
+  L002F: self.Button.SetVisibility(0)
+  L0055: goto L02A1
+  L005A: self.Button.SetVisibility(1)
+  L0080: self.HoverImage.SetVisibility(1)
+  L00A6: goto L02A1
+  L00AB: self.OnClickBtn.Broadcast()
+  L00BE: Default__GameplayStatics.GameplayStatics.PlaySound2D(self, SWAVE_Ui_Click_Cue, 1, 1, 0, null, null, true)
+  L00FA: goto L02A1
+  L00FF: Default__GameplayStatics.GameplayStatics.PlaySound2D(self, SWAVE_Ui_Hover_Cue, 1, 1, 0, null, null, true)
+  L013B: goto L02A1
+  L0140: if not (self.CustomSize) goto L000A
+  L014E: BreakVector2D(self.ImageSize, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y)
+  L0173: CallFunc_SetHeightOverride_InHeightOverride_ImplicitCast = CallFunc_BreakVector2D_Y
+  L0190: self.SizeBox_0.SizeBox.SetHeightOverride(CallFunc_SetHeightOverride_InHeightOverride_ImplicitCast)
+  L01B9: BreakVector2D(self.ImageSize, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y)
+  L01DE: CallFunc_SetWidthOverride_InWidthOverride_ImplicitCast = CallFunc_BreakVector2D_X
+  L01FB: self.SizeBox_0.SizeBox.SetWidthOverride(CallFunc_SetWidthOverride_InWidthOverride_ImplicitCast)
+  L0224: goto L000A
+  L0229: self.EnhancedInputAction = K2Node_CustomEvent_EnhancedInputAction
+  L023C: self.CommonActionWidget.SetEnhancedInputAction(self.EnhancedInputAction)
+  L0269: goto L0140
+  L026E: self.CommonActionWidget.DrdCommonActionWidget.SetFallbackMappingContext(self.FallbackMappingContext)
+  L0297: goto L023C
+  L029C: goto L026E
+  L02A1: return
+
+## function Get_HoverImage_Visibility  flags=0x1C420000
+  L0000: CallFunc_IsHovered_ReturnValue = self.Button.IsHovered()
+  L002E: if not (CallFunc_IsHovered_ReturnValue) goto L0055
+  L003C: ReturnValue = 0
+  L0050: goto L0069
+  L0055: ReturnValue = 1
+  L0069: return ReturnValue
+
+## function Get_TextBlock_ColorAndOpacity  flags=0x1CC20000
+  L0000: CallFunc_IsHovered_ReturnValue = self.Button.IsHovered()
+  L002E: CallFunc_BooleanAND_ReturnValue = BooleanAND(self.HasButton, CallFunc_IsHovered_ReturnValue)
+  L0054: if not (CallFunc_BooleanAND_ReturnValue) goto L0082
+  L0062: ReturnValue = self.HoverColor
+  L007D: goto L00DC
+  L0082: Temp_bool_Variable = self.bHighlight
+  L0095: ReturnValue = switch(Temp_bool_Variable){false: self.NormalColor; true: self.HighlightedColor; default: K2Node_Select_Default}
+  L00DC: return ReturnValue
+
+## function IsEnabled  flags=0x1C420000
+  L0000: bEnabled = self.bEnabled
+  L0013: return
+
+## function OnClickBtn__DelegateSignature  flags=0x0C120000
+  L0000: return
+
+## function PreConstruct  flags=0x08020808
+  L0000: frame.K2Node_Event_IsDesignTime = IsDesignTime
+  L0012: WBP_InputHint_C.ExecuteUbergraph_WBP_InputHint(668)
+  L0021: return
+
+## function SetEnabled  flags=0x0C820000
+  L0000: self.bEnabled = bIsEnabled
+  L0013: CallFunc_SelectColor_ReturnValue_1 = SelectColor(LinearColor{1, 1, 1, 1}, LinearColor{0.321281, 0.321281, 0.34375, 1}, bIsEnabled)
+  L007C: CallFunc_GetEffectMaterial_ReturnValue = self.RetainerBoxTint.RetainerBox.GetEffectMaterial()
+  L00A6: CallFunc_GetEffectMaterial_ReturnValue.MaterialInstanceDynamic.SetVectorParameterValue('Color', CallFunc_SelectColor_ReturnValue_1)
+  L00DC: CallFunc_SelectColor_ReturnValue = SelectColor(LinearColor{0.552012, 0.552012, 0.577581, 1}, LinearColor{0.208637, 0.208637, 0.223228, 1}, bIsEnabled)
+  L0145: K2Node_MakeStruct_SlateColor.SpecifiedColor = CallFunc_SelectColor_ReturnValue
+  L0169: K2Node_MakeStruct_SlateColor.ColorUseRule = 0
+  L0186: self.TextBlock.TextBlock.SetColorAndOpacity(K2Node_MakeStruct_SlateColor)
+  L01AF: return
+
+## function SetInputAction  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_EnhancedInputAction = EnhancedInputAction
+  L0012: WBP_InputHint_C.ExecuteUbergraph_WBP_InputHint(553)
+  L0021: return
+
+## function SetIsHighlighted  flags=0x0C820000
+  L0000: self.bHighlight = bHighlight
+  L0013: CallFunc_Get_TextBlock_ColorAndOpacity_ReturnValue = Get_TextBlock_ColorAndOpacity()
+  L0033: self.TextBlock.TextBlock.SetColorAndOpacity(CallFunc_Get_TextBlock_ColorAndOpacity_ReturnValue)
+  L005C: return
+
+## function SetText  flags=0x0C020000
+  L0000: CallFunc_TextIsEmpty_ReturnValue = KismetTextLibrary.TextIsEmpty(Text)
+  L001D: if not (CallFunc_TextIsEmpty_ReturnValue) goto L0056
+  L002B: self.TextBlock.SetVisibility(1)
+  L0051: goto L00A9
+  L0056: self.TextBlock.SetVisibility(3)
+  L007C: self.TextBlock.SetText(Text)
+  L00A9: return

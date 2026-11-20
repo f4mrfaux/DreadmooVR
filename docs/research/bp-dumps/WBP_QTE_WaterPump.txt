@@ -1,0 +1,360 @@
+# /Game/Dreadmoor/Core/Features/QTE/WaterPump/WBP_QTE_WaterPump
+# file: Dreadmoor/Content/Dreadmoor/Core/Features/QTE/WaterPump/WBP_QTE_WaterPump.uasset
+
+## imported packages (9)
+  /Game/Dreadmoor/Core/Features/ActionPlayer/BP_ActionPlayer
+  /Game/Dreadmoor/Core/Features/PlayerCharacter/BP_PlayerCharacter
+  /Game/Dreadmoor/Core/Features/UpgradeDock/Components/BP_SlotTracerComponent
+  /Game/Dreadmoor/Core/Input/Globals/IA_Back
+  /Game/Dreadmoor/Core/Input/QTE/IA_QTE_Axis
+  /Game/Dreadmoor/Core/Input/QTE/IA_QTE_GamepadPull
+  /Game/Dreadmoor/Core/Input/QTE/IMC_QTE_WaterPump
+  /Game/Dreadmoor/Localization/ST_UI
+  /Game/Dreadmoor/UI/Common/WBP_InputHint
+
+## exports (32)
+  [0] CanvasPanel_23 : CanvasPanel (outer WidgetTree) size=14
+        refs: name:ActionValue
+  [1] CanvasPanelSlot_0 : CanvasPanelSlot (outer CanvasPanel_23) size=79
+        refs: exp:BP_OnActivated, name:CallFunc_Divide_DoubleDouble_ReturnValue
+  [2] EnhancedInputActionDelegateBinding_0 : EnhancedInputActionDelegateBinding (outer WBP_QTE_WaterPump_C) size=70
+        refs: exp:ApplyGamepadHandPull, obj:/Game/Dreadmoor/Core/Input/QTE/IA_QTE_GamepadPull.IA_QTE_GamepadPull, exp:EnhancedInputActionDelegateBinding_0, obj:/Game/Dreadmoor/Core/Input/QTE/IA_QTE_Axis.IA_QTE_Axis, name:As BP Player Character
+  [24] HorizontalBox_0 : HorizontalBox (outer WidgetTree) size=22
+        refs: exp:HorizontalBoxSlot_6, exp:HorizontalBoxSlot_0, name:ActionValue
+  [25] HorizontalBoxSlot_0 : HorizontalBoxSlot (outer HorizontalBox_0) size=14
+        refs: exp:HorizontalBox_0, name:CallFunc_FMax_ReturnValue
+  [26] HorizontalBoxSlot_6 : HorizontalBoxSlot (outer HorizontalBox_0) size=14
+        refs: exp:HorizontalBox_0, name:CallFunc_FInterpTo_Constant_ReturnValue
+  [27] WBP_InputHint_Direction : WBP_InputHint_C (outer WidgetTree) size=43
+        refs: exp:EnhancedInputActionDelegateBinding_0, exp:HandleHandPullInputMethodChanged, obj:/Game/Dreadmoor/Core/Input/QTE/IA_QTE_Axis.IA_QTE_Axis, name:CallFunc_FClamp_Value_ImplicitCast
+  [28] WBP_InputHint_Exit : WBP_InputHint_C (outer WidgetTree) size=38
+        refs: exp:EnhancedInputActionDelegateBinding_0, exp:BP_OnActivated, obj:/Game/Dreadmoor/Core/Input/Globals/IA_Back.IA_Back, name:CallFunc_FClamp_ReturnValue
+  [29] Default__WBP_QTE_WaterPump_C : WBP_QTE_WaterPump_C (outer None) size=90
+        refs: obj:/Game/Dreadmoor/Core/Input/QTE/IMC_QTE_WaterPump.IMC_QTE_WaterPump
+  [30] WBP_QTE_WaterPump_C : WidgetBlueprintGeneratedClass (outer None) super=DrdCommonActivatableWidget size=1850
+        refs: exp:WidgetTree, exp:EnhancedInputActionDelegateBinding_0, name:bGamepadPullReturning, exp:OnInitialized, name:MouseTakeoverThreshold, name:MouseTakeoverAccum, name:bGamepadPullNeedsNeutral, name:GamepadReturnDuration, name:GamepadPullDuration, name:bGamepadPullActive, name:GamepadPullCurrent, name:GamepadPullTarget, name:bSuccess, name:ReturnSpeedMult, name:bFinishingQTE, name:PercentToFinish, name:As BP Player Character, name:OnEventTriggered, name:OnFinished, name:WBP_InputHint_Direction, name:WBP_InputHint_Exit, obj:/Script/Dreadmoor.DrdCommonActivatableWidget, exp:SetGamepadHandPullTarget, exp:TryMouseTakeover, exp:IsGamepadPullStickOutsideDeadZone, exp:ResetGamepadHandPull, exp:TickGamepadHandPull, exp:HandleHandPullInputMethodChanged, exp:RefreshGamepadHandPullHint, exp:ApplyGamepadHandPull, exp:BP_OnHandleBackAction, exp:FinishQTE, exp:InpActEvt_IA_QTE_Axis_K2Node_EnhancedInputActionEvent_3, exp:InpActEvt_IA_QTE_GamepadPull_K2Node_EnhancedInputActionEvent_2, exp:InpActEvt_IA_QTE_GamepadPull_K2Node_EnhancedInputActionEvent_1, exp:InpActEvt_IA_QTE_GamepadPull_K2Node_EnhancedInputActionEvent_0, exp:BP_OnActivated, exp:Tick, exp:BP_OnDeactivated, exp:ExecuteUbergraph_WBP_QTE_WaterPump, exp:OnEventTriggered__DelegateSignature, exp:OnFinished__DelegateSignature, name:StructProperty, name:UberGraphFrame, name:CallFunc_GetOwningPlayer_ReturnValue, name:None, obj:/Script/Engine.PointerToUberGraphFrame, name:ObjectProperty, obj:/Game/Dreadmoor/UI/Common/WBP_InputHint.WBP_InputHint_C, name:MulticastInlineDelegateProperty, obj:/Game/Dreadmoor/Core/Features/PlayerCharacter/BP_PlayerCharacter.BP_PlayerCharacter_C, name:DoubleProperty, name:BoolProperty, name:OnFinished__DelegateSignature, name:OnEventTriggered__DelegateSignature, name:ExecuteUbergraph_WBP_QTE_WaterPump, name:BP_OnDeactivated, name:OnInitialized, name:Tick, name:BP_OnActivated
+  [31] WidgetTree : WidgetTree (outer WBP_QTE_WaterPump_C) size=10
+
+## function ApplyGamepadHandPull  flags=0x0C020000
+  L0000: CallFunc_IsActivated_ReturnValue = CommonActivatableWidget.IsActivated()
+  L0014: if not (CallFunc_IsActivated_ReturnValue) goto L037F
+  L0022: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.As BP Player Character)
+  L003F: if not (CallFunc_IsValid_ReturnValue) goto L037F
+  L004D: if not (self.bGamepadPullReturning) goto L0148
+  L005B: CallFunc_FClamp_Value_ImplicitCast = PullAmount
+  L0078: CallFunc_FClamp_ReturnValue = FClamp(CallFunc_FClamp_Value_ImplicitCast, 0, 1)
+  L00AF: CallFunc_SelectFloat_ReturnValue = SelectFloat(0, CallFunc_FClamp_ReturnValue, bReleased)
+  L00E6: self.As BP Player Character.UpdateQTEValue(CallFunc_SelectFloat_ReturnValue)
+  L0113: if not (bReleased) goto L037F
+  L0121: self.bGamepadPullReturning = false
+  L012C: FinishQTE(self.bSuccess)
+  L0143: goto L037F
+  L0148: if not (self.bFinishingQTE) goto L015B
+  L0156: goto L037F
+  L015B: CallFunc_FClamp_Value_ImplicitCast = PullAmount
+  L0178: CallFunc_FClamp_ReturnValue = FClamp(CallFunc_FClamp_Value_ImplicitCast, 0, 1)
+  L01AF: CallFunc_SelectFloat_ReturnValue = SelectFloat(0, CallFunc_FClamp_ReturnValue, bReleased)
+  L01E6: self.As BP Player Character.UpdateQTEValue(CallFunc_SelectFloat_ReturnValue)
+  L0213: CallFunc_FClamp_Value_ImplicitCast = PullAmount
+  L0230: CallFunc_FClamp_ReturnValue = FClamp(CallFunc_FClamp_Value_ImplicitCast, 0, 1)
+  L0267: CallFunc_Not_PreBool_ReturnValue = Not_PreBool(bReleased)
+  L0284: CallFunc_SelectFloat_ReturnValue = SelectFloat(0, CallFunc_FClamp_ReturnValue, bReleased)
+  L02BB: CallFunc_GreaterEqual_DoubleDouble_ReturnValue = GreaterEqual_DoubleDouble(CallFunc_SelectFloat_ReturnValue, self.PercentToFinish)
+  L02E1: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_GreaterEqual_DoubleDouble_ReturnValue, CallFunc_Not_PreBool_ReturnValue)
+  L0307: if not (CallFunc_BooleanAND_ReturnValue) goto L037F
+  L0315: self.bGamepadPullReturning = true
+  L0320: self.bFinishingQTE = true
+  L032B: self.GamepadPullTarget = 0
+  L0346: self.bSuccess = true
+  L0351: self.OnEventTriggered.Broadcast(GameplayTag{'QTE.Event.PreSuccess'})
+  L037F: return
+
+## function BP_OnActivated  flags=0x08080800
+  L0000: WBP_QTE_WaterPump_C.ExecuteUbergraph_WBP_QTE_WaterPump(1633)
+  L000F: return
+
+## function BP_OnDeactivated  flags=0x08080800
+  L0000: WBP_QTE_WaterPump_C.ExecuteUbergraph_WBP_QTE_WaterPump(2536)
+  L000F: return
+
+## function BP_OnHandleBackAction  flags=0x0C480800
+  L0000: if not (self.bFinishingQTE) goto L001E
+  L000E: ReturnValue = true
+  L0019: goto L0065
+  L001E: self.bSuccess = false
+  L0029: self.bFinishingQTE = true
+  L0034: self.bGamepadPullReturning = true
+  L003F: self.GamepadPullTarget = 0
+  L005A: ReturnValue = true
+  L0065: return ReturnValue
+
+## function ExecuteUbergraph_WBP_QTE_WaterPump  flags=0x00808001
+  L0000: goto computed(EntryPoint)
+  L000A: CallFunc_Conv_InputActionValueToAxis1D_ReturnValue = EnhancedInputLibrary.Conv_InputActionValueToAxis1D(K2Node_EnhancedInputActionEvent_ActionValue_3)
+  L002F: Temp_real_Variable_2 = CallFunc_Conv_InputActionValueToAxis1D_ReturnValue
+  L004A: Temp_real_Variable_1 = K2Node_EnhancedInputActionEvent_ElapsedTime_3
+  L0067: Temp_real_Variable_1 = Temp_real_Variable_1
+  L0082: Temp_real_Variable = K2Node_EnhancedInputActionEvent_TriggeredTime_3
+  L009F: Temp_real_Variable = Temp_real_Variable
+  L00BA: Temp_object_Variable = K2Node_EnhancedInputActionEvent_SourceAction_3
+  L00CD: if not (self.bGamepadPullActive) goto L0109
+  L00DB: TryMouseTakeover(Temp_real_Variable_2, CallFunc_TryMouseTakeover_bMouseOwnsPull)
+  L00FB: if not (CallFunc_TryMouseTakeover_bMouseOwnsPull) goto L09F6
+  L0109: CallFunc_IsValid_ReturnValue_1 = KismetSystemLibrary.IsValid(self.As BP Player Character)
+  L0126: if not (CallFunc_IsValid_ReturnValue_1) goto L09F6
+  L0134: if not (self.bFinishingQTE) goto L0147
+  L0142: goto L09F6
+  L0147: CallFunc_GetWorldDeltaSeconds_ReturnValue = GameplayStatics.GetWorldDeltaSeconds(self)
+  L0164: CallFunc_Multiply_DoubleDouble_ReturnValue_1 = Multiply_DoubleDouble(Temp_real_Variable_2, CallFunc_GetWorldDeltaSeconds_ReturnValue)
+  L0192: CallFunc_Multiply_DoubleDouble_ReturnValue_2 = Multiply_DoubleDouble(CallFunc_Multiply_DoubleDouble_ReturnValue_1, -1)
+  L01C0: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(self.As BP Player Character.self.QTEValue, CallFunc_Multiply_DoubleDouble_ReturnValue_2)
+  L0204: CallFunc_FClamp_ReturnValue = FClamp(CallFunc_Add_DoubleDouble_ReturnValue, 0, 1)
+  L023B: self.As BP Player Character.UpdateQTEValue(CallFunc_FClamp_ReturnValue)
+  L0268: CallFunc_GetWorldDeltaSeconds_ReturnValue = GameplayStatics.GetWorldDeltaSeconds(self)
+  L0285: CallFunc_Multiply_DoubleDouble_ReturnValue_1 = Multiply_DoubleDouble(Temp_real_Variable_2, CallFunc_GetWorldDeltaSeconds_ReturnValue)
+  L02B3: CallFunc_Multiply_DoubleDouble_ReturnValue_2 = Multiply_DoubleDouble(CallFunc_Multiply_DoubleDouble_ReturnValue_1, -1)
+  L02E1: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(self.As BP Player Character.self.QTEValue, CallFunc_Multiply_DoubleDouble_ReturnValue_2)
+  L0325: CallFunc_FClamp_ReturnValue = FClamp(CallFunc_Add_DoubleDouble_ReturnValue, 0, 1)
+  L035C: CallFunc_GreaterEqual_DoubleDouble_ReturnValue = GreaterEqual_DoubleDouble(CallFunc_FClamp_ReturnValue, self.PercentToFinish)
+  L0382: if not (CallFunc_GreaterEqual_DoubleDouble_ReturnValue) goto L09F6
+  L0390: self.bSuccess = true
+  L039B: self.bFinishingQTE = true
+  L03A6: self.OnEventTriggered.Broadcast(GameplayTag{'QTE.Event.PreSuccess'})
+  L03D4: goto L09F6
+  L03D9: CallFunc_Conv_InputActionValueToAxis1D_ReturnValue_1 = EnhancedInputLibrary.Conv_InputActionValueToAxis1D(K2Node_EnhancedInputActionEvent_ActionValue_2)
+  L03FE: Temp_real_Variable_5 = CallFunc_Conv_InputActionValueToAxis1D_ReturnValue_1
+  L0419: Temp_real_Variable_4 = K2Node_EnhancedInputActionEvent_ElapsedTime_2
+  L0436: Temp_real_Variable_4 = Temp_real_Variable_4
+  L0451: Temp_real_Variable_3 = K2Node_EnhancedInputActionEvent_TriggeredTime_2
+  L046E: Temp_real_Variable_3 = Temp_real_Variable_3
+  L0489: Temp_object_Variable_1 = K2Node_EnhancedInputActionEvent_SourceAction_2
+  L049C: SetGamepadHandPullTarget(0, true)
+  L04B4: goto L09F6
+  L04B9: CallFunc_Conv_InputActionValueToAxis1D_ReturnValue_2 = EnhancedInputLibrary.Conv_InputActionValueToAxis1D(K2Node_EnhancedInputActionEvent_ActionValue_1)
+  L04DE: Temp_real_Variable_5 = CallFunc_Conv_InputActionValueToAxis1D_ReturnValue_2
+  L04F9: Temp_real_Variable_4 = K2Node_EnhancedInputActionEvent_ElapsedTime_1
+  L0516: Temp_real_Variable_4 = Temp_real_Variable_4
+  L0531: Temp_real_Variable_3 = K2Node_EnhancedInputActionEvent_TriggeredTime_1
+  L054E: Temp_real_Variable_3 = Temp_real_Variable_3
+  L0569: Temp_object_Variable_1 = K2Node_EnhancedInputActionEvent_SourceAction_1
+  L057C: goto L049C
+  L0581: CallFunc_Conv_InputActionValueToAxis1D_ReturnValue_3 = EnhancedInputLibrary.Conv_InputActionValueToAxis1D(K2Node_EnhancedInputActionEvent_ActionValue)
+  L05A6: Temp_real_Variable_5 = CallFunc_Conv_InputActionValueToAxis1D_ReturnValue_3
+  L05C1: Temp_real_Variable_4 = K2Node_EnhancedInputActionEvent_ElapsedTime
+  L05DE: Temp_real_Variable_4 = Temp_real_Variable_4
+  L05F9: Temp_real_Variable_3 = K2Node_EnhancedInputActionEvent_TriggeredTime
+  L0616: Temp_real_Variable_3 = Temp_real_Variable_3
+  L0631: Temp_object_Variable_1 = K2Node_EnhancedInputActionEvent_SourceAction
+  L0644: SetGamepadHandPullTarget(Temp_real_Variable_5, false)
+  L065C: goto L09F6
+  L0661: CommonActivatableWidget.BP_OnActivated()
+  L066B: self.bSuccess = false
+  L0676: CallFunc_GetPlayerPawn_ReturnValue = GameplayStatics.GetPlayerPawn(self, 0)
+  L0690: K2Node_DynamicCast_AsBP_Player_Character = cast<BP_PlayerCharacter_C>(CallFunc_GetPlayerPawn_ReturnValue)
+  L06B4: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Player_Character
+  L06D1: if not (K2Node_DynamicCast_bSuccess) goto L09F6
+  L06DF: self.As BP Player Character = K2Node_DynamicCast_AsBP_Player_Character
+  L06F2: ResetGamepadHandPull()
+  L0700: RefreshGamepadHandPullHint()
+  L070E: goto L09F6
+  L0713: if not (self.bGamepadPullActive) goto L0734
+  L0721: TickGamepadHandPull()
+  L072F: goto L09F6
+  L0734: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.As BP Player Character)
+  L0751: if not (CallFunc_IsValid_ReturnValue) goto L09F6
+  L075F: if not (self.bFinishingQTE) goto L09F6
+  L076D: CallFunc_Multiply_DoubleDouble_A_ImplicitCast = K2Node_Event_InDeltaTime
+  L078A: CallFunc_Multiply_DoubleDouble_ReturnValue = Multiply_DoubleDouble(CallFunc_Multiply_DoubleDouble_A_ImplicitCast, self.ReturnSpeedMult)
+  L07B8: CallFunc_Subtract_DoubleDouble_ReturnValue = Subtract_DoubleDouble(self.As BP Player Character.self.QTEValue, CallFunc_Multiply_DoubleDouble_ReturnValue)
+  L07FC: self.As BP Player Character.UpdateQTEValue(CallFunc_Subtract_DoubleDouble_ReturnValue)
+  L0829: CallFunc_Multiply_DoubleDouble_A_ImplicitCast = K2Node_Event_InDeltaTime
+  L0846: CallFunc_Multiply_DoubleDouble_ReturnValue = Multiply_DoubleDouble(CallFunc_Multiply_DoubleDouble_A_ImplicitCast, self.ReturnSpeedMult)
+  L0874: CallFunc_Subtract_DoubleDouble_ReturnValue = Subtract_DoubleDouble(self.As BP Player Character.self.QTEValue, CallFunc_Multiply_DoubleDouble_ReturnValue)
+  L08B8: CallFunc_LessEqual_DoubleDouble_ReturnValue = LessEqual_DoubleDouble(CallFunc_Subtract_DoubleDouble_ReturnValue, 0)
+  L08DE: if not (CallFunc_LessEqual_DoubleDouble_ReturnValue) goto L09F6
+  L08EC: FinishQTE(self.bSuccess)
+  L0903: goto L09F6
+  L0908: CallFunc_GetOwningPlayer_ReturnValue = GetOwningPlayer()
+  L0920: CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue = SubsystemBlueprintLibrary.GetLocalPlayerSubSystemFromPlayerController(CallFunc_GetOwningPlayer_ReturnValue, CommonInputSubsystem)
+  L0946: K2Node_DynamicCast_AsCommonInput = cast<CommonInputSubsystem>(CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue)
+  L096A: K2Node_DynamicCast_bSuccess_1 = K2Node_DynamicCast_AsCommonInput
+  L0987: if not (K2Node_DynamicCast_bSuccess_1) goto L09F6
+  L0995: bind(K2Node_CreateDelegate_OutputDelegate, self, 'HandleHandPullInputMethodChanged')
+  L09AC: K2Node_DynamicCast_AsCommonInput.self.OnInputMethodChanged += K2Node_CreateDelegate_OutputDelegate
+  L09D5: RefreshGamepadHandPullHint()
+  L09E3: goto L09F6
+  L09E8: ResetGamepadHandPull()
+  L09F6: return
+
+## function FinishQTE  flags=0x0C820000
+  L0000: ResetGamepadHandPull()
+  L000E: Temp_bool_Variable = bSuccess
+  L0021: Temp_struct_Variable = GameplayTag{'QTE.Result.Success'}
+  L004E: Temp_struct_Variable_1 = GameplayTag{'QTE.Result.Failure'}
+  L007B: self.OnFinished.Broadcast(switch(Temp_bool_Variable){false: Temp_struct_Variable_1; true: Temp_struct_Variable; default: K2Node_Select_Default})
+  L00C3: CommonActivatableWidget.DeactivateWidget()
+  L00CD: self.bFinishingQTE = false
+  L00D8: return
+
+## function HandleHandPullInputMethodChanged  flags=0x0C020000
+  L0000: RefreshGamepadHandPullHint()
+  L000E: self.GamepadPullTarget = 0
+  L0029: K2Node_SwitchEnum_CmpSuccess = NotEqual_ByteByte(NewInputType, 0)
+  L0048: if not (K2Node_SwitchEnum_CmpSuccess) goto L0088
+  L0056: K2Node_SwitchEnum_CmpSuccess = NotEqual_ByteByte(NewInputType, 2)
+  L0075: if not (K2Node_SwitchEnum_CmpSuccess) goto L0088
+  L0083: goto L00D0
+  L0088: if not (self.bFinishingQTE) goto L009B
+  L0096: goto L00D0
+  L009B: self.bGamepadPullActive = false
+  L00A6: IsGamepadPullStickOutsideDeadZone(CallFunc_IsGamepadPullStickOutsideDeadZone_bOutside)
+  L00BD: self.bGamepadPullNeedsNeutral = CallFunc_IsGamepadPullStickOutsideDeadZone_bOutside
+  L00D0: return
+
+## function InpActEvt_IA_QTE_Axis_K2Node_EnhancedInputActionEvent_3  flags=0x08000000
+  L0000: frame.K2Node_EnhancedInputActionEvent_ActionValue_3 = ActionValue
+  L0012: frame.K2Node_EnhancedInputActionEvent_ElapsedTime_3 = ElapsedTime
+  L0024: frame.K2Node_EnhancedInputActionEvent_TriggeredTime_3 = TriggeredTime
+  L0036: frame.K2Node_EnhancedInputActionEvent_SourceAction_3 = SourceAction
+  L0048: WBP_QTE_WaterPump_C.ExecuteUbergraph_WBP_QTE_WaterPump(10)
+  L0057: return
+
+## function InpActEvt_IA_QTE_GamepadPull_K2Node_EnhancedInputActionEvent_0  flags=0x08000000
+  L0000: frame.K2Node_EnhancedInputActionEvent_ActionValue = ActionValue
+  L0012: frame.K2Node_EnhancedInputActionEvent_ElapsedTime = ElapsedTime
+  L0024: frame.K2Node_EnhancedInputActionEvent_TriggeredTime = TriggeredTime
+  L0036: frame.K2Node_EnhancedInputActionEvent_SourceAction = SourceAction
+  L0048: WBP_QTE_WaterPump_C.ExecuteUbergraph_WBP_QTE_WaterPump(1409)
+  L0057: return
+
+## function InpActEvt_IA_QTE_GamepadPull_K2Node_EnhancedInputActionEvent_1  flags=0x08000000
+  L0000: frame.K2Node_EnhancedInputActionEvent_ActionValue_1 = ActionValue
+  L0012: frame.K2Node_EnhancedInputActionEvent_ElapsedTime_1 = ElapsedTime
+  L0024: frame.K2Node_EnhancedInputActionEvent_TriggeredTime_1 = TriggeredTime
+  L0036: frame.K2Node_EnhancedInputActionEvent_SourceAction_1 = SourceAction
+  L0048: WBP_QTE_WaterPump_C.ExecuteUbergraph_WBP_QTE_WaterPump(1209)
+  L0057: return
+
+## function InpActEvt_IA_QTE_GamepadPull_K2Node_EnhancedInputActionEvent_2  flags=0x08000000
+  L0000: frame.K2Node_EnhancedInputActionEvent_ActionValue_2 = ActionValue
+  L0012: frame.K2Node_EnhancedInputActionEvent_ElapsedTime_2 = ElapsedTime
+  L0024: frame.K2Node_EnhancedInputActionEvent_TriggeredTime_2 = TriggeredTime
+  L0036: frame.K2Node_EnhancedInputActionEvent_SourceAction_2 = SourceAction
+  L0048: WBP_QTE_WaterPump_C.ExecuteUbergraph_WBP_QTE_WaterPump(985)
+  L0057: return
+
+## function IsGamepadPullStickOutsideDeadZone  flags=0x5C420000
+  L0000: CallFunc_GetOwningPlayer_ReturnValue = GetOwningPlayer()
+  L0018: CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue = SubsystemBlueprintLibrary.GetLocalPlayerSubSystemFromPlayerController(CallFunc_GetOwningPlayer_ReturnValue, DrdGamepadSettingsSubsystem)
+  L003E: K2Node_DynamicCast_AsDrd_Gamepad_Settings_Subsystem = cast<DrdGamepadSettingsSubsystem>(CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue)
+  L0062: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsDrd_Gamepad_Settings_Subsystem
+  L007F: if not (K2Node_DynamicCast_bSuccess) goto L008D
+  L008D: CallFunc_GetOwningPlayer_ReturnValue = GetOwningPlayer()
+  L00A5: CallFunc_GetInputAnalogKeyState_ReturnValue = CallFunc_GetOwningPlayer_ReturnValue.PlayerController.GetInputAnalogKeyState(Key{'Gamepad_RightY'})
+  L00F2: CallFunc_Abs_A_ImplicitCast = CallFunc_GetInputAnalogKeyState_ReturnValue
+  L010F: CallFunc_Abs_ReturnValue = Abs(CallFunc_Abs_A_ImplicitCast)
+  L0134: CallFunc_GetStickDeadZone_ReturnValue = K2Node_DynamicCast_AsDrd_Gamepad_Settings_Subsystem.DrdGamepadSettingsSubsystem.GetStickDeadZone(1)
+  L0168: CallFunc_Greater_DoubleDouble_B_ImplicitCast = CallFunc_GetStickDeadZone_ReturnValue
+  L0185: CallFunc_Greater_DoubleDouble_ReturnValue = Greater_DoubleDouble(CallFunc_Abs_ReturnValue, CallFunc_Greater_DoubleDouble_B_ImplicitCast)
+  L01AB: bOutside = CallFunc_Greater_DoubleDouble_ReturnValue
+  L01BE: return
+
+## function OnEventTriggered__DelegateSignature  flags=0x0C120000
+  L0000: return
+
+## function OnFinished__DelegateSignature  flags=0x0C120000
+  L0000: return
+
+## function OnInitialized  flags=0x08020808
+  L0000: WBP_QTE_WaterPump_C.ExecuteUbergraph_WBP_QTE_WaterPump(2312)
+  L000F: return
+
+## function RefreshGamepadHandPullHint  flags=0x0C020000
+  L0000: CallFunc_GetOwningPlayer_ReturnValue = GetOwningPlayer()
+  L0018: CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue = SubsystemBlueprintLibrary.GetLocalPlayerSubSystemFromPlayerController(CallFunc_GetOwningPlayer_ReturnValue, CommonInputSubsystem)
+  L003E: K2Node_DynamicCast_AsCommonInput = cast<CommonInputSubsystem>(CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue)
+  L0062: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsCommonInput
+  L007F: if not (K2Node_DynamicCast_bSuccess) goto L0126
+  L008D: CallFunc_IsInputMethodActive_ReturnValue = K2Node_DynamicCast_AsCommonInput.CommonInputSubsystem.IsInputMethodActive(1)
+  L00B9: if not (CallFunc_IsInputMethodActive_ReturnValue) goto L00F9
+  L00C7: self.WBP_InputHint_Direction.SetInputAction(IA_QTE_GamepadPull)
+  L00F4: goto L0126
+  L00F9: self.WBP_InputHint_Direction.SetInputAction(IA_QTE_Axis)
+  L0126: return
+
+## function ResetGamepadHandPull  flags=0x0C020000
+  L0000: self.GamepadPullTarget = 0
+  L001B: self.GamepadPullCurrent = 0
+  L0036: self.bGamepadPullActive = false
+  L0041: self.bGamepadPullReturning = false
+  L004C: self.bFinishingQTE = false
+  L0057: IsGamepadPullStickOutsideDeadZone(CallFunc_IsGamepadPullStickOutsideDeadZone_bOutside)
+  L006E: self.bGamepadPullNeedsNeutral = CallFunc_IsGamepadPullStickOutsideDeadZone_bOutside
+  L0081: self.MouseTakeoverAccum = 0
+  L009C: return
+
+## function SetGamepadHandPullTarget  flags=0x0C020000
+  L0000: if not (bReleased) goto L010D
+  L000E: self.bGamepadPullNeedsNeutral = false
+  L0019: if not (self.bGamepadPullActive) goto L011B
+  L0027: CallFunc_IsActivated_ReturnValue = CommonActivatableWidget.IsActivated()
+  L003B: if not (CallFunc_IsActivated_ReturnValue) goto L011B
+  L0049: CallFunc_Not_PreBool_ReturnValue = Not_PreBool(self.bFinishingQTE)
+  L0066: if not (CallFunc_Not_PreBool_ReturnValue) goto L011B
+  L0074: CallFunc_FClamp_ReturnValue = FClamp(PullAmount, 0, 1)
+  L00AB: CallFunc_SelectFloat_ReturnValue = SelectFloat(0, CallFunc_FClamp_ReturnValue, bReleased)
+  L00E2: self.GamepadPullTarget = CallFunc_SelectFloat_ReturnValue
+  L00FD: self.bGamepadPullActive = true
+  L0108: goto L011B
+  L010D: if not (self.bGamepadPullNeedsNeutral) goto L0027
+  L011B: return
+
+## function Tick  flags=0x08020808
+  L0000: frame.K2Node_Event_MyGeometry = MyGeometry
+  L0012: frame.K2Node_Event_InDeltaTime = InDeltaTime
+  L0024: WBP_QTE_WaterPump_C.ExecuteUbergraph_WBP_QTE_WaterPump(1811)
+  L0033: return
+
+## function TickGamepadHandPull  flags=0x0C020000
+  L0000: CallFunc_IsActivated_ReturnValue = CommonActivatableWidget.IsActivated()
+  L0014: if not (CallFunc_IsActivated_ReturnValue) goto L0323
+  L0022: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.As BP Player Character)
+  L003F: if not (CallFunc_IsValid_ReturnValue) goto L0323
+  L004D: CallFunc_IsGamePaused_ReturnValue = GameplayStatics.IsGamePaused(self)
+  L0062: if not (CallFunc_IsGamePaused_ReturnValue) goto L0075
+  L0070: goto L0323
+  L0075: CallFunc_GetWorldDeltaSeconds_ReturnValue = GameplayStatics.GetWorldDeltaSeconds(self)
+  L0092: CallFunc_Less_DoubleDouble_ReturnValue = Less_DoubleDouble(self.GamepadPullTarget, self.As BP Player Character.self.QTEValue)
+  L00CE: CallFunc_SelectFloat_ReturnValue = SelectFloat(self.GamepadReturnDuration, self.GamepadPullDuration, CallFunc_Less_DoubleDouble_ReturnValue)
+  L0105: CallFunc_FMax_ReturnValue = FMax(CallFunc_SelectFloat_ReturnValue, 0.001)
+  L0133: CallFunc_Divide_DoubleDouble_ReturnValue = Divide_DoubleDouble(1, CallFunc_FMax_ReturnValue)
+  L0161: CallFunc_FInterpTo_Constant_ReturnValue = FInterpTo_Constant(self.As BP Player Character.self.QTEValue, self.GamepadPullTarget, CallFunc_GetWorldDeltaSeconds_ReturnValue, CallFunc_Divide_DoubleDouble_ReturnValue)
+  L01B7: self.GamepadPullCurrent = CallFunc_FInterpTo_Constant_ReturnValue
+  L01D2: CallFunc_LessEqual_DoubleDouble_ReturnValue = LessEqual_DoubleDouble(self.GamepadPullCurrent, 0)
+  L01F8: CallFunc_LessEqual_DoubleDouble_ReturnValue_1 = LessEqual_DoubleDouble(self.GamepadPullTarget, 0)
+  L021E: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_LessEqual_DoubleDouble_ReturnValue_1, CallFunc_LessEqual_DoubleDouble_ReturnValue)
+  L0244: CallFunc_Not_PreBool_ReturnValue = Not_PreBool(CallFunc_BooleanAND_ReturnValue)
+  L0261: self.bGamepadPullActive = CallFunc_Not_PreBool_ReturnValue
+  L0274: CallFunc_LessEqual_DoubleDouble_ReturnValue = LessEqual_DoubleDouble(self.GamepadPullCurrent, 0)
+  L029A: CallFunc_LessEqual_DoubleDouble_ReturnValue_1 = LessEqual_DoubleDouble(self.GamepadPullTarget, 0)
+  L02C0: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_LessEqual_DoubleDouble_ReturnValue_1, CallFunc_LessEqual_DoubleDouble_ReturnValue)
+  L02E6: CallFunc_ApplyGamepadHandPull_PullAmount_ImplicitCast = self.GamepadPullCurrent
+  L0303: ApplyGamepadHandPull(CallFunc_ApplyGamepadHandPull_PullAmount_ImplicitCast, CallFunc_BooleanAND_ReturnValue)
+  L0323: return
+
+## function TryMouseTakeover  flags=0x0C420000
+  L0000: if not (self.bFinishingQTE) goto L0043
+  L000E: CallFunc_Not_PreBool_ReturnValue = Not_PreBool(self.bGamepadPullActive)
+  L002B: bMouseOwnsPull = CallFunc_Not_PreBool_ReturnValue
+  L003E: goto L0136
+  L0043: CallFunc_Abs_ReturnValue = Abs(DeltaY)
+  L0068: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(self.MouseTakeoverAccum, CallFunc_Abs_ReturnValue)
+  L0096: self.MouseTakeoverAccum = CallFunc_Add_DoubleDouble_ReturnValue
+  L00B1: CallFunc_GreaterEqual_DoubleDouble_ReturnValue = GreaterEqual_DoubleDouble(self.MouseTakeoverAccum, self.MouseTakeoverThreshold)
+  L00D7: if not (CallFunc_GreaterEqual_DoubleDouble_ReturnValue) goto L000E
+  L00E5: self.GamepadPullTarget = 0
+  L0100: self.bGamepadPullActive = false
+  L010B: self.bGamepadPullNeedsNeutral = true
+  L0116: self.MouseTakeoverAccum = 0
+  L0131: goto L000E
+  L0136: return

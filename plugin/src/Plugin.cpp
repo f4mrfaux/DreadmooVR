@@ -10,12 +10,14 @@
 
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <map>
 #include <mutex>
 #include <sstream>
 #include <string>
 #include <vector>
+#include <Windows.h>
 
 #include "openvr.h"
 #include "uevr/Plugin.hpp"
@@ -65,6 +67,14 @@ public:
 
     void on_pre_engine_tick(API::UGameEngine*, float) override {
         ping_lua();
+        std::vector<std::string> ui_results;
+        {
+            std::lock_guard lock{m_ui_result_mtx};
+            ui_results.swap(m_pending_ui_results);
+        }
+        for (const auto& result : ui_results) {
+            API::get()->dispatch_lua_event("dreadmoorvr_ui_poke_result", result);
+        }
         if (!m_inventoried) {
             if (!dvr::runtime_gate(vr_fn()->is_openvr(), vr_fn()->is_runtime_ready())) {
                 if (!m_logged_wait) { log("waiting: OpenVR not active/ready (OpenVR-only)"); m_logged_wait = true; }
@@ -103,6 +113,45 @@ public:
     }
 
     void on_custom_event(const char* name, const char* data) override {
+        if (name == nullptr) return;
+        if (std::string_view{name} == "dreadmoorvr_ui_poke") {
+            char* end{};
+            const auto request_id = data == nullptr ? 0UL : std::strtoul(data, &end, 10);
+            if (data == nullptr || end == data || *end != '\0' || request_id == 0) {
+                log("UI poke ignored: invalid request id");
+                return;
+            }
+            HWND foreground = GetForegroundWindow();
+            DWORD foreground_pid{};
+            if (foreground != nullptr) GetWindowThreadProcessId(foreground, &foreground_pid);
+            const bool is_foreground = foreground_pid == GetCurrentProcessId();
+            UINT sent{};
+            if (is_foreground) {
+                INPUT click[2]{};
+                click[0].type = INPUT_MOUSE;
+                click[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+                click[1].type = INPUT_MOUSE;
+                click[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+                sent = SendInput(2, click, sizeof(INPUT));
+                if (sent != 2) {
+                    // If the down edge was accepted but the up edge was not, release it so the
+                    // game's mouse button cannot remain stuck across the next gesture.
+                    INPUT release{};
+                    release.type = INPUT_MOUSE;
+                    release.mi.dwFlags = MOUSEEVENTF_LEFTUP;
+                    SendInput(1, &release, sizeof(INPUT));
+                }
+            }
+            log("UI poke mouse click: id=%lu foreground=%d sent=%u", request_id,
+                is_foreground ? 1 : 0, sent);
+            const auto result = std::to_string(request_id) + "|"
+                + (is_foreground ? "foreground" : "background") + "|" + std::to_string(sent);
+            {
+                std::lock_guard lock{m_ui_result_mtx};
+                m_pending_ui_results.push_back(result);
+            }
+            return;
+        }
         if (std::string_view{name} == "dreadmoorvr_request_class" && data != nullptr) {
             std::lock_guard lock{m_mtx};
             m_pending_class = data;
@@ -115,6 +164,9 @@ public:
     }
 
 private:
+    std::mutex m_ui_result_mtx;
+    std::vector<std::string> m_pending_ui_results;
+
     template <typename... Args> void log(const char* fmt, Args... args) {
         std::string f = std::string("[DreadmoorVR.dll] ") + fmt;
         API::get()->log_info(f.c_str(), args...);

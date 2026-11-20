@@ -1,0 +1,146 @@
+# /Game/Dreadmoor/Core/Features/QTE/Interact/WBP_QTE_Interact
+# file: Dreadmoor/Content/Dreadmoor/Core/Features/QTE/Interact/WBP_QTE_Interact.uasset
+
+## imported packages (7)
+  /Game/Dreadmoor/Core/Input/QTE/IA_QTE_Interact
+  /Game/Dreadmoor/Core/Input/QTE/IMC_QTE
+  /Game/Dreadmoor/UI/Atlases/WindowUI/Frames/SPR_BgPrbBiteFish001
+  /Game/Dreadmoor/UI/Atlases/WindowUI/Frames/SPR_CircularWaveBg002
+  /Game/Dreadmoor/UI/Atlases/WindowUI/Frames/SPR_DialogueFullBg001_Glow
+  /Game/Dreadmoor/UI/Common/WBP_InputHint
+  /Game/Dreadmoor/UI/Materials/MI_UI_RadialBar_Bite
+
+## exports (45)
+  [0] CanvasPanel_22 : CanvasPanel (outer WidgetTree) size=14
+        refs: name:BlueprintType
+  [1] CanvasPanelSlot_0 : CanvasPanelSlot (outer CanvasPanel_22) size=75
+        refs: exp:ExecuteUbergraph_WBP_QTE_Interact, name:K2Node_Event_IsDesignTime
+  [2] EnhancedInputActionDelegateBinding_0 : EnhancedInputActionDelegateBinding (outer WBP_QTE_Interact_C) size=25
+        refs: obj:/Game/Dreadmoor/Core/Input/QTE/IA_QTE_Interact.IA_QTE_Interact, exp:EaseOutFunction, name:BarImage
+  [10] BarImage : Image (outer WidgetTree) size=49
+        refs: obj:/Game/Dreadmoor/UI/Materials/MI_UI_RadialBar_Bite.MI_UI_RadialBar_Bite, exp:OverlaySlot_8, exp:EnhancedInputActionDelegateBinding_0
+  [11] Image_1 : Image (outer WidgetTree) size=52
+        refs: obj:/Game/Dreadmoor/UI/Atlases/WindowUI/Frames/SPR_BgPrbBiteFish001.SPR_BgPrbBiteFish001, exp:OverlaySlot_7, exp:EnhancedInputActionDelegateBinding_0
+  [12] Image_Bg : Image (outer WidgetTree) size=32
+        refs: obj:/Game/Dreadmoor/UI/Atlases/WindowUI/Frames/SPR_DialogueFullBg001_Glow.SPR_DialogueFullBg001_Glow, name:MulticastInlineDelegateProperty
+  [13] WaveImage1 : Image (outer WidgetTree) size=32
+        refs: obj:/Game/Dreadmoor/UI/Atlases/WindowUI/Frames/SPR_CircularWaveBg002.SPR_CircularWaveBg002, name:K2Node_Event_MyGeometry
+  [14] WaveImage2 : Image (outer WidgetTree) size=32
+        refs: obj:/Game/Dreadmoor/UI/Atlases/WindowUI/Frames/SPR_CircularWaveBg002.SPR_CircularWaveBg002, name:MaxValue
+  [15] QTEAnim : MovieScene (outer QTEAnim_INST) size=236
+        refs: exp:BP_OnActivated, exp:BarImage, exp:MovieScene2DTransformTrack_1, exp:MovieSceneColorTrack_1, exp:MovieSceneColorTrack_0, exp:MovieScene2DTransformTrack_0
+  [16] MovieScene2DTransformSection_0 : MovieScene2DTransformSection (outer MovieScene2DTransformTrack_0) size=252
+        refs: exp:BP_OnActivated, exp:EaseOutFunction, name:Image, name:BlueprintType, name:BarImage, exp:EaseInFunction
+  [17] MovieScene2DTransformSection_0 : MovieScene2DTransformSection (outer MovieScene2DTransformTrack_1) size=252
+        refs: exp:BP_OnActivated, name:BlueprintType, exp:EaseOutFunction, name:Image, name:BarImage, exp:EaseInFunction
+  [18] MovieScene2DTransformTrack_0 : MovieScene2DTransformTrack (outer QTEAnim) size=102
+        refs: name:RenderTransform, exp:MovieScene2DTransformSection_0
+  [19] MovieScene2DTransformTrack_1 : MovieScene2DTransformTrack (outer QTEAnim) size=102
+        refs: name:RenderTransform, exp:MovieScene2DTransformSection_0
+  [20] EaseInFunction : MovieSceneBuiltInEasingFunction (outer MovieScene2DTransformSection_0) size=6
+  [21] EaseOutFunction : MovieSceneBuiltInEasingFunction (outer MovieScene2DTransformSection_0) size=6
+  [22] EaseInFunction : MovieSceneBuiltInEasingFunction (outer MovieScene2DTransformSection_0) size=6
+  [23] EaseOutFunction : MovieSceneBuiltInEasingFunction (outer MovieScene2DTransformSection_0) size=6
+  [24] EaseInFunction : MovieSceneBuiltInEasingFunction (outer MovieSceneColorSection_0) size=6
+  [25] EaseOutFunction : MovieSceneBuiltInEasingFunction (outer MovieSceneColorSection_0) size=6
+  [26] EaseInFunction : MovieSceneBuiltInEasingFunction (outer MovieSceneColorSection_0) size=6
+  [27] EaseOutFunction : MovieSceneBuiltInEasingFunction (outer MovieSceneColorSection_0) size=6
+  [28] MovieSceneColorSection_0 : MovieSceneColorSection (outer MovieSceneColorTrack_0) size=360
+        refs: name:BoolProperty, name:IsDesignTime, name:BarImage, exp:BP_OnActivated, exp:EaseOutFunction, name:Image, name:BlueprintType, exp:EnhancedInputActionDelegateBinding_0, exp:EaseInFunction
+  [29] MovieSceneColorSection_0 : MovieSceneColorSection (outer MovieSceneColorTrack_1) size=360
+        refs: name:BoolProperty, name:IsDesignTime, name:BarImage, exp:BP_OnActivated, exp:EaseOutFunction, name:Image, name:BlueprintType, name:bMaxed, exp:EnhancedInputActionDelegateBinding_0, exp:EaseInFunction, exp:MovieScene2DTransformTrack_0
+  [30] MovieSceneColorTrack_0 : MovieSceneColorTrack (outer QTEAnim) size=102
+        refs: name:ColorAndOpacity, exp:MovieSceneColorSection_0, exp:EaseInFunction
+  [31] MovieSceneColorTrack_1 : MovieSceneColorTrack (outer QTEAnim) size=102
+        refs: name:ColorAndOpacity, exp:MovieSceneColorSection_0
+  [32] CompiledData : MovieSceneCompiledData (outer QTEAnim_INST) size=373
+        refs: name:BarImage, name:BlueprintType, exp:BP_OnActivated, name:bSuccessed, exp:EnhancedInputActionDelegateBinding_0, exp:MovieScene2DTransformSection_0, exp:MovieSceneColorSection_0, exp:PreConstruct
+  [33] Overlay_59 : Overlay (outer WidgetTree) size=38
+        refs: exp:InpActEvt_IA_QTE_Interact_K2Node_EnhancedInputActionEvent_0, exp:OverlaySlot_0, exp:OverlaySlot_1, exp:OverlaySlot_2, exp:OverlaySlot_7, exp:OverlaySlot_3, exp:OverlaySlot_8, name:BlueprintType
+  [34] OverlaySlot_0 : OverlaySlot (outer Overlay_59) size=14
+        refs: exp:Overlay_59, name:CallFunc_PlayAnimation_ReturnValue
+  [35] OverlaySlot_1 : OverlaySlot (outer Overlay_59) size=16
+        refs: exp:Overlay_59, name:CallFunc_SetScalarParameterValue_Value_ImplicitCast
+  [36] OverlaySlot_2 : OverlaySlot (outer Overlay_59) size=16
+        refs: exp:Overlay_59, name:CallFunc_Multiply_DoubleDouble_ReturnValue
+  [37] OverlaySlot_3 : OverlaySlot (outer Overlay_59) size=16
+        refs: exp:Overlay_59, name:OnQTEFinished
+  [38] OverlaySlot_7 : OverlaySlot (outer Overlay_59) size=16
+        refs: exp:Overlay_59, name:CallFunc_Multiply_DoubleDouble_A_ImplicitCast
+  [39] OverlaySlot_8 : OverlaySlot (outer Overlay_59) size=16
+        refs: exp:Overlay_59, name:CallFunc_GreaterEqual_DoubleDouble_ReturnValue
+  [40] WBP_Input_Fish : WBP_InputHint_C (outer WidgetTree) size=16
+        refs: obj:/Game/Dreadmoor/Core/Input/QTE/IA_QTE_Interact.IA_QTE_Interact, name:MyGeometry
+  [41] Default__WBP_QTE_Interact_C : WBP_QTE_Interact_C (outer None) size=57
+        refs: name:Image, name:Image_Bg, obj:/Game/Dreadmoor/Core/Input/QTE/IMC_QTE.IMC_QTE
+  [42] QTEAnim_INST : WidgetAnimation (outer WBP_QTE_Interact_C) size=126
+        refs: exp:QTEAnim, name:WaveImage1, name:BarImage, name:WaveImage2, exp:PreConstruct, exp:CompiledData
+  [43] WBP_QTE_Interact_C : WidgetBlueprintGeneratedClass (outer None) super=DrdCommonActivatableWidget size=821
+        refs: exp:WidgetTree, exp:QTEAnim_INST, exp:EnhancedInputActionDelegateBinding_0, name:BP_OnActivated, exp:OnQTEFinished__DelegateSignature, name:ValuePerSec, name:OnQTEFinished, name:MaxValue, name:CurrentValue, name:QTEAnim, name:BarImage, name:WBP_Input_Fish, obj:/Script/Dreadmoor.DrdCommonActivatableWidget, exp:SetValue, exp:InpActEvt_IA_QTE_Interact_K2Node_EnhancedInputActionEvent_0, exp:PreConstruct, exp:Tick, exp:BP_OnActivated, exp:ExecuteUbergraph_WBP_QTE_Interact, name:StructProperty, name:UberGraphFrame, exp:QTEAnim, name:K2Node_EnhancedInputActionEvent_TriggeredTime, name:None, obj:/Script/Engine.PointerToUberGraphFrame, name:ObjectProperty, obj:/Game/Dreadmoor/UI/Common/WBP_InputHint.WBP_InputHint_C, obj:/Script/UMG.Image, obj:/Script/UMG.WidgetAnimation, name:DoubleProperty, name:MulticastInlineDelegateProperty, exp:EaseOutFunction, name:OnQTEFinished__DelegateSignature, name:ExecuteUbergraph_WBP_QTE_Interact, name:Tick, name:PreConstruct, name:SetValue, obj:/Script/CoreUObject.Object, name:Engine, exp:Default__WBP_QTE_Interact_C, name:BlueprintType, exp:WaveImage1
+  [44] WidgetTree : WidgetTree (outer WBP_QTE_Interact_C) size=10
+        refs: name:BarImage
+
+## function BP_OnActivated  flags=0x08080800
+  L0000: WBP_QTE_Interact_C.ExecuteUbergraph_WBP_QTE_Interact(487)
+  L000F: return
+
+## function ExecuteUbergraph_WBP_QTE_Interact  flags=0x00808001
+  L0000: goto computed(EntryPoint)
+  L000A: CommonActivatableWidget.DeactivateWidget()
+  L0014: goto L0248
+  L0019: CallFunc_Conv_InputActionValueToBool_ReturnValue = EnhancedInputLibrary.Conv_InputActionValueToBool(K2Node_EnhancedInputActionEvent_ActionValue)
+  L0036: Temp_bool_Variable = CallFunc_Conv_InputActionValueToBool_ReturnValue
+  L0049: Temp_real_Variable_1 = K2Node_EnhancedInputActionEvent_ElapsedTime
+  L0066: Temp_real_Variable_1 = Temp_real_Variable_1
+  L0081: Temp_real_Variable = K2Node_EnhancedInputActionEvent_TriggeredTime
+  L009E: Temp_real_Variable = Temp_real_Variable
+  L00B9: Temp_object_Variable = K2Node_EnhancedInputActionEvent_SourceAction
+  L00CC: self.OnQTEFinished.Broadcast(true)
+  L00E0: CommonActivatableWidget.DeactivateWidget()
+  L00EA: goto L0248
+  L00EF: UserWidget.PreConstruct(K2Node_Event_IsDesignTime)
+  L0102: SetValue(self.CurrentValue, CallFunc_SetValue_bMaxed)
+  L0122: goto L0248
+  L0127: CallFunc_Multiply_DoubleDouble_A_ImplicitCast = K2Node_Event_InDeltaTime
+  L0144: CallFunc_Multiply_DoubleDouble_ReturnValue = Multiply_DoubleDouble(CallFunc_Multiply_DoubleDouble_A_ImplicitCast, self.ValuePerSec)
+  L0172: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(self.CurrentValue, CallFunc_Multiply_DoubleDouble_ReturnValue)
+  L01A0: SetValue(CallFunc_Add_DoubleDouble_ReturnValue, CallFunc_SetValue_bMaxed_2)
+  L01C0: if not (CallFunc_SetValue_bMaxed_2) goto L0248
+  L01CE: self.OnQTEFinished.Broadcast(false)
+  L01E2: goto L000A
+  L01E7: CommonActivatableWidget.BP_OnActivated()
+  L01F1: SetValue(0, CallFunc_SetValue_bMaxed_1)
+  L0211: CallFunc_PlayAnimation_ReturnValue = UserWidget.PlayAnimation(self.QTEAnim, 0, 1, 0, 1, false)
+  L0248: return
+
+## function InpActEvt_IA_QTE_Interact_K2Node_EnhancedInputActionEvent_0  flags=0x08000000
+  L0000: frame.K2Node_EnhancedInputActionEvent_ActionValue = ActionValue
+  L0012: frame.K2Node_EnhancedInputActionEvent_ElapsedTime = ElapsedTime
+  L0024: frame.K2Node_EnhancedInputActionEvent_TriggeredTime = TriggeredTime
+  L0036: frame.K2Node_EnhancedInputActionEvent_SourceAction = SourceAction
+  L0048: WBP_QTE_Interact_C.ExecuteUbergraph_WBP_QTE_Interact(25)
+  L0057: return
+
+## function OnQTEFinished__DelegateSignature  flags=0x0C120000
+  L0000: return
+
+## function PreConstruct  flags=0x08020808
+  L0000: frame.K2Node_Event_IsDesignTime = IsDesignTime
+  L0012: WBP_QTE_Interact_C.ExecuteUbergraph_WBP_QTE_Interact(239)
+  L0021: return
+
+## function SetValue  flags=0x0C420000
+  L0000: self.CurrentValue = Value
+  L001B: CallFunc_GetDynamicMaterial_ReturnValue = self.BarImage.Image.GetDynamicMaterial()
+  L0045: CallFunc_Divide_DoubleDouble_ReturnValue = Divide_DoubleDouble(self.CurrentValue, self.MaxValue)
+  L0073: CallFunc_SetScalarParameterValue_Value_ImplicitCast = CallFunc_Divide_DoubleDouble_ReturnValue
+  L0090: CallFunc_GetDynamicMaterial_ReturnValue.MaterialInstanceDynamic.SetScalarParameterValue('Value', CallFunc_SetScalarParameterValue_Value_ImplicitCast)
+  L00C6: CallFunc_GreaterEqual_DoubleDouble_ReturnValue = GreaterEqual_DoubleDouble(self.CurrentValue, self.MaxValue)
+  L00EC: bMaxed = CallFunc_GreaterEqual_DoubleDouble_ReturnValue
+  L00FF: return
+
+## function Tick  flags=0x08020808
+  L0000: frame.K2Node_Event_MyGeometry = MyGeometry
+  L0012: frame.K2Node_Event_InDeltaTime = InDeltaTime
+  L0024: WBP_QTE_Interact_C.ExecuteUbergraph_WBP_QTE_Interact(295)
+  L0033: return

@@ -4,6 +4,7 @@
 local STAGE = "build/smoke3/"
 local LIBS = { "gameapi", "modes", "gestures", "reticle", "armsloader" }
 local DT = 1 / 60
+local WATER_PUMP_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/WaterPump/WBP_QTE_WaterPump.WBP_QTE_WaterPump_C"
 
 local function copy(src, dst)
     local i = assert(io.open(src, "rb")); local s = i:read("a"); i:close()
@@ -13,6 +14,11 @@ end
 local function v(x, y, z) return { X = x, Y = y, Z = z } end
 local function fname(s) return { to_string = function() return s end } end
 local function gameplay_tag(s) return { TagName = fname(s) } end
+local function native_interactable(address, hold_time, try_start)
+    local cls = { get_fname = function() return fname("DrdInteractableComponent") end }
+    return { InteractHoldTime = hold_time, get_address = function() return address end,
+        get_class = function() return cls end, TryToStartInteraction = try_start }
+end
 
 local function world(tool_socket, on_body)
     local W = { logs = {}, callbacks = {}, hook_visible = true, t = 0, controllers_active = true,
@@ -61,6 +67,13 @@ local function world(tool_socket, on_body)
         K2_GetActorRotation = function() return W.boat_rotation end,
         BP_ShipSteeringWheel = { GetChildActor = function() return wheel_child end },
         Throttle_lever = { K2_GetComponentLocation = function() return { x = 90, y = 10, z = 20 } end } }
+    local interactable_class = {}
+    W.interaction_calls = 0
+    W.interaction = { GetCurrentInteractable = function() return W.interaction_target end }
+    W.pawn.GetComponentByClass = function(_, cls)
+        if cls == interactable_class then return W.interaction end
+        return nil
+    end
     W.wheel, W.wheel_cosmetic, W.wheel_cosmetic_actor, W.wheel_child = wheel, cosmetic, cosmetic_actor, wheel_child
     W.mouse = nil
     W.set_mode = function(mode, first_person)
@@ -96,6 +109,7 @@ local function world(tool_socket, on_body)
         return true
     end }
     local objs = {
+        ["Class /Script/Dreadmoor.DrdPlayerInteractionComponent"] = interactable_class,
         ["Class /Script/Engine.StaticMeshActor"] = { get_class_default_object = function() return {} end },
         ["StaticMesh /Engine/BasicShapes/Sphere.Sphere"] = {},
         ["Material /Engine/EngineMaterials/EmissiveMeshMaterial.EmissiveMeshMaterial"] = {},
@@ -108,10 +122,22 @@ local function world(tool_socket, on_body)
             FinishSpawningActor = function(_, a) return a end } end },
     }
     -- The game's 2D crosshair widget (WBP_Cross), found through WidgetBlueprintLibrary.
-    W.cross = { opacity = 1, SetRenderOpacity = function(self, o) self.opacity = o end }
-    objs["WidgetBlueprintGeneratedClass /Game/Dreadmoor/UI/HUD/WBP_Cross.WBP_Cross_C"] = {}
+    W.cross = { opacity = 1, IsVisible = function() return false end,
+        SetRenderOpacity = function(self, o) self.opacity = o end }
+    local cross_class = {}
+    objs["WidgetBlueprintGeneratedClass /Game/Dreadmoor/UI/HUD/WBP_Cross.WBP_Cross_C"] = cross_class
+    -- Tests "load" a QTE widget class with W.objs[path] = {} and open instances via W.ui_widgets[path].
+    W.objs, W.ui_widgets = objs, {}
     objs["Class /Script/UMG.WidgetBlueprintLibrary"] = { get_class_default_object = function() return {
-        GetAllWidgetsOfClass = function(_, ctx, out, cls, top) out[1] = W.cross end,
+        GetAllWidgetsOfClass = function(_, ctx, out, cls, top)
+            if W.ui_scan_fails then error("simulated widget scan failure") end
+            if cls == cross_class then out[1] = W.cross; return end
+            for path, c in pairs(objs) do
+                if c == cls then
+                    for _, w in ipairs(W.ui_widgets[path] or {}) do out[#out + 1] = w end
+                end
+            end
+        end,
         GetViewportSize = function() return { X = 1000, Y = 800 } end } end }
     objs["Class /Script/UMG.WidgetLayoutLibrary"] = { get_class_default_object = function() return {
         GetViewportSize = function() return { X = 1000, Y = 800 } end } end }
@@ -123,7 +149,14 @@ local function world(tool_socket, on_body)
     W.right_q = { x = 0, y = 0, z = 0, w = 1 }
     _G.UEVR_Vector3f = { new = function() return { x = 0, y = 0, z = 0 } end }
     _G.UEVR_Quaternionf = { new = function() return { x = 0, y = 0, z = 0, w = 1 } end }
-    local function reg(n) return function(fn) W.callbacks[n] = fn end end
+    local function reg(n) return function(fn)
+        if n == "lua_event" and W.callbacks[n] ~= nil then
+            local previous = W.callbacks[n]
+            W.callbacks[n] = function(...) previous(...); fn(...) end
+        else
+            W.callbacks[n] = fn
+        end
+    end end
     _G.uevr = {
         params = {
             functions = { log_info = function(s) W.logs[#W.logs + 1] = s end },
@@ -157,7 +190,12 @@ local function world(tool_socket, on_body)
             on_script_reset = reg("reset"), on_post_calculate_stereo_view_offset = reg("post_view") } },
         api = { get_local_pawn = function() return W.pawn end,
                 get_player_controller = function() return { SetMouseLocation = function(_, x, y) W.mouse = { x = x, y = y } end } end,
-                find_uobject = function(_, n) return objs[n] end,
+                find_uobject = function(_, n)
+                    if W.ui_scan_fails and n == "Class /Script/UMG.WidgetLayoutLibrary" then
+                        error("simulated missing widget library")
+                    end
+                    return objs[n]
+                end,
                 get_engine = function() return { GameViewport = { World = {} } } end },
     }
     local saved_path, saved_require = package.path, require
@@ -183,6 +221,9 @@ local function run(W, seconds)
                     W.native_pose_last[side] = { value = value, time = W.t }
                 end
             end
+        end
+        if W.finger_curls ~= nil then
+            W.callbacks.lua_event("dreadmoorvr_finger_curls", W.finger_curls)
         end
         W.callbacks.tick(nil, DT)
         local state = { Gamepad = { bRightTrigger = 0 } }
@@ -264,6 +305,143 @@ local function queued_crank()
 end
 
 return {
+    test_world_index_poke_sends_one_native_interact_only_for_stable_target = function()
+        local W = world("None", false)
+        W.interaction_target = native_interactable(0x1234, 0, function(_, pawn)
+                W.interaction_calls = W.interaction_calls + 1
+                W.last_interactor = pawn
+                return true
+            end)
+        W.left = function() return v(0, 1.2, -0.20) end
+        W.finger_curls = "L|0,0,1,1,1"
+        run(W, 0.25) -- retain target long enough to pass target-stability confirmation
+        local start_time = W.t
+        W.left = function(t)
+            local a = math.min(1, math.max(0, (t - start_time) / 0.08))
+            return v(0, 1.2, -0.20 - 0.07 * a)
+        end
+        run(W, 0.10)
+        local state = { Gamepad = { wButtons = 0 } }
+        W.callbacks.xinput(nil, 0, state)
+        assert(W.interaction_calls == 1 and W.last_interactor == W.pawn,
+            "stable selected interactable receives the game-native interaction call with the player pawn")
+        assert((state.Gamepad.wButtons & 0x4000) == 0,
+            "world interaction does not rely on a Lua XInput face-button rewrite")
+        run(W, 0.10)
+        local pokes = 0
+        for _, line in ipairs(W.logs) do
+            if line:find("World index poke: native TryToStartInteraction accepted", 1, true) then pokes = pokes + 1 end
+        end
+        assert(pokes == 1 and W.interaction_calls == 1, "one physical poke cannot retrigger until retracted")
+        no_failures(W)
+    end,
+
+    test_world_index_poke_fails_closed_without_target = function()
+        local W = world("None", false)
+        W.left = function() return v(0, 1.2, -0.20) end
+        W.finger_curls = "L|0,0,1,1,1"
+        run(W, 0.25)
+        local start_time = W.t
+        W.left = function(t)
+            local a = math.min(1, math.max(0, (t - start_time) / 0.08))
+            return v(0, 1.2, -0.20 - 0.07 * a)
+        end
+        run(W, 0.10)
+        local state = { Gamepad = { wButtons = 0 } }
+        W.callbacks.xinput(nil, 0, state)
+        assert(W.interaction_calls == 0, "no target means no native interaction call")
+        no_failures(W)
+    end,
+
+    test_world_index_poke_respects_native_interaction_rejection = function()
+        local W = world("None", false)
+        W.interaction_target = native_interactable(0x8765, 0, function(_, pawn)
+                W.interaction_calls = W.interaction_calls + 1
+                assert(pawn == W.pawn, "native interaction receives the current player pawn")
+                return false
+            end)
+        W.left = function() return v(0, 1.2, -0.20) end
+        W.finger_curls = "L|0,0,1,1,1"
+        run(W, 0.25)
+        local start_time = W.t
+        W.left = function(t)
+            local a = math.min(1, math.max(0, (t - start_time) / 0.08))
+            return v(0, 1.2, -0.20 - 0.07 * a)
+        end
+        run(W, 0.10)
+        assert(W.interaction_calls == 1, "one confirmed poke asks the native target once")
+        assert(W.haptics == nil, "a rejected interaction does not give success haptics")
+        assert(has(W, "World index poke rejected: native interaction rejected"),
+            "native interaction rejection is logged clearly")
+        no_failures(W)
+    end,
+
+    test_world_index_tap_skips_targets_that_require_a_held_interaction = function()
+        local W = world("None", false)
+        W.interaction_target = native_interactable(0x9876, 0.5,
+            function() W.interaction_calls = W.interaction_calls + 1; return true end)
+        W.left = function() return v(0, 1.2, -0.20) end
+        W.finger_curls = "L|0,0,1,1,1"
+        run(W, 0.25)
+        local start_time = W.t
+        W.left = function(t)
+            local a = math.min(1, math.max(0, (t - start_time) / 0.08))
+            return v(0, 1.2, -0.20 - 0.07 * a)
+        end
+        run(W, 0.10)
+        assert(W.interaction_calls == 0, "tap gesture cannot leave a hold interaction active")
+        assert(W.haptics == nil, "unsupported held interaction does not get success feedback")
+        assert(has(W, "hold interaction needs a paired release"), "hold limitation is logged")
+        no_failures(W)
+    end,
+
+    test_loaded_but_closed_qte_widget_does_not_block_world_poke = function()
+        -- Once a QTE widget class has loaded (after the player's first water pump), the scan must
+        -- still classify it as closed. Calling GetAllWidgetsOfClass on the wrong library failed
+        -- every scan in game and froze all gameplay gestures.
+        local W = world("None", false)
+        W.objs[WATER_PUMP_WIDGET] = {}
+        W.ui_widgets[WATER_PUMP_WIDGET] = { { IsVisible = function() return false end } }
+        W.interaction_target = native_interactable(0x5678, 0,
+            function() W.interaction_calls = W.interaction_calls + 1; return true end)
+        W.left = function() return v(0, 1.2, -0.20) end
+        W.finger_curls = "L|0,0,1,1,1"
+        run(W, 0.25)
+        local start_time = W.t
+        W.left = function(t)
+            local a = math.min(1, math.max(0, (t - start_time) / 0.08))
+            return v(0, 1.2, -0.20 - 0.07 * a)
+        end
+        run(W, 0.10)
+        assert(W.interaction_calls == 1, "hidden water-pump widget leaves world pokes working")
+        assert(not has(W, "scan uncertain"), "a readable closed widget is not an uncertain scan")
+        no_failures(W)
+    end,
+
+    test_world_index_poke_fails_closed_when_ui_scan_errors = function()
+        local W = world("None", false)
+        W.interaction_target = native_interactable(0x4321, 0,
+            function() W.interaction_calls = W.interaction_calls + 1; return true end)
+        W.left = function() return v(0, 1.2, -0.20) end
+        W.finger_curls = "L|0,0,1,1,1"
+        run(W, 0.25)
+        -- The scan only reaches GetAllWidgetsOfClass once a QTE widget class is loaded.
+        W.objs[WATER_PUMP_WIDGET] = {}
+        W.ui_scan_fails = true
+        local start_time = W.t
+        W.left = function(t)
+            local a = math.min(1, math.max(0, (t - start_time) / 0.08))
+            return v(0, 1.2, -0.20 - 0.07 * a)
+        end
+        run(W, 0.10)
+        local state = { Gamepad = { wButtons = 0 } }
+        W.callbacks.xinput(nil, 0, state)
+        assert(W.interaction_calls == 0,
+            "native interaction is suppressed when widget scans cannot verify UI is closed")
+        assert(has(W, "could not be verified closed"), "UI scan failure is diagnosed")
+        no_failures(W)
+    end,
+
     test_boat_home_calibration_accepts_measured_wheel_pose = function()
         local W = world("None", false)
         W.set_mode("boat")
@@ -458,17 +636,20 @@ return {
         move_left_x(W, 0.11)
         assert(W.haptics and W.haptic[5] == 1, "steering detents click the left controller")
         W.haptics = 0
-        move_right_pose(W, 1.32, -0.42) -- extend the right hand forward from the hip/elbow reference
+        move_right_pose(W, 0.95, -0.30) -- lower hand at the hip without moving it fore/aft
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY == 0, "vertical hand travel on the lower hip plane cannot select a throttle gear")
+        move_right_pose(W, 1.12, -0.42) -- extend 12 cm forward while keeping the hand below hip-fire height
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.sThumbLX > 7500 and state.Gamepad.sThumbLX < 14000,
             "positive left-hand travel writes positive IA_BoatMove X, which selects the Blueprint +65-degree wheel target (got " .. tostring(state.Gamepad.sThumbLX) .. ")")
         local initial_forward = state.Gamepad.sThumbLY
         assert(initial_forward > 0 and initial_forward < 32767,
             "initial forward reach gives a proportional positive throttle value")
-        move_right_pose(W, 1.32, -0.70) -- farther forward increases throttle continuously
+        move_right_pose(W, 1.12, -0.52) -- 22 cm forward at the lower plane matches full left-hand steering travel
         W.callbacks.xinput(nil, 0, state)
-        assert(state.Gamepad.sThumbLY > initial_forward and state.Gamepad.sThumbLY <= 32767,
-            "farther forward reach increases throttle input")
+        assert(state.Gamepad.sThumbLY == 32767 and state.Gamepad.sThumbLY > initial_forward,
+            "22 cm forward reach on the lower plane reaches full positive throttle")
         assert(W.haptic and W.haptic[2] == 0.025 and W.haptic[3] == 150 and W.haptic[4] == 0.45 and W.haptic[5] == 2,
             "right controller gets a short haptic click on throttle transition")
         assert(has(W, "boat throttle detent: forward"))
@@ -507,6 +688,34 @@ return {
         assert(state.Gamepad.sThumbLY > 0, "hand extended forward from the elbow selects forward throttle")
         assert(has(W, "boat throttle detent: reverse") and has(W, "boat throttle detent: neutral")
             and has(W, "boat throttle detent: forward"), "all throttle detents are observed in order")
+        no_failures(W)
+    end,
+
+    test_boat_throttle_ignores_head_pitch_yaw_and_vertical_hand_motion = function()
+        local W = world("None", false)
+        W.set_mode("boat")
+        run(W, 1.5) -- recognized hip-fire home and locked yaw frame
+        local state = { Gamepad = { sThumbLX = 0, sThumbLY = 0 } }
+
+        -- Lower the hand without changing fore/aft reach. The lower plane is a pose cue, not
+        -- an axis that can accidentally make the boat accelerate or reverse.
+        move_right_pose(W, 0.95, -0.30)
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY == 0, "hand-height change alone leaves throttle neutral")
+
+        -- Reach the full forward stop at hip height (22 cm, same as default full steering),
+        -- then look up and turn the head without moving the tracked hand.
+        move_right_pose(W, 0.95, -0.52)
+        W.callbacks.xinput(nil, 0, state)
+        local forward = state.Gamepad.sThumbLY
+        assert(forward == 32767, "full throttle is reached at 22 cm fore/aft travel")
+        local sh, ch, sy, cy = math.sin(math.pi / 8), math.cos(math.pi / 8), math.sin(math.pi / 4), math.cos(math.pi / 4)
+        W.head_q = { x = cy * sh, y = sy * ch, z = -sy * sh, w = cy * ch }
+        run(W, 0.5)
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY == forward, "head pitch/yaw cannot rotate the locked throttle plane or flip its sign")
+        assert(has(W, "throttle_basis=yaw_locked_flat") and has(W, "hand_drop="),
+            "live helm telemetry identifies the flat yaw basis and reports hand height")
         no_failures(W)
     end,
 
@@ -560,7 +769,8 @@ return {
         state.Gamepad.sThumbLX, state.Gamepad.sThumbLY = 12345, -23456
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.sThumbLX == 0 and state.Gamepad.sThumbLY == 0,
-            "native-invalid hand pose holds axes neutral despite stale finite UEVR coordinates")
+            "native-invalid hand pose holds axes neutral despite stale finite UEVR coordinates; got LX=" .. tostring(state.Gamepad.sThumbLX)
+                .. " LY=" .. tostring(state.Gamepad.sThumbLY) .. " logs=" .. table.concat(W.logs, " | "))
         assert(has(W, "native_pose_valid=false"), "native invalidity is logged: " .. table.concat(W.logs, " | "))
 
         W.native_pose_valid.R = true

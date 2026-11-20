@@ -20,7 +20,9 @@ every packaged file. Do not install a dirty candidate as a public v1 release.
    `~mods` path under the Dreadmoor installation.
 4. Copy the contents of `UEVR/profile/` into
    `%APPDATA%/UnrealVRMod/Dreadmoor-Win64-Shipping/`, preserving the `scripts` and `plugins`
-   subdirectories. Do not overwrite unrelated profile files.
+   subdirectories. Do not overwrite unrelated profile files. The supplied UEVR config enables
+   gentle pitch/yaw interpolation on the game's base camera rotation; direct HMD tracking remains
+   active. This is a comfort tuning to validate in-headset, not a frame-rate or reprojection fix.
 5. In SteamVR's controller binding UI, select the supplied
    `UEVR/profile/dreadmoorvr_bindings_frame_controller.json` as the Dreadmoor binding source and save it
    as the active personal binding. Confirm the active binding after restarting SteamVR.

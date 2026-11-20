@@ -1,0 +1,35 @@
+# /Game/Dreadmoor/Core/Features/TraderHouse/GAS/GA_DoorInteract
+# file: Dreadmoor/Content/Dreadmoor/Core/Features/TraderHouse/GAS/GA_DoorInteract.uasset
+
+## imported packages (2)
+  /Game/Dreadmoor/Animations/Characters/Animations/AM_Looting_Light
+  /Game/Dreadmoor/Core/Features/TraderHouse/BP_Door
+
+## exports (4)
+  [0] GA_DoorInteract_C : BlueprintGeneratedClass (outer None) super=DrdGameplayAbility size=293
+  [3] Default__GA_DoorInteract_C : GA_DoorInteract_C (outer None) size=45
+        refs: name:GAS.Character.IsInteracting
+
+## function ExecuteUbergraph_GA_DoorInteract  flags=0x00808001
+  L0000: push L011A
+  L0005: goto computed(EntryPoint)
+  L000F: K2_EndAbility()
+  L001D: pop-flow
+  L001E: self.Door.ToggleDoor()
+  L0042: goto L000F
+  L0047: CallFunc_K2_CommitAbility_ReturnValue = K2_CommitAbility()
+  L005F: if not (CallFunc_K2_CommitAbility_ReturnValue) pop-flow
+  L0069: K2Node_DynamicCast_AsBP_Door = cast<BP_Door_C>(K2Node_Event_EventData.Target)
+  L0096: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Door
+  L00B3: if not (K2Node_DynamicCast_bSuccess) goto L010B
+  L00C1: self.Door = K2Node_DynamicCast_AsBP_Door
+  L00D4: KismetSystemLibrary.Delay(self, 0.2, LatentActionInfo{L001E, -168906027, 'ExecuteUbergraph_GA_DoorInteract', self})
+  L010A: pop-flow
+  L010B: K2_EndAbility()
+  L0119: pop-flow
+  L011A: return
+
+## function K2_ActivateAbilityFromEvent  flags=0x08480800
+  L0000: frame.K2Node_Event_EventData = EventData
+  L0012: GA_DoorInteract_C.ExecuteUbergraph_GA_DoorInteract(71)
+  L0021: return

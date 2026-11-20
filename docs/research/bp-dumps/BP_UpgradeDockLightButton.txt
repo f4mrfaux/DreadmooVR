@@ -1,0 +1,119 @@
+# /Game/Dreadmoor/Core/Features/UpgradeDock/BP_UpgradeDockLightButton
+# file: Dreadmoor/Content/Dreadmoor/Core/Features/UpgradeDock/BP_UpgradeDockLightButton.uasset
+
+## imported packages (4)
+  /Game/Dreadmoor/Art/StaticMesh/Characters/Modular_Boat/Canister_Rack/Anim/ABP_ShipCabinSideSlotsButton
+  /Game/Dreadmoor/Art/StaticMesh/Characters/Modular_Boat/Canister_Rack/SKM_dm_demo_rack_Button
+  /Game/Dreadmoor/Localization/ST_UI
+  /Game/Dreadmoor/UI/Common/WBP_CUI_InteractionInfo
+
+## exports (20)
+  [0] BP_UpgradeDockLightButton_C : BlueprintGeneratedClass (outer None) super=Actor size=609
+  [1] InteractableCollisionLeft_GEN_VARIABLE : BoxComponent (outer BP_UpgradeDockLightButton_C) size=155
+        refs: name:Custom, exp:ExecuteUbergraph_BP_UpgradeDockLightButton, name:WorldStatic, name:WorldDynamic, name:Pawn, name:Camera, name:PhysicsBody, name:Vehicle, name:Destructible, name:StructProperty
+  [2] Default__BP_UpgradeDockLightButton_C : BP_UpgradeDockLightButton_C (outer None) size=33
+        refs: name:AM_ShipCabinSlotsButton_Push, exp:Default__BP_UpgradeDockLightButton_C
+  [3] ComponentDelegateBinding_0 : ComponentDelegateBinding (outer BP_UpgradeDockLightButton_C) size=36
+        refs: name:DrdInteractable, name:OnTryToStartInteraction, exp:OnInterrupted_DB528C51495F67AAC363E4BDAF80192E
+  [4] DrdInteractable_GEN_VARIABLE : DrdInteractableComponent (outer BP_UpgradeDockLightButton_C) size=133
+        refs: exp:Default__BP_UpgradeDockLightButton_C, name:GA_TestLaunchQTE_C, exp:DrdInteractable_GEN_VARIABLE, exp:OnCompleted_DB528C51495F67AAC363E4BDAF80192E, exp:SimpleConstructionScript_0, obj:/Game/Dreadmoor/UI/Common/WBP_CUI_InteractionInfo.WBP_CUI_InteractionInfo_C, name:Temp_int_Array_Index_Variable
+  [13] DefaultSceneRoot_GEN_VARIABLE : SceneComponent (outer BP_UpgradeDockLightButton_C) size=10
+  [14] SCS_Node_0 : SCS_Node (outer SimpleConstructionScript_0) size=54
+        refs: obj:/Script/Engine.SceneComponent, exp:DefaultSceneRoot_GEN_VARIABLE, exp:SCS_Node_1, exp:SCS_Node_4, name:DefaultSceneRoot
+  [15] SCS_Node_1 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.BoxComponent, name:InteractableCollisionLeft
+  [16] SCS_Node_2 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Dreadmoor.DrdInteractableComponent, exp:DrdInteractable_GEN_VARIABLE, name:DrdInteractable
+  [17] SCS_Node_4 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.SkeletalMeshComponent, exp:SKM_dm_demo_rack_Button_GEN_VARIABLE, name:SKM_dm_demo_rack_Button
+  [18] SimpleConstructionScript_0 : SimpleConstructionScript (outer BP_UpgradeDockLightButton_C) size=42
+        refs: exp:SCS_Node_0, exp:SCS_Node_2, exp:ComponentDelegateBinding_0, exp:SCS_Node_1, exp:SCS_Node_4, name:CallFunc_CreateProxyObjectForPlayMontage_ReturnValue
+  [19] SKM_dm_demo_rack_Button_GEN_VARIABLE : SkeletalMeshComponent (outer BP_UpgradeDockLightButton_C) size=40
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/Characters/Modular_Boat/Canister_Rack/Anim/ABP_ShipCabinSideSlotsButton.ABP_ShipCabinSideSlotsButton_C, exp:DrdInteractable_GEN_VARIABLE, obj:/Game/Dreadmoor/Art/StaticMesh/Characters/Modular_Boat/Canister_Rack/SKM_dm_demo_rack_Button.SKM_dm_demo_rack_Button, exp:Default__BP_UpgradeDockLightButton_C
+
+## function BndEvt__BP_SideModulesInteractButton_DrdInteractable_K2Node_ComponentBoundEvent_1_OnTryToStartInteraction__DelegateSignature  flags=0x08000000
+  L0000: frame.K2Node_ComponentBoundEvent_Interactor = Interactor
+  L0012: BP_UpgradeDockLightButton_C.ExecuteUbergraph_BP_UpgradeDockLightButton(1197)
+  L0021: return
+
+## function ExecuteUbergraph_BP_UpgradeDockLightButton  flags=0x00808001
+  L0000: push L04B2
+  L0005: goto computed(EntryPoint)
+  L000F: CallFunc_GetAllActorsOfClassWithTag_OutActors = []
+  L001A: GameplayStatics.GetAllActorsOfClassWithTag(self, Light, 'UpgradeDock', CallFunc_GetAllActorsOfClassWithTag_OutActors)
+  L0044: Temp_int_Loop_Counter_Variable = 0
+  L005B: Temp_int_Array_Index_Variable = 0
+  L0072: CallFunc_Array_Length_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_Length(CallFunc_GetAllActorsOfClassWithTag_OutActors)
+  L00AD: CallFunc_Less_IntInt_ReturnValue = Less_IntInt(Temp_int_Loop_Counter_Variable, CallFunc_Array_Length_ReturnValue)
+  L00D3: if not (CallFunc_Less_IntInt_ReturnValue) pop-flow
+  L00DD: Temp_int_Array_Index_Variable = Temp_int_Loop_Counter_Variable
+  L00F8: push L0170
+  L00FD: Default__KismetArrayLibrary.KismetArrayLibrary.Array_Get(CallFunc_GetAllActorsOfClassWithTag_OutActors, Temp_int_Array_Index_Variable, CallFunc_Array_Get_Item)
+  L0138: CallFunc_Array_Get_Item.self.LightComponent.SceneComponent.ToggleVisibility(false)
+  L016F: pop-flow
+  L0170: CallFunc_Add_IntInt_ReturnValue = Add_IntInt(Temp_int_Loop_Counter_Variable, 1)
+  L019A: Temp_int_Loop_Counter_Variable = CallFunc_Add_IntInt_ReturnValue
+  L01B5: goto L0072
+  L01BA: Temp_name_Variable = K2Node_CustomEvent_NotifyName_4
+  L01D5: pop-flow
+  L01D6: Temp_name_Variable = K2Node_CustomEvent_NotifyName_3
+  L01F1: pop-flow
+  L01F2: Temp_name_Variable = K2Node_CustomEvent_NotifyName_2
+  L020D: pop-flow
+  L020E: Temp_name_Variable = K2Node_CustomEvent_NotifyName_1
+  L0229: pop-flow
+  L022A: Temp_name_Variable = K2Node_CustomEvent_NotifyName
+  L0245: pop-flow
+  L0246: Temp_object_Variable = K2Node_CustomEvent_Loaded
+  L0259: K2Node_DynamicCast_AsAnim_Montage = cast<AnimMontage>(Temp_object_Variable)
+  L027D: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsAnim_Montage
+  L029A: if not (K2Node_DynamicCast_bSuccess) pop-flow
+  L02A4: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue = PlayMontageCallbackProxy.CreateProxyObjectForPlayMontage(self.SKM_dm_demo_rack_Button, K2Node_DynamicCast_AsAnim_Montage, 1, 0, 'None', true)
+  L02E2: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(CallFunc_CreateProxyObjectForPlayMontage_ReturnValue)
+  L02FF: if not (CallFunc_IsValid_ReturnValue) goto L000F
+  L030D: bind(K2Node_CreateDelegate_OutputDelegate_4, self, 'OnCompleted_DB528C51495F67AAC363E4BDAF80192E')
+  L0324: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue.self.OnCompleted += K2Node_CreateDelegate_OutputDelegate_4
+  L034D: bind(K2Node_CreateDelegate_OutputDelegate_3, self, 'OnBlendOut_DB528C51495F67AAC363E4BDAF80192E')
+  L0364: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue.self.OnBlendOut += K2Node_CreateDelegate_OutputDelegate_3
+  L038D: bind(K2Node_CreateDelegate_OutputDelegate_2, self, 'OnInterrupted_DB528C51495F67AAC363E4BDAF80192E')
+  L03A4: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue.self.OnInterrupted += K2Node_CreateDelegate_OutputDelegate_2
+  L03CD: bind(K2Node_CreateDelegate_OutputDelegate_1, self, 'OnNotifyBegin_DB528C51495F67AAC363E4BDAF80192E')
+  L03E4: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue.self.OnNotifyBegin += K2Node_CreateDelegate_OutputDelegate_1
+  L040D: bind(K2Node_CreateDelegate_OutputDelegate, self, 'OnNotifyEnd_DB528C51495F67AAC363E4BDAF80192E')
+  L0424: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue.self.OnNotifyEnd += K2Node_CreateDelegate_OutputDelegate
+  L044D: goto L000F
+  L0452: bind(K2Node_CreateDelegate_OutputDelegate_5, self, 'OnLoaded_B2A9A3314EDD2166E86920ACC36B0361')
+  L0469: KismetSystemLibrary.LoadAsset(self, self.Montage to Play, K2Node_CreateDelegate_OutputDelegate_5, LatentActionInfo{-1, 1536910975, 'ExecuteUbergraph_BP_UpgradeDockLightButton', self})
+  L04AC: pop-flow
+  L04AD: goto L0452
+  L04B2: return
+
+## function OnBlendOut_DB528C51495F67AAC363E4BDAF80192E  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_NotifyName_1 = NotifyName
+  L0012: BP_UpgradeDockLightButton_C.ExecuteUbergraph_BP_UpgradeDockLightButton(526)
+  L0021: return
+
+## function OnCompleted_DB528C51495F67AAC363E4BDAF80192E  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_NotifyName = NotifyName
+  L0012: BP_UpgradeDockLightButton_C.ExecuteUbergraph_BP_UpgradeDockLightButton(554)
+  L0021: return
+
+## function OnInterrupted_DB528C51495F67AAC363E4BDAF80192E  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_NotifyName_2 = NotifyName
+  L0012: BP_UpgradeDockLightButton_C.ExecuteUbergraph_BP_UpgradeDockLightButton(498)
+  L0021: return
+
+## function OnLoaded_B2A9A3314EDD2166E86920ACC36B0361  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_Loaded = Loaded
+  L0012: BP_UpgradeDockLightButton_C.ExecuteUbergraph_BP_UpgradeDockLightButton(582)
+  L0021: return
+
+## function OnNotifyBegin_DB528C51495F67AAC363E4BDAF80192E  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_NotifyName_3 = NotifyName
+  L0012: BP_UpgradeDockLightButton_C.ExecuteUbergraph_BP_UpgradeDockLightButton(470)
+  L0021: return
+
+## function OnNotifyEnd_DB528C51495F67AAC363E4BDAF80192E  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_NotifyName_4 = NotifyName
+  L0012: BP_UpgradeDockLightButton_C.ExecuteUbergraph_BP_UpgradeDockLightButton(442)
+  L0021: return

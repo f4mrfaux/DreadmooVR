@@ -1,0 +1,217 @@
+# /Game/Dreadmoor/UI/HUD/WBP_WeaponInputHints
+# file: Dreadmoor/Content/Dreadmoor/UI/HUD/WBP_WeaponInputHints.uasset
+
+## imported packages (14)
+  /Game/Dreadmoor/Core/Features/ActionPlayer/BP_ActionPlayer
+  /Game/Dreadmoor/Core/Features/PlayerCharacter/BP_PlayerCharacter
+  /Game/Dreadmoor/Core/Features/UpgradeDock/Components/BP_SlotTracerComponent
+  /Game/Dreadmoor/Core/Input/Character/IA_PrimaryUse
+  /Game/Dreadmoor/Core/Input/Character/IA_Reload
+  /Game/Dreadmoor/Core/Input/Character/IA_SecondaryUse
+  /Game/Dreadmoor/InventoryFramework/Components/BP_GearTransitionComponent
+  /Game/Dreadmoor/InventoryFramework/Components/BP_HandObjectsVisibilityComponent
+  /Game/Dreadmoor/InventoryFramework/Items/Tools/IDA_HookGun
+  /Game/Dreadmoor/InventoryFramework/Items/Weapon/HarpoonGun/IDA_Harpoon
+  /Game/Dreadmoor/InventoryFramework/Items/Weapon/Sickle/IDA_Sickle
+  /Game/Dreadmoor/Localization/ST_Tutorial
+  /Game/Dreadmoor/Localization/ST_UI
+  /Game/Dreadmoor/UI/Common/WBP_InputHint
+
+## exports (25)
+  [13] HorizontalBox : HorizontalBox (outer WidgetTree) size=26
+        refs: exp:CREATEDELEGATE_PROXYFUNCTION_1, exp:HorizontalBoxSlot_3, exp:HorizontalBoxSlot_4, exp:HorizontalBoxSlot_5, name:CallFunc_GetComponentByClass_ReturnValue
+  [14] HorizontalBoxSlot_3 : HorizontalBoxSlot (outer HorizontalBox) size=22
+        refs: exp:HorizontalBox, name:CallFunc_GetHandTool_HandToolActor
+  [15] HorizontalBoxSlot_4 : HorizontalBoxSlot (outer HorizontalBox) size=22
+        refs: exp:HorizontalBox, name:CallFunc_GetHandTool_DataAsset
+  [16] HorizontalBoxSlot_5 : HorizontalBoxSlot (outer HorizontalBox) size=22
+        refs: exp:HorizontalBox, name:CallFunc_HasMatchingGameplayTag_ReturnValue
+  [17] HorizontalBoxSlot_6 : HorizontalBoxSlot (outer HorizontalBox) size=22
+        refs: exp:HorizontalBox, name:CallFunc_GetOwningPlayer_ReturnValue
+  [18] Hint_Primary : WBP_InputHint_C (outer WidgetTree) size=46
+        refs: exp:CREATEDELEGATE_PROXYFUNCTION_0, exp:UnbindWeaponHints, obj:/Game/Dreadmoor/Core/Input/Character/IA_PrimaryUse.IA_PrimaryUse, name:CallFunc_EqualEqual_ObjectObject_ReturnValue
+  [19] Hint_QuickReel : WBP_InputHint_C (outer WidgetTree) size=56
+        refs: exp:CREATEDELEGATE_PROXYFUNCTION_0, exp:Hint_QuickReel, obj:/Game/Dreadmoor/Core/Input/Character/IA_PrimaryUse.IA_PrimaryUse, exp:HorizontalBoxSlot_3
+  [20] Hint_Reload : WBP_InputHint_C (outer WidgetTree) size=40
+        refs: exp:CREATEDELEGATE_PROXYFUNCTION_0, exp:HandleWeaponHandToolChanged, obj:/Game/Dreadmoor/Core/Input/Character/IA_Reload.IA_Reload, name:CallFunc_GetComponentByClass_ReturnValue
+  [21] Hint_Secondary : WBP_InputHint_C (outer WidgetTree) size=45
+        refs: exp:CREATEDELEGATE_PROXYFUNCTION_0, exp:RefreshWeaponHints, obj:/Game/Dreadmoor/Core/Input/Character/IA_SecondaryUse.IA_SecondaryUse, name:CallFunc_GetAbilitySystemComponent_ReturnValue
+  [22] Default__WBP_WeaponInputHints_C : WBP_WeaponInputHints_C (outer None) size=187
+        refs: exp:CREATEDELEGATE_PROXYFUNCTION_0, exp:UnbindWeaponHints, exp:RefreshWeaponHints, exp:OnHookAttachedTagChanged, exp:InitializeWeaponHints, exp:HandleWeaponHandToolChanged
+  [23] WBP_WeaponInputHints_C : WidgetBlueprintGeneratedClass (outer None) super=UserWidget size=1407
+        refs: exp:WidgetTree, name:AxeActionText, exp:HorizontalBox, name:HookAttachedTagHandle, name:HookSecondaryText, name:HookActionText, name:HarpoonSecondaryText, name:HarpoonActionText, name:AxeSecondaryText, name:HintPlayer, name:HandsVisibility, name:Gear, name:Hint_Primary, name:Hint_QuickReel, name:Hint_Reload, name:Hint_Secondary, obj:/Script/UMG.UserWidget, exp:UnbindWeaponHints, exp:CREATEDELEGATE_PROXYFUNCTION_1, exp:CREATEDELEGATE_PROXYFUNCTION_0, exp:InitializeWeaponHints, exp:HandleWeaponPawnChanged, exp:HandleWeaponHandToolChanged, exp:HandleWeaponSlotChanged, exp:RefreshWeaponHints, exp:Destruct, exp:OnHookAttachedTagChanged, exp:ExecuteUbergraph_WBP_WeaponInputHints, exp:HorizontalBoxSlot_3, name:StructProperty, name:UberGraphFrame, exp:HorizontalBoxSlot_4, name:DelegateProperty, name:None, obj:/Script/Engine.PointerToUberGraphFrame, name:ObjectProperty, obj:/Game/Dreadmoor/UI/Common/WBP_InputHint.WBP_InputHint_C, name:BlueprintType, obj:/Game/Dreadmoor/InventoryFramework/Components/BP_GearTransitionComponent.BP_GearTransitionComponent_C, obj:/Game/Dreadmoor/InventoryFramework/Components/BP_HandObjectsVisibilityComponent.BP_HandObjectsVisibilityComponent_C, obj:/Script/Engine.PlayerController, name:TextProperty, name:AreHandObjectsHidden, obj:/Script/GameplayAbilities.GameplayTagChangedEventWrapperSpecHandle, name:ExecuteUbergraph_WBP_WeaponInputHints, name:OnHookAttachedTagChanged, name:BindHookAttachedTag, name:Destruct, name:Construct, name:RefreshWeaponHints, name:HandleWeaponSlotChanged, name:HandleWeaponHandToolChanged, name:HandleWeaponPawnChanged, name:UnbindWeaponHints, name:InitializeWeaponHints, obj:/Script/CoreUObject.Object, name:Engine, exp:Default__WBP_WeaponInputHints_C
+  [24] WidgetTree : WidgetTree (outer WBP_WeaponInputHints_C) size=10
+        refs: name:CallFunc_BooleanAND_ReturnValue
+
+## function BindHookAttachedTag  flags=0x0C000000
+  L0000: WBP_WeaponInputHints_C.ExecuteUbergraph_WBP_WeaponInputHints(67)
+  L000F: return
+
+## function Construct  flags=0x08020808
+  L0000: WBP_WeaponInputHints_C.ExecuteUbergraph_WBP_WeaponInputHints(29)
+  L000F: return
+
+## function CREATEDELEGATE_PROXYFUNCTION_0  flags=0x0C400000
+  L0000: HandleWeaponSlotChanged(Identifier, Item, Slot)
+  L0029: return
+
+## function CREATEDELEGATE_PROXYFUNCTION_1  flags=0x0C400000
+  L0000: HandleWeaponSlotChanged(Identifier, Item, Slot)
+  L0029: return
+
+## function Destruct  flags=0x08020808
+  L0000: WBP_WeaponInputHints_C.ExecuteUbergraph_WBP_WeaponInputHints(48)
+  L000F: return
+
+## function ExecuteUbergraph_WBP_WeaponInputHints  flags=0x00808001
+  L0000: goto computed(EntryPoint)
+  L000A: RefreshWeaponHints()
+  L0018: goto L01BC
+  L001D: InitializeWeaponHints()
+  L002B: goto L01BC
+  L0030: UnbindWeaponHints()
+  L003E: goto L01BC
+  L0043: AbilitySystemBlueprintLibrary.UnbindAllGameplayTagChangedEventWrappersForHandle(self.HookAttachedTagHandle)
+  L0056: CallFunc_K2_GetPawn_ReturnValue = self.HintPlayer.Controller.K2_GetPawn()
+  L0080: CallFunc_GetAbilitySystemComponent_ReturnValue = AbilitySystemBlueprintLibrary.GetAbilitySystemComponent(CallFunc_K2_GetPawn_ReturnValue)
+  L009D: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(CallFunc_GetAbilitySystemComponent_ReturnValue)
+  L00BA: if not (CallFunc_IsValid_ReturnValue) goto L01BC
+  L00C8: bind(K2Node_CreateDelegate_OutputDelegate, self, 'OnHookAttachedTagChanged')
+  L00DF: CallFunc_K2_GetPawn_ReturnValue = self.HintPlayer.Controller.K2_GetPawn()
+  L0109: CallFunc_MakeGameplayTagContainerFromTag_ReturnValue = BlueprintGameplayTagLibrary.MakeGameplayTagContainerFromTag(GameplayTag{'GameEntityStatuses.Hook.Attached'})
+  L0140: CallFunc_GetAbilitySystemComponent_ReturnValue = AbilitySystemBlueprintLibrary.GetAbilitySystemComponent(CallFunc_K2_GetPawn_ReturnValue)
+  L015D: CallFunc_BindEventWrapperToAnyOfGameplayTagContainerChanged_ReturnValue = AbilitySystemBlueprintLibrary.BindEventWrapperToAnyOfGameplayTagContainerChanged(CallFunc_GetAbilitySystemComponent_ReturnValue, CallFunc_MakeGameplayTagContainerFromTag_ReturnValue, K2Node_CreateDelegate_OutputDelegate, false, 0)
+  L0197: self.HookAttachedTagHandle = CallFunc_BindEventWrapperToAnyOfGameplayTagContainerChanged_ReturnValue
+  L01B2: goto L01BC
+  L01B7: goto L000A
+  L01BC: return
+
+## function HandleWeaponHandToolChanged  flags=0x0C020000
+  L0000: RefreshWeaponHints()
+  L000E: return
+
+## function HandleWeaponPawnChanged  flags=0x0C020000
+  L0000: BindHookAttachedTag()
+  L000E: RefreshWeaponHints()
+  L001C: return
+
+## function HandleWeaponSlotChanged  flags=0x0C020000
+  L0000: RefreshWeaponHints()
+  L000E: return
+
+## function InitializeWeaponHints  flags=0x0C020000
+  L0000: UnbindWeaponHints()
+  L000E: SetVisibility(1)
+  L001E: CallFunc_GetOwningPlayer_ReturnValue = GetOwningPlayer()
+  L0036: self.HintPlayer = CallFunc_GetOwningPlayer_ReturnValue
+  L0049: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.HintPlayer)
+  L0066: if not (CallFunc_IsValid_ReturnValue) goto L02EA
+  L0074: CallFunc_GetOwningPlayer_ReturnValue = GetOwningPlayer()
+  L008C: CallFunc_GetComponentByClass_ReturnValue_1 = CallFunc_GetOwningPlayer_ReturnValue.Actor.GetComponentByClass(BP_GearTransitionComponent_C)
+  L00BF: K2Node_DynamicCast_AsBP_Gear_Transition_Component = cast<BP_GearTransitionComponent_C>(CallFunc_GetComponentByClass_ReturnValue_1)
+  L00E3: K2Node_DynamicCast_bSuccess_1 = K2Node_DynamicCast_AsBP_Gear_Transition_Component
+  L0100: if not (K2Node_DynamicCast_bSuccess_1) goto L02EA
+  L010E: self.Gear = K2Node_DynamicCast_AsBP_Gear_Transition_Component
+  L0121: CallFunc_GetOwningPlayer_ReturnValue = GetOwningPlayer()
+  L0139: CallFunc_GetComponentByClass_ReturnValue = CallFunc_GetOwningPlayer_ReturnValue.Actor.GetComponentByClass(BP_HandObjectsVisibilityComponent_C)
+  L016C: K2Node_DynamicCast_AsBP_Hand_Objects_Visibility_Component = cast<BP_HandObjectsVisibilityComponent_C>(CallFunc_GetComponentByClass_ReturnValue)
+  L0190: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Hand_Objects_Visibility_Component
+  L01AD: if not (K2Node_DynamicCast_bSuccess) goto L02EA
+  L01BB: self.HandsVisibility = K2Node_DynamicCast_AsBP_Hand_Objects_Visibility_Component
+  L01CE: bind(K2Node_CreateDelegate_OutputDelegate_3, self, 'CREATEDELEGATE_PROXYFUNCTION_1')
+  L01E5: self.Gear.self.OnSlotChanged += K2Node_CreateDelegate_OutputDelegate_3
+  L020E: bind(K2Node_CreateDelegate_OutputDelegate_2, self, 'HandleWeaponHandToolChanged')
+  L0225: self.Gear.self.OnHandToolChanged += K2Node_CreateDelegate_OutputDelegate_2
+  L024E: bind(K2Node_CreateDelegate_OutputDelegate_1, self, 'RefreshWeaponHints')
+  L0265: self.HandsVisibility.self.OnHandObjectsHiddenChanged += K2Node_CreateDelegate_OutputDelegate_1
+  L028E: bind(K2Node_CreateDelegate_OutputDelegate, self, 'HandleWeaponPawnChanged')
+  L02A5: self.HintPlayer.self.OnPossessedPawnChanged += K2Node_CreateDelegate_OutputDelegate
+  L02CE: BindHookAttachedTag()
+  L02DC: RefreshWeaponHints()
+  L02EA: return
+
+## function OnHookAttachedTagChanged  flags=0x0C400000
+  L0000: frame.K2Node_CustomEvent_Tag = Tag
+  L0012: frame.K2Node_CustomEvent_TagCount = TagCount
+  L0024: WBP_WeaponInputHints_C.ExecuteUbergraph_WBP_WeaponInputHints(439)
+  L0033: return
+
+## function RefreshWeaponHints  flags=0x0C820000
+  L0000: SetVisibility(1)
+  L0010: CallFunc_IsValid_ReturnValue_1 = KismetSystemLibrary.IsValid(self.HintPlayer)
+  L002D: if not (CallFunc_IsValid_ReturnValue_1) goto L07DD
+  L003B: CallFunc_K2_GetPawn_ReturnValue = self.HintPlayer.Controller.K2_GetPawn()
+  L0065: K2Node_DynamicCast_AsBP_Player_Character = cast<BP_PlayerCharacter_C>(CallFunc_K2_GetPawn_ReturnValue)
+  L0089: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Player_Character
+  L00A6: if not (K2Node_DynamicCast_bSuccess) goto L07DD
+  L00B4: CallFunc_IsValid_ReturnValue_3 = KismetSystemLibrary.IsValid(self.Gear)
+  L00D1: if not (CallFunc_IsValid_ReturnValue_3) goto L07DD
+  L00DF: CallFunc_IsGameplayTagValid_ReturnValue = BlueprintGameplayTagLibrary.IsGameplayTagValid(self.Gear.self.ActiveIdentifier)
+  L0112: if not (CallFunc_IsGameplayTagValid_ReturnValue) goto L07DD
+  L0120: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.HandsVisibility)
+  L013D: if not (CallFunc_IsValid_ReturnValue) goto L07DD
+  L014B: self.HandsVisibility.AreHandObjectsHidden(CallFunc_AreHandObjectsHidden_bHidden)
+  L0178: if not (CallFunc_AreHandObjectsHidden_bHidden) goto L018B
+  L0186: goto L07DD
+  L018B: self.Gear.GetHandTool(CallFunc_GetHandTool_DataAsset, CallFunc_GetHandTool_HandToolActor)
+  L01C1: CallFunc_IsValid_ReturnValue_2 = KismetSystemLibrary.IsValid(CallFunc_GetHandTool_DataAsset)
+  L01DE: if not (CallFunc_IsValid_ReturnValue_2) goto L01F1
+  L01EC: goto L07DD
+  L01F1: CallFunc_EqualEqual_ObjectObject_ReturnValue = EqualEqual_ObjectObject(self.Gear.self.CurrentItemInHand.ItemAsset, IDA_HookGun)
+  L0236: CallFunc_EqualEqual_ObjectObject_ReturnValue_1 = EqualEqual_ObjectObject(self.Gear.self.CurrentItemInHand.ItemAsset, IDA_Harpoon)
+  L027B: CallFunc_EqualEqual_ObjectObject_ReturnValue_2 = EqualEqual_ObjectObject(self.Gear.self.CurrentItemInHand.ItemAsset, IDA_Sickle)
+  L02C0: CallFunc_BooleanOR_ReturnValue = BooleanOR(CallFunc_EqualEqual_ObjectObject_ReturnValue_2, CallFunc_EqualEqual_ObjectObject_ReturnValue_1)
+  L02E6: CallFunc_BooleanOR_ReturnValue_1 = BooleanOR(CallFunc_BooleanOR_ReturnValue, CallFunc_EqualEqual_ObjectObject_ReturnValue)
+  L030C: if not (CallFunc_BooleanOR_ReturnValue_1) goto L07DD
+  L031A: CallFunc_EqualEqual_ObjectObject_ReturnValue = EqualEqual_ObjectObject(self.Gear.self.CurrentItemInHand.ItemAsset, IDA_HookGun)
+  L035F: CallFunc_EqualEqual_ObjectObject_ReturnValue_1 = EqualEqual_ObjectObject(self.Gear.self.CurrentItemInHand.ItemAsset, IDA_Harpoon)
+  L03A4: CallFunc_SelectText_ReturnValue_2 = SelectText(self.HarpoonActionText, self.AxeActionText, CallFunc_EqualEqual_ObjectObject_ReturnValue_1)
+  L03DB: CallFunc_SelectText_ReturnValue_3 = SelectText(self.HookActionText, CallFunc_SelectText_ReturnValue_2, CallFunc_EqualEqual_ObjectObject_ReturnValue)
+  L0412: self.Hint_Primary.SetText(CallFunc_SelectText_ReturnValue_3)
+  L043F: CallFunc_EqualEqual_ObjectObject_ReturnValue = EqualEqual_ObjectObject(self.Gear.self.CurrentItemInHand.ItemAsset, IDA_HookGun)
+  L0484: CallFunc_EqualEqual_ObjectObject_ReturnValue_1 = EqualEqual_ObjectObject(self.Gear.self.CurrentItemInHand.ItemAsset, IDA_Harpoon)
+  L04C9: CallFunc_SelectText_ReturnValue = SelectText(self.HarpoonSecondaryText, self.AxeSecondaryText, CallFunc_EqualEqual_ObjectObject_ReturnValue_1)
+  L0500: CallFunc_SelectText_ReturnValue_1 = SelectText(self.HookSecondaryText, CallFunc_SelectText_ReturnValue, CallFunc_EqualEqual_ObjectObject_ReturnValue)
+  L0537: self.Hint_Secondary.SetText(CallFunc_SelectText_ReturnValue_1)
+  L0564: Temp_byte_Variable = 1
+  L0578: Temp_byte_Variable_1 = 4
+  L058C: CallFunc_EqualEqual_ObjectObject_ReturnValue_1 = EqualEqual_ObjectObject(self.Gear.self.CurrentItemInHand.ItemAsset, IDA_Harpoon)
+  L05D1: Temp_bool_Variable = CallFunc_EqualEqual_ObjectObject_ReturnValue_1
+  L05E4: self.Hint_Reload.SetVisibility(switch(Temp_bool_Variable){false: Temp_byte_Variable; true: Temp_byte_Variable_1; default: K2Node_Select_Default})
+  L063D: Temp_byte_Variable_2 = 1
+  L0651: Temp_byte_Variable_3 = 4
+  L0665: CallFunc_EqualEqual_ObjectObject_ReturnValue = EqualEqual_ObjectObject(self.Gear.self.CurrentItemInHand.ItemAsset, IDA_HookGun)
+  L06AA: CallFunc_K2_GetPawn_ReturnValue = self.HintPlayer.Controller.K2_GetPawn()
+  L06D4: CallFunc_GetAbilitySystemComponent_ReturnValue = AbilitySystemBlueprintLibrary.GetAbilitySystemComponent(CallFunc_K2_GetPawn_ReturnValue)
+  L06F1: CallFunc_HasMatchingGameplayTag_ReturnValue = CallFunc_GetAbilitySystemComponent_ReturnValue.HasMatchingGameplayTag(GameplayTag{'GameEntityStatuses.Hook.Attached'})
+  L073B: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_EqualEqual_ObjectObject_ReturnValue, CallFunc_HasMatchingGameplayTag_ReturnValue)
+  L0761: Temp_bool_Variable_1 = CallFunc_BooleanAND_ReturnValue
+  L0774: self.Hint_QuickReel.SetVisibility(switch(Temp_bool_Variable_1){false: Temp_byte_Variable_2; true: Temp_byte_Variable_3; default: K2Node_Select_Default_1})
+  L07CD: SetVisibility(4)
+  L07DD: return
+
+## function UnbindWeaponHints  flags=0x0C020000
+  L0000: push L01A0
+  L0005: push L00B2
+  L000A: CallFunc_IsValid_ReturnValue_2 = KismetSystemLibrary.IsValid(self.Gear)
+  L0027: if not (CallFunc_IsValid_ReturnValue_2) pop-flow
+  L0031: bind(K2Node_CreateDelegate_OutputDelegate_3, self, 'CREATEDELEGATE_PROXYFUNCTION_0')
+  L0048: self.Gear.self.OnSlotChanged -= K2Node_CreateDelegate_OutputDelegate_3
+  L0071: bind(K2Node_CreateDelegate_OutputDelegate_2, self, 'HandleWeaponHandToolChanged')
+  L0088: self.Gear.self.OnHandToolChanged -= K2Node_CreateDelegate_OutputDelegate_2
+  L00B1: pop-flow
+  L00B2: push L011F
+  L00B7: CallFunc_IsValid_ReturnValue_1 = KismetSystemLibrary.IsValid(self.HandsVisibility)
+  L00D4: if not (CallFunc_IsValid_ReturnValue_1) pop-flow
+  L00DE: bind(K2Node_CreateDelegate_OutputDelegate_1, self, 'RefreshWeaponHints')
+  L00F5: self.HandsVisibility.self.OnHandObjectsHiddenChanged -= K2Node_CreateDelegate_OutputDelegate_1
+  L011E: pop-flow
+  L011F: push L018C
+  L0124: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.HintPlayer)
+  L0141: if not (CallFunc_IsValid_ReturnValue) pop-flow
+  L014B: bind(K2Node_CreateDelegate_OutputDelegate, self, 'HandleWeaponPawnChanged')
+  L0162: self.HintPlayer.self.OnPossessedPawnChanged -= K2Node_CreateDelegate_OutputDelegate
+  L018B: pop-flow
+  L018C: AbilitySystemBlueprintLibrary.UnbindAllGameplayTagChangedEventWrappersForHandle(self.HookAttachedTagHandle)
+  L019F: pop-flow
+  L01A0: return

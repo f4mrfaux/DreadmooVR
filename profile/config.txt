@@ -11,3 +11,8 @@ VR_CameraForwardOffset=-12.000000
 VR_RoomscaleMovement=true
 VR_DPadShifting=false
 VR_AimModifyPlayerControlRotation=true
+# Smooth the game's base view rotation; UEVR still applies live HMD tracking directly.
+VR_LerpCameraPitch=true
+VR_LerpCameraYaw=true
+VR_LerpCameraRoll=false
+VR_LerpCameraSpeed=8.000000

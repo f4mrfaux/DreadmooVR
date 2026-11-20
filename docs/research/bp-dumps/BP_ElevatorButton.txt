@@ -1,0 +1,160 @@
+# /Game/Dreadmoor/Core/Features/GroundFeatures/Elevator/BP_ElevatorButton
+# file: Dreadmoor/Content/Dreadmoor/Core/Features/GroundFeatures/Elevator/BP_ElevatorButton.uasset
+
+## imported packages (8)
+  /Game/Dreadmoor/Art/StaticMesh/Characters/Modular_Boat/Canister_Rack/Anim/ABP_ShipCabinSideSlotsButton
+  /Game/Dreadmoor/Art/StaticMesh/Characters/Modular_Boat/Canister_Rack/SKM_dm_demo_rack_Button
+  /Game/Dreadmoor/Audio/SFX/Radio/SCUE_Radio_Button
+  /Game/Dreadmoor/Core/Features/GroundFeatures/Elevator/BP_Elevator
+  /Game/Dreadmoor/Localization/ST_GameplayTags
+  /Game/Dreadmoor/Localization/ST_UI
+  /Game/Dreadmoor/UI/Common/WBP_CUI_InteractionInfo
+  /Game/Dreadmoor/UI/Core/BPFL_UiFunctions
+
+## exports (24)
+  [0] BP_ElevatorButton_C : BlueprintGeneratedClass (outer None) super=Actor size=996
+  [1] InteractCollision_GEN_VARIABLE : BoxComponent (outer BP_ElevatorButton_C) size=166
+        refs: name:Custom, exp:ExecuteUbergraph_BP_ElevatorButton, name:WorldStatic, name:WorldDynamic, name:Pawn, name:Camera, name:PhysicsBody, name:Vehicle, name:Destructible, name:Visibility, name:OnLoaded_D4B203CC4A5D612D76ACC1BFFA46AA8A
+  [2] Default__BP_ElevatorButton_C : BP_ElevatorButton_C (outer None) size=82
+        refs: name:AM_ShipCabinSlotsButton_Push, exp:DrdInteractable_GEN_VARIABLE, exp:SCS_Node_4, exp:Default__BP_ElevatorButton_C
+  [3] ComponentDelegateBinding_0 : ComponentDelegateBinding (outer BP_ElevatorButton_C) size=36
+        refs: name:DrdInteractable, name:OnTryToStartInteraction, exp:OnLoaded_D4B203CC4A5D612D76ACC1BFFA46AA8A
+  [4] DrdActorTag_GEN_VARIABLE : DrdActorTagComponent (outer BP_ElevatorButton_C) size=25
+        refs: name:GameEntities.Interactable.Button
+  [5] DrdInteractable_GEN_VARIABLE : DrdInteractableComponent (outer BP_ElevatorButton_C) size=115
+        refs: exp:ComponentDelegateBinding_0, exp:SCS_Node_1, exp:DrdInteractable_GEN_VARIABLE, exp:FindElevator, obj:/Game/Dreadmoor/UI/Common/WBP_CUI_InteractionInfo.WBP_CUI_InteractionInfo_C, name:OnNotifyBegin
+  [16] DefaultSceneRoot_GEN_VARIABLE : SceneComponent (outer BP_ElevatorButton_C) size=10
+  [17] SCS_Node_0 : SCS_Node (outer SimpleConstructionScript_0) size=54
+        refs: obj:/Script/Engine.SceneComponent, exp:DefaultSceneRoot_GEN_VARIABLE, exp:SCS_Node_1, exp:SCS_Node_4, name:DefaultSceneRoot
+  [18] SCS_Node_1 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.BoxComponent, name:InteractCollision
+  [19] SCS_Node_2 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Dreadmoor.DrdInteractableComponent, exp:DrdInteractable_GEN_VARIABLE, name:DrdInteractable
+  [20] SCS_Node_3 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Dreadmoor.DrdActorTagComponent, exp:DrdActorTag_GEN_VARIABLE, name:DrdActorTag
+  [21] SCS_Node_4 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.SkeletalMeshComponent, exp:SKM_dm_demo_rack_Button_GEN_VARIABLE, name:SKM_dm_demo_rack_Button
+  [22] SimpleConstructionScript_0 : SimpleConstructionScript (outer BP_ElevatorButton_C) size=50
+        refs: exp:Default__BP_ElevatorButton_C, exp:SCS_Node_0, exp:SCS_Node_2, exp:SCS_Node_3, exp:DrdActorTag_GEN_VARIABLE, exp:SCS_Node_1, exp:SCS_Node_4, name:CallFunc_GetParentActor_ReturnValue
+  [23] SKM_dm_demo_rack_Button_GEN_VARIABLE : SkeletalMeshComponent (outer BP_ElevatorButton_C) size=40
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/Characters/Modular_Boat/Canister_Rack/Anim/ABP_ShipCabinSideSlotsButton.ABP_ShipCabinSideSlotsButton_C, exp:DrdActorTag_GEN_VARIABLE, obj:/Game/Dreadmoor/Art/StaticMesh/Characters/Modular_Boat/Canister_Rack/SKM_dm_demo_rack_Button.SKM_dm_demo_rack_Button, exp:Default__BP_ElevatorButton_C
+
+## function BndEvt__BP_SideModulesInteractButton_DrdInteractable_K2Node_ComponentBoundEvent_1_OnTryToStartInteraction__DelegateSignature  flags=0x08000000
+  L0000: frame.K2Node_ComponentBoundEvent_Interactor = Interactor
+  L0012: BP_ElevatorButton_C.ExecuteUbergraph_BP_ElevatorButton(1106)
+  L0021: return
+
+## function ExecuteUbergraph_BP_ElevatorButton  flags=0x00008001
+  L0000: push L0509
+  L0005: goto computed(EntryPoint)
+  L000F: Temp_name_Variable = K2Node_CustomEvent_NotifyName_2
+  L002A: pop-flow
+  L002B: Temp_name_Variable = K2Node_CustomEvent_NotifyName_1
+  L0046: pop-flow
+  L0047: Temp_name_Variable = K2Node_CustomEvent_NotifyName
+  L0062: pop-flow
+  L0063: Temp_object_Variable = K2Node_CustomEvent_Loaded
+  L0076: K2Node_DynamicCast_AsAnim_Montage = cast<AnimMontage>(Temp_object_Variable)
+  L009A: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsAnim_Montage
+  L00B7: if not (K2Node_DynamicCast_bSuccess) pop-flow
+  L00C1: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue = PlayMontageCallbackProxy.CreateProxyObjectForPlayMontage(self.SKM_dm_demo_rack_Button, K2Node_DynamicCast_AsAnim_Montage, 1, 0, 'None', true)
+  L00FF: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(CallFunc_CreateProxyObjectForPlayMontage_ReturnValue)
+  L011C: if not (CallFunc_IsValid_ReturnValue) goto L026A
+  L012A: bind(K2Node_CreateDelegate_OutputDelegate_3, self, 'OnCompleted_47A89CE64A6A1788B4BDDD98FCBAAE76')
+  L0141: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue.self.OnCompleted += K2Node_CreateDelegate_OutputDelegate_3
+  L016A: bind(K2Node_CreateDelegate_OutputDelegate_2, self, 'OnBlendOut_47A89CE64A6A1788B4BDDD98FCBAAE76')
+  L0181: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue.self.OnBlendOut += K2Node_CreateDelegate_OutputDelegate_2
+  L01AA: bind(K2Node_CreateDelegate_OutputDelegate_1, self, 'OnInterrupted_47A89CE64A6A1788B4BDDD98FCBAAE76')
+  L01C1: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue.self.OnInterrupted += K2Node_CreateDelegate_OutputDelegate_1
+  L01EA: bind(K2Node_CreateDelegate_OutputDelegate_5, self, 'OnNotifyBegin_47A89CE64A6A1788B4BDDD98FCBAAE76')
+  L0201: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue.self.OnNotifyBegin += K2Node_CreateDelegate_OutputDelegate_5
+  L022A: bind(K2Node_CreateDelegate_OutputDelegate, self, 'OnNotifyEnd_47A89CE64A6A1788B4BDDD98FCBAAE76')
+  L0241: CallFunc_CreateProxyObjectForPlayMontage_ReturnValue.self.OnNotifyEnd += K2Node_CreateDelegate_OutputDelegate
+  L026A: FindElevator(CallFunc_FindElevator_bCabin, CallFunc_FindElevator_Elevator)
+  L028A: CallFunc_IsValid_ReturnValue_3 = KismetSystemLibrary.IsValid(CallFunc_FindElevator_Elevator)
+  L02A7: if not (CallFunc_IsValid_ReturnValue_3) pop-flow
+  L02B1: CallFunc_FindElevator_Elevator.HasPower(CallFunc_HasPower_Powered)
+  L02DE: if not (CallFunc_HasPower_Powered) goto L034F
+  L02EC: if not (CallFunc_FindElevator_bCabin) goto L03A2
+  L02FA: CallFunc_IsValid_ReturnValue_1 = KismetSystemLibrary.IsValid(CallFunc_FindElevator_Elevator)
+  L0317: if not (CallFunc_IsValid_ReturnValue_1) pop-flow
+  L0321: CallFunc_FindElevator_Elevator.CallToNext(self.bMoveUp)
+  L034E: pop-flow
+  L034F: Default__BPFL_UiFunctions_C.PlayNotification(self.NoPowerMessage, self)
+  L037D: CallFunc_FindElevator_Elevator.PlayNoPowerPhrase()
+  L03A1: pop-flow
+  L03A2: CallFunc_IsValid_ReturnValue_2 = KismetSystemLibrary.IsValid(CallFunc_FindElevator_Elevator)
+  L03BF: if not (CallFunc_IsValid_ReturnValue_2) pop-flow
+  L03C9: CallFunc_FindElevator_Elevator.CallTo(self.TargetFloor)
+  L03F6: pop-flow
+  L03F7: bind(K2Node_CreateDelegate_OutputDelegate_4, self, 'OnLoaded_D4B203CC4A5D612D76ACC1BFFA46AA8A')
+  L040E: KismetSystemLibrary.LoadAsset(self, self.Montage to Play, K2Node_CreateDelegate_OutputDelegate_4, LatentActionInfo{-1, -537332080, 'ExecuteUbergraph_BP_ElevatorButton', self})
+  L0451: pop-flow
+  L0452: CallFunc_SpawnSoundAttached_ReturnValue = GameplayStatics.SpawnSoundAttached(SCUE_Radio_Button, self.SKM_dm_demo_rack_Button, 'None', Vec(0,0,0), Rot(0,0,0), 0, false, 1, 1, 0, null, null, true)
+  L04CC: goto L03F7
+  L04D1: Temp_name_Variable = K2Node_CustomEvent_NotifyName_3
+  L04EC: pop-flow
+  L04ED: Temp_name_Variable = K2Node_CustomEvent_NotifyName_4
+  L0508: pop-flow
+  L0509: return
+
+## function FindElevator  flags=0x0C420000
+  L0000: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.Elevator)
+  L001D: if not (CallFunc_IsValid_ReturnValue) goto L0056
+  L002B: bCabin = self.bCabin
+  L003E: Elevator = self.Elevator
+  L0051: goto L0202
+  L0056: CallFunc_GetParentActor_ReturnValue = Actor.GetParentActor()
+  L006A: K2Node_DynamicCast_AsBP_Elevator = cast<BP_Elevator_C>(CallFunc_GetParentActor_ReturnValue)
+  L008E: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Elevator
+  L00AB: if not (K2Node_DynamicCast_bSuccess) goto L00FA
+  L00B9: self.Elevator = K2Node_DynamicCast_AsBP_Elevator
+  L00CC: self.bCabin = true
+  L00D7: bCabin = true
+  L00E2: Elevator = self.Elevator
+  L00F5: goto L0202
+  L00FA: K2Node_GetActorFromRefsSubsystem_HasPropertyResult = DrdActorRefsSubsystem.IsActorWithIdOfClassRegistered(self, self.ElevatorID, BP_Elevator_C)
+  L0121: if not (K2Node_GetActorFromRefsSubsystem_HasPropertyResult) goto L0184
+  L012F: self.Elevator = DrdActorRefsSubsystem.GetActorByIdOfClass(self, self.ElevatorID, BP_Elevator_C)
+  L0156: self.bCabin = false
+  L0161: bCabin = false
+  L016C: Elevator = self.Elevator
+  L017F: goto L0202
+  L0184: KismetSystemLibrary.PrintString(self, "Error: Can't find elevator for button", true, true, LinearColor{1, 0, 0, 1}, 10, 'None')
+  L01EC: bCabin = false
+  L01F7: Elevator = null
+  L0202: return
+
+## function OnBlendOut_47A89CE64A6A1788B4BDDD98FCBAAE76  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_NotifyName_1 = NotifyName
+  L0012: BP_ElevatorButton_C.ExecuteUbergraph_BP_ElevatorButton(43)
+  L0021: return
+
+## function OnCompleted_47A89CE64A6A1788B4BDDD98FCBAAE76  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_NotifyName = NotifyName
+  L0012: BP_ElevatorButton_C.ExecuteUbergraph_BP_ElevatorButton(71)
+  L0021: return
+
+## function OnInterrupted_47A89CE64A6A1788B4BDDD98FCBAAE76  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_NotifyName_2 = NotifyName
+  L0012: BP_ElevatorButton_C.ExecuteUbergraph_BP_ElevatorButton(15)
+  L0021: return
+
+## function OnLoaded_D4B203CC4A5D612D76ACC1BFFA46AA8A  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_Loaded = Loaded
+  L0012: BP_ElevatorButton_C.ExecuteUbergraph_BP_ElevatorButton(99)
+  L0021: return
+
+## function OnNotifyBegin_47A89CE64A6A1788B4BDDD98FCBAAE76  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_NotifyName_3 = NotifyName
+  L0012: BP_ElevatorButton_C.ExecuteUbergraph_BP_ElevatorButton(1233)
+  L0021: return
+
+## function OnNotifyEnd_47A89CE64A6A1788B4BDDD98FCBAAE76  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_NotifyName_4 = NotifyName
+  L0012: BP_ElevatorButton_C.ExecuteUbergraph_BP_ElevatorButton(1261)
+  L0021: return
+
+## function UserConstructionScript  flags=0x0C020800
+  L0000: self.DrdActorTag.self.bIsTransient = self.Transient
+  L0029: return

@@ -275,6 +275,11 @@ local function make_world()
             find_uobject = function(_, name)
                 if name:find("BP_VRArms") then return W.class_loaded ~= false and arms_class or nil end
                 if name:find("StaticMeshActor") or name:find("Sphere") or name:find("HitResult") then return nil end
+                -- m3 fails closed when it cannot read widget state; an empty, readable UMG library.
+                if name == "Class /Script/UMG.WidgetBlueprintLibrary" then
+                    return { get_class_default_object = function() return {
+                        GetAllWidgetsOfClass = function() end } end }
+                end
                 if name == "Class /Script/Engine.KismetMathLibrary" then
                     return { get_class_default_object = function() return {
                         ComposeTransforms = function(_, a, b) return { a = a, b = b } end,

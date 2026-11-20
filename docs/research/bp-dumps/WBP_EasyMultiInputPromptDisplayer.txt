@@ -1,0 +1,134 @@
+# /Game/EasyOptionsMenu/EasyInputPrompts/Core/WBP_EasyMultiInputPromptDisplayer
+# file: Dreadmoor/Content/EasyOptionsMenu/EasyInputPrompts/Core/WBP_EasyMultiInputPromptDisplayer.uasset
+
+## imported packages (5)
+  /Game/EasyOptionsMenu/EasyGameUI/Datas/S_CommonTextInfo
+  /Game/EasyOptionsMenu/EasyInputPrompts/Core/BFL_EasyInputPromptsUtilities
+  /Game/EasyOptionsMenu/EasyInputPrompts/Core/WBP_EasyInputPromptDisplayer
+  /Game/EasyOptionsMenu/EasyInputPrompts/Datas/E_InputPromptDisplayConditions
+  /Game/EasyOptionsMenu/EasyInputPrompts/Datas/S_InputActionDef
+
+## exports (8)
+  [4] Container : HorizontalBox (outer WidgetTree) size=7
+  [5] Default__WBP_EasyMultiInputPromptDisplayer_C : WBP_EasyMultiInputPromptDisplayer_C (outer None) size=93
+        refs: exp:PreConstruct
+  [6] WBP_EasyMultiInputPromptDisplayer_C : WidgetBlueprintGeneratedClass (outer None) super=UserWidget size=1771
+        refs: exp:WidgetTree, name:BlueprintType, name:InputPromptsReferences, name:Icon Color, name:Text Color, name:LastIndex, name:Spacing, name:Text Styling, name:Text Padding, name:Text Position, name:Text to Display, name:Key Image Size, name:Gamepad Keys, name:MNK Keys, name:InputMappingContext, name:InputAction, obj:/Script/UMG.UserWidget, exp:RefreshInputPrompts, exp:PreConstruct, name:StructProperty, name:UberGraphFrame, name:FloatProperty, name:None, obj:/Script/Engine.PointerToUberGraphFrame, name:ObjectProperty, name:Container, obj:/Script/UMG.HorizontalBox, name:BoolProperty, exp:Container, obj:/Script/EnhancedInput.InputAction, obj:/Script/EnhancedInput.InputMappingContext, name:ArrayProperty, obj:/Script/InputCore.Key, name:DoubleProperty, name:TextProperty, name:ByteProperty, obj:/Script/SlateCore.EHorizontalAlignment, obj:/Script/SlateCore.Margin, obj:/Game/EasyOptionsMenu/EasyGameUI/Datas/S_CommonTextInfo.S_CommonTextInfo, name:IntProperty, obj:/Script/SlateCore.SlateColor, obj:/Script/CoreUObject.LinearColor, name:CallFunc_Array_Add_ReturnValue, obj:/Game/EasyOptionsMenu/EasyInputPrompts/Core/WBP_EasyInputPromptDisplayer.WBP_EasyInputPromptDisplayer_C, name:ExecuteUbergraph_WBP_EasyMultiInputPromptDisplayer, name:PreConstruct, name:RefreshInputPrompts, name:CreateInputPromptsWidgets, obj:/Script/CoreUObject.Object, name:Engine, exp:Default__WBP_EasyMultiInputPromptDisplayer_C
+  [7] WidgetTree : WidgetTree (outer WBP_EasyMultiInputPromptDisplayer_C) size=10
+        refs: name:ByteProperty
+
+## function CreateInputPromptsWidgets  flags=0x0CC20000
+  L0000: push L0C73
+  L0005: Temp_int_Loop_Counter_Variable = 0
+  L001C: Temp_int_Array_Index_Variable = 0
+  L0033: CallFunc_Array_Length_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_Length(Array)
+  L006E: CallFunc_Less_IntInt_ReturnValue = Less_IntInt(Temp_int_Loop_Counter_Variable, CallFunc_Array_Length_ReturnValue)
+  L0094: if not (CallFunc_Less_IntInt_ReturnValue) pop-flow
+  L009E: Temp_int_Array_Index_Variable = Temp_int_Loop_Counter_Variable
+  L00B9: push L0C29
+  L00BE: CurrentIndex = Temp_int_Array_Index_Variable
+  L00D9: CallFunc_Create_ReturnValue = Default__WidgetBlueprintLibrary.WidgetBlueprintLibrary.Create(self, WBP_EasyInputPromptDisplayer_C, null)
+  L010E: KismetSystemLibrary.SetBoolPropertyByName(CallFunc_Create_ReturnValue, 'UseInputAction?', self.UseInputAction?)
+  L0137: Temp_int_Variable = 0
+  L014E: CallFunc_Array_IsValidIndex_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_IsValidIndex(self.Gamepad Keys, CurrentIndex)
+  L018A: CallFunc_Array_IsValidIndex_ReturnValue_1 = Default__KismetArrayLibrary.KismetArrayLibrary.Array_IsValidIndex(self.MNK Keys, CurrentIndex)
+  L01C6: Temp_bool_Variable_3 = CallFunc_Array_IsValidIndex_ReturnValue
+  L01D9: Temp_int_Variable_1 = 0
+  L01F0: Temp_bool_Variable_6 = CallFunc_Array_IsValidIndex_ReturnValue_1
+  L0203: K2Node_MakeStruct_S_InputActionDef.InputAction_10_B660140244EB6B4CF34A63B8315A111A = self.InputAction
+  L021F: K2Node_MakeStruct_S_InputActionDef.InputMappingContext_11_5637F815426428245E004F8C303C0095 = self.InputMappingContext
+  L023B: K2Node_MakeStruct_S_InputActionDef.MNKKeyIndex_8_79A311B14F1DF609E3DC6582F2B80307 = switch(Temp_bool_Variable_6){false: Temp_int_Variable_1; true: CurrentIndex; default: K2Node_Select_Default_6}
+  L028B: K2Node_MakeStruct_S_InputActionDef.GamepadKeyIndex_9_6C20DDAC4126D7F309FC8E94BA44F205 = switch(Temp_bool_Variable_3){false: Temp_int_Variable; true: CurrentIndex; default: K2Node_Select_Default}
+  L02DB: Default__KismetSystemLibrary.KismetSystemLibrary.SetStructurePropertyByName(CallFunc_Create_ReturnValue, 'InputActionInfos', K2Node_MakeStruct_S_InputActionDef)
+  L031A: Temp_int_Variable = 0
+  L0331: CallFunc_Array_IsValidIndex_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_IsValidIndex(self.Gamepad Keys, CurrentIndex)
+  L036D: Temp_bool_Variable_3 = CallFunc_Array_IsValidIndex_ReturnValue
+  L0380: Default__KismetArrayLibrary.KismetArrayLibrary.Array_Get(self.Gamepad Keys, switch(Temp_bool_Variable_3){false: Temp_int_Variable; true: CurrentIndex; default: K2Node_Select_Default}, CallFunc_Array_Get_Item)
+  L03E7: Default__KismetSystemLibrary.KismetSystemLibrary.SetStructurePropertyByName(CallFunc_Create_ReturnValue, 'GamepadKey', CallFunc_Array_Get_Item)
+  L0426: CallFunc_Array_IsValidIndex_ReturnValue_1 = Default__KismetArrayLibrary.KismetArrayLibrary.Array_IsValidIndex(self.MNK Keys, CurrentIndex)
+  L0462: Temp_int_Variable_1 = 0
+  L0479: Temp_bool_Variable_6 = CallFunc_Array_IsValidIndex_ReturnValue_1
+  L048C: Default__KismetArrayLibrary.KismetArrayLibrary.Array_Get(self.MNK Keys, switch(Temp_bool_Variable_6){false: Temp_int_Variable_1; true: CurrentIndex; default: K2Node_Select_Default_6}, CallFunc_Array_Get_Item_1)
+  L04F3: Default__KismetSystemLibrary.KismetSystemLibrary.SetStructurePropertyByName(CallFunc_Create_ReturnValue, 'MouseKeyboardKey', CallFunc_Array_Get_Item_1)
+  L0532: CallFunc_Array_IsValidIndex_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_IsValidIndex(self.Gamepad Keys, CurrentIndex)
+  L056E: CallFunc_Array_IsValidIndex_ReturnValue_1 = Default__KismetArrayLibrary.KismetArrayLibrary.Array_IsValidIndex(self.MNK Keys, CurrentIndex)
+  L05AA: Temp_byte_Variable = 2
+  L05BE: Temp_byte_Variable_1 = 0
+  L05D2: Temp_bool_Variable_4 = CallFunc_Array_IsValidIndex_ReturnValue_1
+  L05E5: Temp_byte_Variable_2 = 1
+  L05F9: Temp_bool_Variable_5 = CallFunc_Array_IsValidIndex_ReturnValue
+  L060C: KismetSystemLibrary.SetBytePropertyByName(CallFunc_Create_ReturnValue, 'DisplayConditions', switch(Temp_bool_Variable_5){false: Temp_byte_Variable_2; true: switch(Temp_bool_Variable_4){false: Temp_byte_Variable; true: Temp_byte_Variable_1; default: K2Node_Select_Default_3}; default: K2Node_Select_Default_5})
+  L068D: KismetSystemLibrary.SetBoolPropertyByName(CallFunc_Create_ReturnValue, 'HideKeyForOtherDevices?', self.Hide Key for Other Devices?)
+  L06B6: KismetSystemLibrary.SetDoublePropertyByName(CallFunc_Create_ReturnValue, 'KeyImageSize', self.Key Image Size)
+  L06DF: Temp_text_Variable = Text("")
+  L06F3: CallFunc_EqualEqual_ByteByte_ReturnValue = EqualEqual_ByteByte(self.Text Position, 1)
+  L0712: CallFunc_EqualEqual_ByteByte_ReturnValue_1 = EqualEqual_ByteByte(self.Text Position, 3)
+  L0731: CallFunc_EqualEqual_IntInt_ReturnValue_2 = EqualEqual_IntInt(CurrentIndex, 0)
+  L0753: CallFunc_EqualEqual_IntInt_ReturnValue_3 = EqualEqual_IntInt(CurrentIndex, self.LastIndex)
+  L0779: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_EqualEqual_ByteByte_ReturnValue, CallFunc_EqualEqual_IntInt_ReturnValue_2)
+  L079F: CallFunc_BooleanAND_ReturnValue_1 = BooleanAND(CallFunc_EqualEqual_ByteByte_ReturnValue_1, CallFunc_EqualEqual_IntInt_ReturnValue_3)
+  L07C5: CallFunc_BooleanOR_ReturnValue = BooleanOR(CallFunc_BooleanAND_ReturnValue, CallFunc_BooleanAND_ReturnValue_1)
+  L07EB: Temp_bool_Variable_2 = CallFunc_BooleanOR_ReturnValue
+  L07FE: KismetSystemLibrary.SetTextPropertyByName(CallFunc_Create_ReturnValue, 'TextToDisplay', switch(Temp_bool_Variable_2){false: Temp_text_Variable; true: self.Text to Display; default: K2Node_Select_Default_4})
+  L0853: KismetSystemLibrary.SetBytePropertyByName(CallFunc_Create_ReturnValue, 'TextPosition', self.Text Position)
+  L087C: Default__KismetSystemLibrary.KismetSystemLibrary.SetStructurePropertyByName(CallFunc_Create_ReturnValue, 'TextPadding', self.Text Padding)
+  L08BB: Default__KismetSystemLibrary.KismetSystemLibrary.SetStructurePropertyByName(CallFunc_Create_ReturnValue, 'TextStyling', self.Text Styling)
+  L08FA: KismetSystemLibrary.SetBoolPropertyByName(CallFunc_Create_ReturnValue, 'HideTextAsWell?', self.HideTextAsWell?)
+  L0923: KismetSystemLibrary.SetBoolPropertyByName(CallFunc_Create_ReturnValue, 'UseStylingLocalOverride?', self.Use Styling Local Override?)
+  L094C: Default__KismetSystemLibrary.KismetSystemLibrary.SetStructurePropertyByName(CallFunc_Create_ReturnValue, 'TextColor', self.Text Color)
+  L098B: Default__KismetSystemLibrary.KismetSystemLibrary.SetStructurePropertyByName(CallFunc_Create_ReturnValue, 'IconColor', self.Icon Color)
+  L09CA: CallFunc_Array_Add_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_Add(self.InputPromptsReferences, CallFunc_Create_ReturnValue)
+  L0A0E: CallFunc_AddChildToHorizontalBox_ReturnValue = self.Container.HorizontalBox.AddChildToHorizontalBox(CallFunc_Create_ReturnValue)
+  L0A41: Temp_real_Variable = 0
+  L0A5C: Temp_real_Variable_1 = 0
+  L0A77: CallFunc_EqualEqual_IntInt_ReturnValue = EqualEqual_IntInt(CurrentIndex, 0)
+  L0A99: Temp_bool_Variable = CallFunc_EqualEqual_IntInt_ReturnValue
+  L0AAC: CallFunc_EqualEqual_IntInt_ReturnValue_1 = EqualEqual_IntInt(CurrentIndex, self.LastIndex)
+  L0AD2: Temp_bool_Variable_1 = CallFunc_EqualEqual_IntInt_ReturnValue_1
+  L0AE5: K2Node_MakeStruct_Left_ImplicitCast = switch(Temp_bool_Variable){false: self.Spacing; true: Temp_real_Variable; default: K2Node_Select_Default_1}
+  L0B2E: K2Node_MakeStruct_Margin.Left = K2Node_MakeStruct_Left_ImplicitCast
+  L0B52: K2Node_MakeStruct_Margin.Top = 0
+  L0B72: K2Node_MakeStruct_Right_ImplicitCast = switch(Temp_bool_Variable_1){false: self.Spacing; true: Temp_real_Variable_1; default: K2Node_Select_Default_2}
+  L0BBB: K2Node_MakeStruct_Margin.Right = K2Node_MakeStruct_Right_ImplicitCast
+  L0BDF: K2Node_MakeStruct_Margin.Bottom = 0
+  L0BFF: CallFunc_AddChildToHorizontalBox_ReturnValue.HorizontalBoxSlot.SetPadding(K2Node_MakeStruct_Margin)
+  L0C28: pop-flow
+  L0C29: CallFunc_Add_IntInt_ReturnValue = Add_IntInt(Temp_int_Loop_Counter_Variable, 1)
+  L0C53: Temp_int_Loop_Counter_Variable = CallFunc_Add_IntInt_ReturnValue
+  L0C6E: goto L0033
+  L0C73: return
+
+## function ExecuteUbergraph_WBP_EasyMultiInputPromptDisplayer  flags=0x00808001
+  L0000: goto computed(EntryPoint)
+  L000A: self.Container.ClearChildren()
+  L002E: Default__KismetArrayLibrary.KismetArrayLibrary.Array_Clear(self.InputPromptsReferences)
+  L0057: if not (self.UseInputAction?) goto L010F
+  L0065: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.InputAction)
+  L0082: if not (CallFunc_IsValid_ReturnValue) goto L0341
+  L0090: efault__BFL_EasyInputPromptsUtilities_CB.GetAllKeysFromInputAction(self.InputMappingContext, self.InputAction, self, CallFunc_GetAllKeysFromInputAction_MNK_Keys, CallFunc_GetAllKeysFromInputAction_GamepadKeys)
+  L00D9: self.MNK Keys = CallFunc_GetAllKeysFromInputAction_MNK_Keys
+  L00F4: self.Gamepad Keys = CallFunc_GetAllKeysFromInputAction_GamepadKeys
+  L010F: CallFunc_Array_Length_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_Length(self.Gamepad Keys)
+  L014A: CallFunc_Array_Length_ReturnValue_1 = Default__KismetArrayLibrary.KismetArrayLibrary.Array_Length(self.MNK Keys)
+  L0185: CallFunc_GreaterEqual_IntInt_ReturnValue = GreaterEqual_IntInt(CallFunc_Array_Length_ReturnValue_1, CallFunc_Array_Length_ReturnValue)
+  L01AB: Temp_bool_Variable = CallFunc_GreaterEqual_IntInt_ReturnValue
+  L01BE: CallFunc_Array_LastIndex_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_LastIndex(switch(Temp_bool_Variable){false: self.Gamepad Keys; true: self.MNK Keys; default: K2Node_Select_Default})
+  L0225: self.LastIndex = CallFunc_Array_LastIndex_ReturnValue
+  L0240: CallFunc_Array_Length_ReturnValue = Default__KismetArrayLibrary.KismetArrayLibrary.Array_Length(self.Gamepad Keys)
+  L027B: CallFunc_Array_Length_ReturnValue_1 = Default__KismetArrayLibrary.KismetArrayLibrary.Array_Length(self.MNK Keys)
+  L02B6: CallFunc_GreaterEqual_IntInt_ReturnValue = GreaterEqual_IntInt(CallFunc_Array_Length_ReturnValue_1, CallFunc_Array_Length_ReturnValue)
+  L02DC: Temp_bool_Variable = CallFunc_GreaterEqual_IntInt_ReturnValue
+  L02EF: CreateInputPromptsWidgets(switch(Temp_bool_Variable){false: self.Gamepad Keys; true: self.MNK Keys; default: K2Node_Select_Default})
+  L0332: goto L0341
+  L0337: goto L000A
+  L033C: goto L000A
+  L0341: return
+
+## function PreConstruct  flags=0x08020808
+  L0000: frame.K2Node_Event_IsDesignTime = IsDesignTime
+  L0012: WBP_EasyMultiInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyMultiInputPromptDisplayer(828)
+  L0021: return
+
+## function RefreshInputPrompts  flags=0x0C000000
+  L0000: WBP_EasyMultiInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyMultiInputPromptDisplayer(823)
+  L000F: return

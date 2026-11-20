@@ -57,4 +57,52 @@ function gameapi.world()
     return ok and w or nil
 end
 
+-- Resolve the native target already selected by the game's player interaction component.
+-- Returning nil is intentional: gesture interaction must fail closed when reflection changes.
+function gameapi.current_interactable(pawn)
+    if pawn == nil or not uevr or not uevr.api then return nil end
+    local ok_class, component_class = pcall(function()
+        return uevr.api:find_uobject("Class /Script/Dreadmoor.DrdPlayerInteractionComponent")
+    end)
+    if not ok_class or component_class == nil then return nil end
+    local ok_component, component = pcall(function()
+        return pawn:GetComponentByClass(component_class)
+    end)
+    if not ok_component or component == nil then return nil end
+    local ok_target, target = pcall(function() return component:GetCurrentInteractable() end)
+    if ok_target then return target end
+    -- Some UEVR reflection versions expose the reflected UPROPERTY more reliably than UFunction.
+    local ok_property, property_target = pcall(function() return component.CurrentInteractableTarget end)
+    if ok_property then return property_target end
+    return nil
+end
+
+function gameapi.object_key(obj)
+    if obj == nil then return nil end
+    local ok_address, address = pcall(function() return obj:get_address() end)
+    if ok_address and address ~= nil then return tostring(address) end
+    local ok_name, full_name = pcall(function() return obj:get_full_name() end)
+    if ok_name and full_name ~= nil then return tostring(full_name) end
+    return nil
+end
+
+-- Use the same UDrdInteractableComponent entry point called by game Blueprints, so the
+-- interactable's own configured ability and start guards remain authoritative.
+function gameapi.try_start_interaction(target, pawn)
+    if target == nil or pawn == nil then return false, "target or pawn missing" end
+    local chain = gameapi.class_chain(target)
+    local is_interactable_component = false
+    for _, name in ipairs(chain) do
+        if name == "DrdInteractableComponent" then is_interactable_component = true; break end
+    end
+    if not is_interactable_component then return false, "current target is not a DrdInteractableComponent" end
+    local ok_hold, hold_time = pcall(function() return target.InteractHoldTime end)
+    if not ok_hold or type(hold_time) ~= "number" then return false, "interaction hold time unavailable" end
+    if hold_time > 0 then return false, "hold interaction needs a paired release and is not triggered by a tap" end
+    local ok, accepted = pcall(function() return target:TryToStartInteraction(pawn) end)
+    if not ok then return false, tostring(accepted) end
+    if accepted ~= true then return false, "native interaction rejected" end
+    return true
+end
+
 return gameapi

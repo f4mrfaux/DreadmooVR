@@ -44,11 +44,12 @@ be limited to a combination that passes this checklist.
 5. **Throttle:** on entering first-person helm, hold the right hand in a comfortable hip-fire pose
    for neutral, and keep both hands still through the brief calibration poll (at least 1.4 s,
    including 0.4 s of stable pose). No axes should be sent during calibration. Move the right hand
-   low beside the hip for reverse; return to the hip-fire pose for neutral; then extend the right
-   arm diagonally forward with a straight elbow for forward. The gesture projects hand motion onto
-   an up-and-forward axis, so the diagonal reach counts even when the hand does not rise much. Each
-   detent must remain requested for 250 ms before it is accepted and produces one right-controller
-   haptic click. Invalid/out-of-range pose reads must zero the axes and restart calibration. A
+   back toward/behind the hip for reverse; return to hip-fire neutral; then move it forward while
+   keeping it on the low hip plane for forward. Up/down hand motion and HMD pitch are ignored by the
+   throttle axis. Full positive input is reached after about 22 cm of forward travel, matching the
+   default left-hand full-steer reach. Each detent must remain requested for 250 ms before it is
+   accepted and produces one right-controller haptic click. Invalid/out-of-range pose reads must
+   zero the axes and restart calibration. A
    false `is_using_controllers` hint alone must not suppress valid tracked poses; confirm steering
    still responds during that runtime state. Other boat types intentionally retain their native
    stick. First-person mode must keep gamepad LX/LY neutral during initial calibration, so a
@@ -105,6 +106,9 @@ check passes.
   90 degrees and that motion in either direction reels.
 - [ ] Stop rotating and confirm presses stop. Return the hook and confirm queued crank turns do
   not fire it.
+- [ ] In the log, confirm `hook crank gate: out=true state=Hook hidden`, followed by `crank click`
+  and paired `crank trigger down` / `crank trigger released` events. If the gate stays false, record
+  its reported state; if clicks appear without trigger edges, inspect the tapper/XInput path.
 - [ ] Confirm the glowing reticle sits on the point the hook will reach and the game's center dot
   returns when the reticle hides.
 
@@ -195,6 +199,46 @@ timed out or accepted input.
   HoveredPile, and IA_Crafting_Click still handle hover and pile selection. Use the bottom face
   button to select a pile and the left face button to start/cancel crafting; those avoid the top
   face button's overlapping recipe action. The top face button opens recipes.
+- **Drydock / ship upgrades:** open `WBP_ShipUpgradesTable`, move the left hand to highlight a
+  control, then extend the index finger (curl the other three fingers) and push forward about
+  4 cm. Confirm the log reports a click queued, followed by
+  `UI mouse click confirmed by native SendInput`, and one haptic click per delivered poke; pull
+  back about 3.5 cm before poking again. Verify
+  the selected tab/item/action actually changes and that no click fires after closing the menu.
+  During the UI, turn your head while holding the pointer hand still; the view should follow the
+  HMD and the hand cursor should remain independent. On UI close, verify the configured aim mode
+  returns.
+- **Opening dam QTE:** during `WBP_QTE_QuickTap_Damb`, aim the hand cursor at the highlighted
+  control and use the same index poke. Confirm the QTE advances, the click is accepted only once,
+  and a pullback rearms it. Logs should show `UI index poke: mouse-left click queued` and then
+  `UI mouse click confirmed by native SendInput`; the native plugin should report
+  `foreground=1 sent=2`. A background game window or partial send must not produce success haptics.
+  The QTE camera should remain HMD-owned while the hand points/pokes.
+- **Water pump / gate pull:** during `WBP_QTE_WaterPump`, move the left hand up and down to move
+  the hand cursor. The widget consumes vertical mouse movement for its pull progress, so a poke is
+  not required. Confirm the progress moves in the intended direction, then reset/return as the UI
+  requires. Avoid judging the gesture by cursor highlight alone.
+- **Timed interact QTE:** during `WBP_QTE_Interact`, aim and push with the same left index poke.
+  This sends a short gamepad A (`IA_QTE_Interact`) pulse instead of a mouse click. Confirm one
+  pulse advances the prompt and that pullback is required before the next pulse. Turn the head
+  during the prompt; the view should remain head-driven instead of following either controller.
+- **UI scan fail-safe:** if the log reports `gesture UI scan uncertain`, confirm weapon/world
+  gestures do not activate while the prompt state is unreadable. Once scans recover, normal input
+  should resume without a Lua reload.
+- **World buttons / levers:** while walking, point the left index at an in-range highlighted world
+  target, hold the prompt steady briefly, then poke forward and retract. Confirm the same target
+  activates once and that a changed target or visible gesture UI suppresses the call. The log should
+  report `native TryToStartInteraction accepted`; confirm the target's normal animation/ability runs.
+  Test an elevator/drydock button and an ordinary lever with both empty hands and a tool equipped.
+  Positive `InteractHoldTime` targets should be skipped by this tap gesture. Water-puzzle flume
+  switches use the game's hook interaction and are not activated by this poke.
+- **Lockpicking:** when `WBP_QTE_Lockpicking` opens, move the left hand sideways to steer the pick;
+  hold a right thumb-index pinch (other three fingers open) to rotate the lock. The gesture path
+  feeds the game's left-stick look axis and A hold-to-turn input. Confirm rotation stops on pinch
+  release, lateral movement follows both directions, and a tracking dropout releases both inputs.
+- **Harpoon:** equip the harpoon and hold a right-hand index point (other fingers curled) to aim.
+  Curl the index to fire once; point again to rearm. Confirm aim follows the right-hand UEVR aim
+  method, each index curl produces one projectile, and no crank/reel gesture fires the harpoon.
 - **Small boat:** confirm the third-person view keeps the game's native stick steering/throttle.
   Switch to the BP_SmallBoat_V2 first-person helm view: left-hand horizontal travel
   steers through IA_BoatMove.X; after calibrating with the right hand in a hip-fire neutral pose,
@@ -223,15 +267,15 @@ timed out or accepted input.
   heartbeat older than 500 ms fails to neutral, while a false `is_using_controllers` hint alone
   does not block valid poses. The left hand calibrates at wheel-top neutral; lateral movement only
   steers after a small downward arc, with four soft left-controller clicks per rudder direction.
-  The right hand calibrates at neutral reach: pull behind the hip for reverse, return for neutral,
-  then extend forward for increasing positive throttle. Right-controller clicks mark reverse,
-  neutral, and forward transitions. The game Blueprint itself selects fixed +25/-22 degree throttle
-  lever targets from the sign of the input, so incremental positive magnitude may not change its
+  The right hand calibrates at hip-fire neutral: pull behind the hip for reverse, return for
+  neutral, then move forward at hip height for increasing throttle. Right-controller clicks mark
+  reverse, neutral, and forward transitions. The game Blueprint selects fixed +25/-22 degree
+  throttle lever targets from input sign, so incremental positive magnitude may not change its
   fixed forward gear target. Both gesture modes use stable entry polling; throttle detents require
-  a stable 250 ms request. The throttle frame stores the right-hand neutral point in tracking space
-  and follows the HMD forward axis only while neutral; it freezes during a requested/held detent.
-  Verify that looking around at neutral does not trigger a gear, gradual arm extension is still
-  detected, and head turns while a gear is held do not change it.
+  a stable 250 ms request. Throttle uses fore/aft travel in the yaw-locked calibration frame;
+  vertical hand travel and HMD pitch/roll are ignored, so looking around cannot rotate the sign.
+  Full positive input is reached after 22 cm by default, about the left-hand full-steer reach.
+  Verify that hand-height changes alone do not select a gear and head turns do not change input.
   Tune live in the gestures table: boat_steer_range_m controls horizontal travel to full rudder,
   boat_steer_deadzone_m ignores center noise, boat_steer_curve shapes the center response, and
   boat_steer_smoothing_s controls low-pass filtering; boat_steer_drop_enter_m sets the downward arc
@@ -351,7 +395,12 @@ silent reflected-method solver gate is removed, and hand positions use a fixed h
 when the recognized home pose is held. Neutral
 calibration waits for the approximate home pose:
 left hand at the wheel's upper-left/120 o'clock position and right hand in hip-fire neutral; hold
-still for the recognition haptic and calibration settle. Reverse now requires a 22 cm deliberate
+still for the recognition haptic and calibration settle. The right-hand neutral point and forward
+axis stay locked for the whole helm session; looking around must not change the throttle sign or
+move neutral. A 0.6-second return to wheel-top/hip-fire neutral produces a
+`boat neutral check-in passed` log and a light haptic. This only checks the original reference;
+values do not adapt mid-session. To recalibrate after tracking-origin changes, leave first-person
+helm and enter again, then hold the recognized home pose. Reverse now requires a 22 cm deliberate
 pull back toward/behind the hip held for 250 ms; forward acceleration begins with a small forward
 extension. Every candidate detent must remain stable for 250 ms before input changes. An HMD pose
 within 5 cm of the tracking origin now fails closed to neutral, even if frozen hand samples still

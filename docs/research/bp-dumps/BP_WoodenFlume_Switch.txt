@@ -1,0 +1,289 @@
+# /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/BP_WoodenFlume_Switch
+# file: Dreadmoor/Content/Dreadmoor/Core/Features/MInigame/WaterPuzzle/BP_WoodenFlume_Switch.uasset
+
+## imported packages (6)
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Gutters/dm_demo_gutter_05
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Gutters/dm_demo_gutter_slab
+  /Game/Dreadmoor/Core/Features/Hook/HookGun/BP_HookGunProjectile
+  /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/BP_FlumeWaterCover
+  /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/BP_WaterPuzzle_Controller
+  /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/BP_WoodenFlume
+
+## exports (38)
+  [0] BP_WoodenFlume_Switch_C : BlueprintGeneratedClass (outer None) super=BP_WoodenFlume_C size=1463
+  [1] FlumeWaterCover_GEN_VARIABLE_BP_FlumeWaterCover_C_CAT : BP_FlumeWaterCover_C (outer FlumeWaterCover_GEN_VARIABLE) size=65
+        refs: exp:StartFlumeWaterCover, name:SetCurrentState
+  [2] Default__BP_WoodenFlume_Switch_C : BP_WoodenFlume_Switch_C (outer None) size=77
+        refs: name:NS_Splash, exp:DefaultComponent, exp:DrdActorTag, name:CallFunc_BreakVector_Y
+  [3] FlumeWaterCover_GEN_VARIABLE : ChildActorComponent (outer BP_WoodenFlume_Switch_C) size=40
+        refs: name:DeactivateBlockedNiagara
+  [4] DrdActorTag : DrdActorTagComponent (outer Default__BP_WoodenFlume_Switch_C) size=10
+  [24] InheritableComponentHandler : InheritableComponentHandler (outer BP_WoodenFlume_Switch_C) size=198
+        refs: exp:FlumeWaterCover_GEN_VARIABLE, obj:/Script/Engine.StaticMeshComponent, exp:FlumeMesh_GEN_VARIABLE, obj:/Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/BP_WoodenFlume.BP_WoodenFlume_C, name:FlumeMesh, obj:/Script/Niagara.NiagaraComponent, exp:WaterDropNiagara_GEN_VARIABLE, name:WaterDropNiagara, exp:WaterFlowNiagara_GEN_VARIABLE, name:WaterFlowNiagara, obj:/Script/Engine.ChildActorComponent, name:FlumeWaterCover
+  [25] BlockedFlowNiagara_GEN_VARIABLE : NiagaraComponent (outer BP_WoodenFlume_Switch_C) size=64
+        refs: obj:/Game/Dreadmoor/Core/Features/Hook/HookGun/BP_HookGunProjectile.Default__BP_HookGunProjectile_C
+  [26] WaterDropNiagara_GEN_VARIABLE : NiagaraComponent (outer BP_WoodenFlume_Switch_C) size=64
+        refs: name:DeactivateBlockedNiagara
+  [27] WaterFlowNiagara_GEN_VARIABLE : NiagaraComponent (outer BP_WoodenFlume_Switch_C) size=12
+  [28] DefaultSceneRoot_GEN_VARIABLE : SceneComponent (outer BP_WoodenFlume_Switch_C) size=10
+  [29] SwitchCenter_GEN_VARIABLE : SceneComponent (outer BP_WoodenFlume_Switch_C) size=58
+  [30] DefaultComponent : SceneComponent (outer Default__BP_WoodenFlume_Switch_C) size=10
+  [31] SCS_Node_0 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.SceneComponent, exp:DefaultSceneRoot_GEN_VARIABLE, name:DefaultSceneRoot
+  [32] SCS_Node_1 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.SceneComponent, exp:SwitchCenter_GEN_VARIABLE, name:SwitchCenter
+  [33] SCS_Node_2 : SCS_Node (outer SimpleConstructionScript_0) size=61
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:Switch_GEN_VARIABLE, name:DefaultComponent, exp:SCS_Node_1, name:Switch
+  [34] SCS_Node_3 : SCS_Node (outer SimpleConstructionScript_0) size=53
+        refs: obj:/Script/Niagara.NiagaraComponent, exp:BlockedFlowNiagara_GEN_VARIABLE, name:DefaultComponent, name:BlockedFlowNiagara
+  [35] SimpleConstructionScript_0 : SimpleConstructionScript (outer BP_WoodenFlume_Switch_C) size=38
+        refs: exp:SCS_Node_2, exp:SCS_Node_3, exp:Default__BP_WoodenFlume_Switch_C, exp:SCS_Node_1, name:CallFunc_BreakVector_Z
+  [36] FlumeMesh_GEN_VARIABLE : StaticMeshComponent (outer BP_WoodenFlume_Switch_C) size=26
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Gutters/dm_demo_gutter_05.dm_demo_gutter_05
+  [37] Switch_GEN_VARIABLE : StaticMeshComponent (outer BP_WoodenFlume_Switch_C) size=110
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Gutters/dm_demo_gutter_slab.dm_demo_gutter_slab, name:Custom, name:Hookable, name:DeactivateBlockedNiagara
+
+## function ActivateBlockedNiagara  flags=0x0C000000
+  L0000: BP_WoodenFlume_Switch_C.ExecuteUbergraph_BP_WoodenFlume_Switch(809)
+  L000F: return
+
+## function CheckCanSwitchBlock  flags=0x0C020000
+  L0000: CallFunc_Subtract_DoubleDouble_ReturnValue = Subtract_DoubleDouble(self.CachedAutoRotation, self.AngleToStartAutoRotation)
+  L002E: CallFunc_Less_DoubleDouble_ReturnValue = Less_DoubleDouble(self.CurrentRotatoin, CallFunc_Subtract_DoubleDouble_ReturnValue)
+  L0054: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(self.CachedAutoRotation, self.AngleToStartAutoRotation)
+  L0082: CallFunc_Greater_DoubleDouble_ReturnValue = Greater_DoubleDouble(self.CurrentRotatoin, CallFunc_Add_DoubleDouble_ReturnValue)
+  L00A8: CallFunc_BooleanOR_ReturnValue = BooleanOR(CallFunc_Greater_DoubleDouble_ReturnValue, CallFunc_Less_DoubleDouble_ReturnValue)
+  L00CE: if not (CallFunc_BooleanOR_ReturnValue) goto L00EA
+  L00DC: StartAutoRotation()
+  L00EA: return
+
+## function DeactivateBlockedNiagara  flags=0x0C000000
+  L0000: BP_WoodenFlume_Switch_C.ExecuteUbergraph_BP_WoodenFlume_Switch(1087)
+  L000F: return
+
+## function ExecuteUbergraph_BP_WoodenFlume_Switch  flags=0x00808001
+  L0000: push L052C
+  L0005: goto computed(EntryPoint)
+  L000F: BP_WoodenFlume_C.ReceiveBeginPlay()
+  L0019: SetFlowBlockState(self.bIsSwitchBlockingFlow)
+  L0030: self.BlockedFlowNiagara.Deactivate()
+  L0054: pop-flow
+  L0055: self.BlockedFlowNiagara.NiagaraComponent.SetAsset(null, true)
+  L0077: pop-flow
+  L0078: if not (self.bIsAutomationWorking) pop-flow
+  L0082: CallFunc_Conv_IntToDouble_ReturnValue = Conv_IntToDouble(self.RotationMultiplier)
+  L00A7: CallFunc_Multiply_DoubleDouble_ReturnValue = Multiply_DoubleDouble(CallFunc_Conv_IntToDouble_ReturnValue, self.AutoRotationAnglePerTick)
+  L00D5: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(self.CurrentRotatoin, CallFunc_Multiply_DoubleDouble_ReturnValue)
+  L0103: self.CurrentRotatoin = CallFunc_Add_DoubleDouble_ReturnValue
+  L011E: CallFunc_MakeRotator_Roll_ImplicitCast = self.CurrentRotatoin
+  L013B: CallFunc_MakeRotator_ReturnValue = MakeRotator(CallFunc_MakeRotator_Roll_ImplicitCast, 0, 0)
+  L016A: self.Switch.SceneComponent.K2_SetRelativeRotation(CallFunc_MakeRotator_ReturnValue, false, CallFunc_K2_SetRelativeRotation_SweepHitResult, false)
+  L019E: CallFunc_Percent_FloatFloat_ReturnValue = Percent_FloatFloat(self.CurrentRotatoin, 360)
+  L01CC: CallFunc_Abs_ReturnValue = Abs(CallFunc_Percent_FloatFloat_ReturnValue)
+  L01F1: CallFunc_NearlyEqual_FloatFloat_ReturnValue = NearlyEqual_FloatFloat(CallFunc_Abs_ReturnValue, 180, self.AutoRotationAnglePerTick)
+  L0220: CallFunc_NearlyEqual_FloatFloat_ReturnValue_1 = NearlyEqual_FloatFloat(CallFunc_Abs_ReturnValue, 0, self.AutoRotationAnglePerTick)
+  L024F: CallFunc_BooleanOR_ReturnValue = BooleanOR(CallFunc_NearlyEqual_FloatFloat_ReturnValue_1, CallFunc_NearlyEqual_FloatFloat_ReturnValue)
+  L0275: if not (CallFunc_BooleanOR_ReturnValue) pop-flow
+  L027F: SetActorTickEnabled(false)
+  L028E: self.bIsAutomationWorking = false
+  L0299: SwitchCurrentState()
+  L02A7: self.CachedAutoRotation = self.CurrentRotatoin
+  L02C2: pop-flow
+  L02C3: pop-flow
+  L02C4: goto L000F
+  L02C9: goto L0078
+  L02CE: bind(K2Node_CreateDelegate_OutputDelegate, self, 'OnLoaded_345FD3D143B861BFB669D980D4BC4150')
+  L02E5: KismetSystemLibrary.LoadAsset(self, self.BlockedNiagara, K2Node_CreateDelegate_OutputDelegate, LatentActionInfo{-1, 1004647352, 'ExecuteUbergraph_BP_WoodenFlume_Switch', self})
+  L0328: pop-flow
+  L0329: CallFunc_GetAsset_ReturnValue = self.BlockedFlowNiagara.NiagaraComponent.GetAsset()
+  L0353: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(CallFunc_GetAsset_ReturnValue)
+  L0370: if not (CallFunc_IsValid_ReturnValue) goto L02CE
+  L037E: self.BlockedFlowNiagara.Activate(true)
+  L03A3: pop-flow
+  L03A4: self.BlockedFlowNiagara.Activate(true)
+  L03C9: K2Node_DynamicCast_AsNiagara_System = cast<NiagaraSystem>(Temp_object_Variable)
+  L03ED: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsNiagara_System
+  L040A: if not (K2Node_DynamicCast_bSuccess) pop-flow
+  L0414: self.BlockedFlowNiagara.NiagaraComponent.SetAsset(K2Node_DynamicCast_AsNiagara_System, true)
+  L043E: pop-flow
+  L043F: CallFunc_GetAsset_ReturnValue_1 = self.BlockedFlowNiagara.NiagaraComponent.GetAsset()
+  L0469: CallFunc_IsValid_ReturnValue_1 = KismetSystemLibrary.IsValid(CallFunc_GetAsset_ReturnValue_1)
+  L0486: if not (CallFunc_IsValid_ReturnValue_1) goto L04EF
+  L0494: self.BlockedFlowNiagara.Deactivate()
+  L04B8: KismetSystemLibrary.Delay(self, 1, LatentActionInfo{L0055, -190343133, 'ExecuteUbergraph_BP_WoodenFlume_Switch', self})
+  L04EE: pop-flow
+  L04EF: self.BlockedFlowNiagara.Deactivate()
+  L0513: pop-flow
+  L0514: Temp_object_Variable = K2Node_CustomEvent_Loaded
+  L0527: goto L03A4
+  L052C: return
+
+## function IsHookAttached  flags=0x0C420800
+  L0000: ReturnValue = false
+  L000B: return ReturnValue
+
+## function OnLoaded_345FD3D143B861BFB669D980D4BC4150  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_Loaded = Loaded
+  L0012: BP_WoodenFlume_Switch_C.ExecuteUbergraph_BP_WoodenFlume_Switch(1300)
+  L0021: return
+
+## function ReceiveBeginPlay  flags=0x08080800
+  L0000: BP_WoodenFlume_Switch_C.ExecuteUbergraph_BP_WoodenFlume_Switch(708)
+  L000F: return
+
+## function ReceiveTick  flags=0x08020800
+  L0000: frame.K2Node_Event_DeltaSeconds = DeltaSeconds
+  L0012: BP_WoodenFlume_Switch_C.ExecuteUbergraph_BP_WoodenFlume_Switch(713)
+  L0021: return
+
+## function RotateSwitchMesh  flags=0x0C880000
+  L0000: CallFunc_EqualEqual_BoolBool_ReturnValue = EqualEqual_BoolBool(bRotateFromLeft, true)
+  L001E: CallFunc_EqualEqual_BoolBool_ReturnValue_1 = EqualEqual_BoolBool(bRotateFromTop, false)
+  L003C: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_EqualEqual_BoolBool_ReturnValue, CallFunc_EqualEqual_BoolBool_ReturnValue_1)
+  L0062: CallFunc_EqualEqual_BoolBool_ReturnValue_2 = EqualEqual_BoolBool(bRotateFromLeft, false)
+  L0080: CallFunc_EqualEqual_BoolBool_ReturnValue_3 = EqualEqual_BoolBool(bRotateFromTop, true)
+  L009E: CallFunc_BooleanAND_ReturnValue_1 = BooleanAND(CallFunc_EqualEqual_BoolBool_ReturnValue_2, CallFunc_EqualEqual_BoolBool_ReturnValue_3)
+  L00C4: CallFunc_BooleanOR_ReturnValue = BooleanOR(CallFunc_BooleanAND_ReturnValue_1, CallFunc_BooleanAND_ReturnValue)
+  L00EA: if not (CallFunc_BooleanOR_ReturnValue) goto L024C
+  L00F8: if not (self.bMirrorSwitch) goto L0292
+  L0106: self.RotationMultiplier = -1
+  L011D: CallFunc_Conv_IntToDouble_ReturnValue = Conv_IntToDouble(self.RotationMultiplier)
+  L0142: CallFunc_Multiply_DoubleDouble_ReturnValue = Multiply_DoubleDouble(CallFunc_Conv_IntToDouble_ReturnValue, self.ManualRotationAnglePerTick)
+  L0170: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(self.CurrentRotatoin, CallFunc_Multiply_DoubleDouble_ReturnValue)
+  L019E: self.CurrentRotatoin = CallFunc_Add_DoubleDouble_ReturnValue
+  L01B9: CallFunc_MakeRotator_Roll_ImplicitCast = self.CurrentRotatoin
+  L01D6: CallFunc_MakeRotator_ReturnValue = MakeRotator(CallFunc_MakeRotator_Roll_ImplicitCast, 0, 0)
+  L0205: self.Switch.SceneComponent.K2_SetRelativeRotation(CallFunc_MakeRotator_ReturnValue, false, CallFunc_K2_SetRelativeRotation_SweepHitResult, false)
+  L0239: CheckCanSwitchBlock()
+  L0247: goto L02AE
+  L024C: if not (self.bMirrorSwitch) goto L0276
+  L025A: self.RotationMultiplier = 1
+  L0271: goto L011D
+  L0276: self.RotationMultiplier = -1
+  L028D: goto L011D
+  L0292: self.RotationMultiplier = 1
+  L02A9: goto L011D
+  L02AE: return
+
+## function SetCurrentState  flags=0x0C020000
+  L0000: self.bIsSwitchBlockingFlow = State
+  L0013: SetFlowBlockState(self.bIsSwitchBlockingFlow)
+  L002A: UpdateVisualSwitchRotation()
+  L0038: return
+
+## function SetFlowForceFromController  flags=0x0C820000
+  L0000: push L02DA
+  L0005: BP_WoodenFlume_C.SetFlowForceFromController(NewForce, IgnoreBlock, OverrideCache, Notify, UpdateFlowInstantly)
+  L003C: push L011F
+  L0041: CallFunc_GetParentActor_ReturnValue_1 = Actor.GetParentActor()
+  L0055: K2Node_DynamicCast_AsBP_Water_Puzzle_Controller_1 = cast<BP_WaterPuzzle_Controller_C>(CallFunc_GetParentActor_ReturnValue_1)
+  L0079: K2Node_DynamicCast_bSuccess_1 = K2Node_DynamicCast_AsBP_Water_Puzzle_Controller_1
+  L0096: if not (K2Node_DynamicCast_bSuccess_1) pop-flow
+  L00A0: CallFunc_EqualEqual_IntInt_ReturnValue_1 = EqualEqual_IntInt(K2Node_DynamicCast_AsBP_Water_Puzzle_Controller_1.self.MaxFlowForce, self.CachedFlowForce)
+  L00DC: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_EqualEqual_IntInt_ReturnValue_1, self.bIsSwitchBlockingFlow)
+  L0102: if not (CallFunc_BooleanAND_ReturnValue) goto L02CB
+  L0110: ActivateBlockedNiagara()
+  L011E: pop-flow
+  L011F: if not (self.bShouldDropFlowForceWhenOpen) pop-flow
+  L0129: CallFunc_GetParentActor_ReturnValue = Actor.GetParentActor()
+  L013D: K2Node_DynamicCast_AsBP_Water_Puzzle_Controller = cast<BP_WaterPuzzle_Controller_C>(CallFunc_GetParentActor_ReturnValue)
+  L0161: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Water_Puzzle_Controller
+  L017E: if not (K2Node_DynamicCast_bSuccess) pop-flow
+  L0188: GetFlowForce(CallFunc_GetFlowForce_FlowForce)
+  L019F: CallFunc_EqualEqual_IntInt_ReturnValue = EqualEqual_IntInt(0, CallFunc_GetFlowForce_FlowForce)
+  L01C1: if not (CallFunc_EqualEqual_IntInt_ReturnValue) goto L0262
+  L01CF: CallFunc_Multiply_IntInt_ReturnValue = Multiply_IntInt(self.FlowForceDropValue, -1)
+  L01F9: CallFunc_GetObjectId_ReturnValue = self.ActorTagComponent.DrdActorTagComponent.GetObjectId()
+  L022B: K2Node_DynamicCast_AsBP_Water_Puzzle_Controller.ChangeFlowForceFunc(CallFunc_GetObjectId_ReturnValue, CallFunc_Multiply_IntInt_ReturnValue)
+  L0261: pop-flow
+  L0262: CallFunc_GetObjectId_ReturnValue_1 = self.ActorTagComponent.DrdActorTagComponent.GetObjectId()
+  L0294: K2Node_DynamicCast_AsBP_Water_Puzzle_Controller.ChangeFlowForceFunc(CallFunc_GetObjectId_ReturnValue_1, self.FlowForceDropValue)
+  L02CA: pop-flow
+  L02CB: DeactivateBlockedNiagara()
+  L02D9: pop-flow
+  L02DA: return
+
+## function SetIsHookAttached  flags=0x0C020800
+  L0000: frame.K2Node_Event_bAttached = bAttached
+  L0012: BP_WoodenFlume_Switch_C.ExecuteUbergraph_BP_WoodenFlume_Switch(707)
+  L0021: return
+
+## function StartAutoRotation  flags=0x0C020000
+  L0000: SetActorTickEnabled(true)
+  L000F: self.bIsAutomationWorking = true
+  L001A: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.InstigatorPawn)
+  L0037: if not (CallFunc_IsValid_ReturnValue) goto L0104
+  L0045: AbilitySystemBlueprintLibrary.SendGameplayEventToActor(self.InstigatorPawn, GameplayTag{'GAS.Event.CancelPress'}, GameplayEventData{GameplayTag{'None'}, null, null, null, null, GameplayEffectContextHandle{}, GameplayTagContainer{[]}, GameplayTagContainer{[]}, 0, GameplayAbilityTargetDataHandle{}})
+  L00F9: self.InstigatorPawn = null
+  L0104: return
+
+## function StartFlumeWaterCover  flags=0x0C020000
+  L0000: if not (self.bIsSwitchBlockingFlow) goto L0013
+  L000E: goto L001D
+  L0013: BP_WoodenFlume_C.StartFlumeWaterCover()
+  L001D: return
+
+## function SwitchCurrentState  flags=0x0C020000
+  L0000: CallFunc_Not_PreBool_ReturnValue = Not_PreBool(self.bIsSwitchBlockingFlow)
+  L001D: self.bIsSwitchBlockingFlow = CallFunc_Not_PreBool_ReturnValue
+  L0030: SetCurrentState(self.bIsSwitchBlockingFlow)
+  L0047: return
+
+## function TryDragWithHook  flags=0x0C420800
+  L0000: if not (self.bIsAutomationWorking) goto L0013
+  L000E: goto L03AD
+  L0013: K2Node_DynamicCast_AsBP_Hook_Gun_Projectile = cast<BP_HookGunProjectile_C>(Hook)
+  L0037: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Hook_Gun_Projectile
+  L0054: if not (K2Node_DynamicCast_bSuccess) goto L03AD
+  L0062: CallFunc_K2_GetComponentLocation_ReturnValue = K2Node_DynamicCast_AsBP_Hook_Gun_Projectile.self.dm_vs_hook.SceneComponent.K2_GetComponentLocation()
+  L00AA: BreakVector(CallFunc_K2_GetComponentLocation_ReturnValue, CallFunc_BreakVector_X, CallFunc_BreakVector_Y, CallFunc_BreakVector_Z)
+  L00D8: CallFunc_K2_GetComponentLocation_ReturnValue_3 = self.SwitchCenter.SceneComponent.K2_GetComponentLocation()
+  L010A: BreakVector(CallFunc_K2_GetComponentLocation_ReturnValue_3, CallFunc_BreakVector_X_3, CallFunc_BreakVector_Y_3, CallFunc_BreakVector_Z_3)
+  L0138: CallFunc_Greater_DoubleDouble_ReturnValue = Greater_DoubleDouble(CallFunc_BreakVector_Z, CallFunc_BreakVector_Z_3)
+  L015E: bDrugFromTop = CallFunc_Greater_DoubleDouble_ReturnValue
+  L0171: CallFunc_K2_GetComponentLocation_ReturnValue_1 = self.SwitchCenter.SceneComponent.K2_GetComponentLocation()
+  L01A3: CallFunc_K2_GetComponentLocation_ReturnValue_2 = self.Switch.SceneComponent.K2_GetComponentLocation()
+  L01D5: CallFunc_K2_GetActorLocation_ReturnValue = Instigator.Actor.K2_GetActorLocation()
+  L0207: CallFunc_Subtract_VectorVector_ReturnValue = Subtract_VectorVector(CallFunc_K2_GetComponentLocation_ReturnValue_1, CallFunc_K2_GetComponentLocation_ReturnValue_2)
+  L0235: CallFunc_Subtract_VectorVector_ReturnValue_1 = Subtract_VectorVector(CallFunc_K2_GetActorLocation_ReturnValue, CallFunc_K2_GetComponentLocation_ReturnValue_2)
+  L0263: BreakVector(CallFunc_Subtract_VectorVector_ReturnValue, CallFunc_BreakVector_X_1, CallFunc_BreakVector_Y_1, CallFunc_BreakVector_Z_1)
+  L0291: BreakVector(CallFunc_Subtract_VectorVector_ReturnValue_1, CallFunc_BreakVector_X_2, CallFunc_BreakVector_Y_2, CallFunc_BreakVector_Z_2)
+  L02BF: CallFunc_MakeVector2D_ReturnValue = MakeVector2D(CallFunc_BreakVector_X_1, CallFunc_BreakVector_Y_1)
+  L02ED: CallFunc_MakeVector2D_ReturnValue_1 = MakeVector2D(CallFunc_BreakVector_X_2, CallFunc_BreakVector_Y_2)
+  L031B: CallFunc_CrossProduct2D_ReturnValue = CrossProduct2D(CallFunc_MakeVector2D_ReturnValue_1, CallFunc_MakeVector2D_ReturnValue)
+  L0349: CallFunc_Less_DoubleDouble_ReturnValue = Less_DoubleDouble(CallFunc_CrossProduct2D_ReturnValue, 0)
+  L036F: bDrugFromLeft = CallFunc_Less_DoubleDouble_ReturnValue
+  L0382: RotateSwitchMesh(bDrugFromTop, bDrugFromLeft)
+  L03A2: ReturnValue = false
+  L03AD: return ReturnValue
+
+## function TryInteractWithHook  flags=0x0C420800
+  L0000: if not (self.bIsAutomationWorking) goto L001E
+  L000E: ReturnValue = false
+  L0019: goto L003C
+  L001E: self.InstigatorPawn = Instigator
+  L0031: ReturnValue = true
+  L003C: return ReturnValue
+
+## function UpdateVisualSwitchRotation  flags=0x0C820000
+  L0000: if not (self.bIsSwitchBlockingFlow) goto L00A8
+  L000E: self.CurrentRotatoin = 0
+  L0029: self.CachedPrevRotationAngle = 0
+  L0044: CallFunc_MakeRotator_ReturnValue_1 = MakeRotator(0, 0, 0)
+  L006F: self.Switch.SceneComponent.K2_SetRelativeRotation(CallFunc_MakeRotator_ReturnValue_1, false, CallFunc_K2_SetRelativeRotation_SweepHitResult_1, false)
+  L00A3: goto L013D
+  L00A8: self.CurrentRotatoin = 180
+  L00C3: self.CachedPrevRotationAngle = 180
+  L00DE: CallFunc_MakeRotator_ReturnValue = MakeRotator(180, 0, 0)
+  L0109: self.Switch.SceneComponent.K2_SetRelativeRotation(CallFunc_MakeRotator_ReturnValue, false, CallFunc_K2_SetRelativeRotation_SweepHitResult, false)
+  L013D: return
+
+## function UserConstructionScript  flags=0x0C820800
+  L0000: Actor.UserConstructionScript()
+  L000A: UpdateVisualSwitchRotation()
+  L0018: if not (self.bMirrorSwitch) goto L010E
+  L0026: CallFunc_MakeVector_ReturnValue = MakeVector(-1, 1, 1)
+  L005D: self.Switch.SceneComponent.SetRelativeScale3D(CallFunc_MakeVector_ReturnValue)
+  L0086: CallFunc_Add_VectorVector_ReturnValue = Add_VectorVector(self.Switch.self.RelativeLocation, Vec(-90,0,0))
+  L00DA: self.Switch.SceneComponent.K2_SetRelativeLocation(CallFunc_Add_VectorVector_ReturnValue, false, CallFunc_K2_SetRelativeLocation_SweepHitResult, false)
+  L010E: return

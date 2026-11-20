@@ -61,7 +61,7 @@ local DEFAULTS = {
     boat_steer_drop_exit_m = 0.008,
     boat_throttle_enter_m = 0.05, boat_throttle_release_m = 0.025, boat_throttle_turnaround_m = 0.06,
     boat_throttle_reverse_enter_m = 0.15,
-    boat_throttle_full_m = 0.40,
+    boat_throttle_full_m = 0.22,
     aim_method = 2,
 }
 local cfg = DEFAULTS
@@ -82,6 +82,7 @@ uevr.sdk.callbacks.on_lua_event(function(name, data)
         log("native SteamVR pose " .. side .. "=" .. (current and "valid" or "invalid"))
     end
 end)
+
 local function native_poses_valid(required_sides)
     if not native_pose_source_seen then return true end -- plugin unavailable; use UEVR's validated positions
     for _, side in ipairs(required_sides) do
@@ -134,7 +135,7 @@ local function read_cfg()
         boat_throttle_release_m = num(g.boat_throttle_release_m, 0.01, 0.15, d.boat_throttle_release_m),
         boat_throttle_turnaround_m = num(g.boat_throttle_turnaround_m, 0.02, 0.2, d.boat_throttle_turnaround_m),
         boat_throttle_reverse_enter_m = num(g.boat_throttle_reverse_enter_m, 0.08, 0.4, d.boat_throttle_reverse_enter_m),
-        boat_throttle_full_m = num(g.boat_throttle_full_m, 0.15, 0.8, d.boat_throttle_full_m),
+        boat_throttle_full_m = num(g.boat_throttle_full_m, 0.12, 0.8, d.boat_throttle_full_m),
         aim_method = num(u.aim_method, 0, 5, d.aim_method),
     }
 end
@@ -202,12 +203,16 @@ local function rotate(q, v)   -- v' = q v q*
     local tx, ty, tz = 2 * (y * v.Z - z * v.Y), 2 * (z * v.X - x * v.Z), 2 * (x * v.Y - y * v.X)
     return { X = v.X + w * tx + (y * tz - z * ty), Y = v.Y + w * ty + (z * tx - x * tz), Z = v.Z + w * tz + (x * ty - y * tx) }
 end
+-- Shared vector helpers for tracking-space deltas and projections. Keep these local to M3:
+-- M2's helpers are file-local and are not visible from this independently loaded Lua script.
+local function vsub(a, b) return { X = a.X - b.X, Y = a.Y - b.Y, Z = a.Z - b.Z } end
+local function vdot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 
 -- Which tool is in hand: the game attaches it to CharacterMesh0 at HookSimple / KnifeSocket; with
 -- items_follow_hands it sits one level down, on the VR arms' Body (itself a child of the mesh).
 -- Knife and sickle share KnifeSocket; the runtime component class distinguishes them so the
 -- block gesture only runs with the sickle, which is the only one with GA_Sickle_Block.
-local TOOL_BY_SOCKET = { HookSimple = "hookgun", KnifeSocket = "melee" }
+local TOOL_BY_SOCKET = { HookSimple = "hookgun", Harpoon_Socket = "harpoon", KnifeSocket = "melee" }
 local function name_str(n)
     if type(n) == "string" then return n end
     local ok, s = pcall(function() return n:to_string() end)
@@ -239,6 +244,48 @@ end
 
 local tool, tool_comp, hook_out = nil, nil, false
 local pawn_id, tool_id, input_active, active_mode = nil, nil, false, nil
+local last_hook_diag = -math.huge
+local tapper_trigger_down = false
+local ui_finger_curls, ui_finger_received_at = {}, {}
+local ui_poke_start_hand, ui_poke_start_time, ui_poke_start_forward, ui_poke_origin, ui_poke_forward
+local ui_poke_armed = true
+local ui_click_serial, ui_click_pending = 0, nil
+local dam_qte_active, ship_upgrade_ui_active = false, false
+local ui_scan = { dam_at = -math.huge, dam_ok = false, ship_at = -math.huge, ship_ok = false }
+local water_pump_ui_active, lockpick_ui_active, interact_qte_ui_active = false, false, false
+local ui_gesture_active = false
+local ui_camera_aim_active = false
+local ui_camera_aim_error_state = nil
+local ui_scan_error_last_log = -math.huge
+local ui_qte_interact_until = 0
+local world_interact_target, world_interact_target_since = nil, nil
+local world_interact_api_warned = false
+local lockpick_controls_active, lockpick_axis, lockpick_interact_held = false, 0, false
+local lockpick_reference_inv, lockpick_reference_pos, lockpick_neutral_x
+local lockpick_axis_filtered, lockpick_last_update = 0, nil
+local water_pump_reference_inv, water_pump_reference_pos
+local harpoon_aiming, harpoon_fire_until, harpoon_fire_armed = false, 0, true
+local harpoon_point_since = nil
+local function reset_ui_poke()
+    ui_poke_start_hand, ui_poke_start_time, ui_poke_start_forward = nil, nil, nil
+    ui_poke_origin, ui_poke_forward = nil, nil
+    ui_poke_armed = true
+end
+
+local function set_ui_camera_aim(active)
+    if active == ui_camera_aim_active then return end
+    local aim = active and 1 or math.floor(cfg.aim_method)
+    local ok, err = pcall(function() uevr.params.vr.set_mod_value("VR_AimMethod", string.format("%d", aim)) end)
+    if ok then
+        ui_camera_aim_active = active
+        ui_camera_aim_error_state = nil
+        log(active and "gesture UI camera aim: HMD owns view; hand cursor stays independent"
+            or "gesture UI camera aim restored: " .. tostring(aim))
+    elseif ui_camera_aim_error_state ~= active then
+        ui_camera_aim_error_state = active
+        log("gesture UI camera aim FAILED: " .. tostring(err))
+    end
+end
 local guarding, guard_since, guard_release_until = false, nil, -math.huge
 local fishing_reeling = false
 local fishing_cast_held, fishing_cast_armed, fishing_cast_load_since = false, true, nil
@@ -248,23 +295,25 @@ local fishing_hook_set_until = 0
 local fishing_fish_id, fishing_neutral_x, fishing_neutral_y = nil, nil, nil
 local fishing_reference_pos, fishing_reference_inv = nil, nil
 local fishing_qte_tag, fishing_qte_neutral_x, fishing_qte_neutral_y = nil, nil, nil
+local fishing_camera_qte_tag
 local fishing_axis_x, fishing_axis_y = 0, 0
 local fishing_last_pose_sample
 -- Boat controls are driven by hand travel from a neutral pose captured on entering the boat.
 -- IA_BoatMove consumes X for wheel steering and Y as three throttle detents (reverse/neutral/fwd).
 local boat_axis_x, boat_axis_y = 0, 0
 local boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz
--- Throttle uses a room-tracking hand anchor and a forward axis sampled while neutral. This
--- keeps head translation out of the signal and lets the axis follow the player's facing before
--- the lever moves, without rotating an active throttle mid-stroke.
-local boat_throttle_neutral_hand, boat_throttle_forward
+-- Throttle uses a room-tracking hand anchor and a yaw-only forward/back axis locked at neutral.
+-- Vertical hand travel and head pitch/roll are excluded from throttle magnitude and sign.
+local boat_throttle_neutral_hand
 local boat_reference_inv, boat_reference_pos, boat_camera_state
+local boat_calibration_yaw
 local boat_throttle = nil
 local boat_throttle_last_direction = 0
 local boat_calibration_started, boat_stable_since, boat_calibration_sample
 local boat_home_pose_notified = false
 local boat_throttle_candidate, boat_throttle_candidate_since
 local boat_last_motion_sample
+local boat_neutral_check_since, boat_neutral_check_notified
 local boat_steer_filtered, boat_steer_last_update = 0, nil
 local boat_steer_detent = 0
 local boat_steer_arc_active = false
@@ -326,13 +375,14 @@ local function hook_mesh(gun)
 end
 
 local function hook_is_out()
-    if tool ~= "hookgun" or tool_comp == nil then return false end
-    local ok, out = pcall(function()
-        local gun = tool_comp:GetOwner()
-        local hook = hook_mesh(gun)
-        return hook ~= nil and not hook:IsVisible()
-    end)
-    return ok and out or false
+    if tool ~= "hookgun" or tool_comp == nil then return false, "hook gun unavailable" end
+    local ok_owner, gun = pcall(function() return tool_comp:GetOwner() end)
+    if not ok_owner or gun == nil then return false, "owner unavailable" end
+    local ok_hook, hook = pcall(function() return hook_mesh(gun) end)
+    if not ok_hook or hook == nil then return false, "Hook component unresolved" end
+    local ok_visible, visible = pcall(function() return hook:IsVisible() end)
+    if not ok_visible then return false, "Hook visibility read failed" end
+    return not visible, visible and "Hook visible" or "Hook hidden"
 end
 
 -- Hook gun reticle: a small glowing sphere on the point the hook will fly to. Same trace as the
@@ -410,7 +460,18 @@ local function dot_show(on)
 end
 
 local function deactivate()
+    if ui_camera_aim_active then set_ui_camera_aim(false) end
+    reset_ui_poke()
+    ui_gesture_active = false
     input_active = false
+    harpoon_aiming, harpoon_fire_until, harpoon_fire_armed = false, 0, true
+    harpoon_point_since = nil
+    lockpick_controls_active, lockpick_axis, lockpick_interact_held = false, 0, false
+    lockpick_reference_inv, lockpick_reference_pos, lockpick_neutral_x = nil, nil, nil
+    lockpick_axis_filtered, lockpick_last_update = 0, nil
+    water_pump_reference_inv, water_pump_reference_pos = nil, nil
+    ui_qte_interact_until = 0
+    world_interact_target, world_interact_target_since = nil, nil
     fishing_reeling = false
     fishing_cast_held, fishing_cast_armed, fishing_cast_load_since = false, true, nil
     fishing_bite_qte_active, fishing_bite_start_y, fishing_bite_start_time = false, nil, nil
@@ -419,14 +480,16 @@ local function deactivate()
     fishing_fish_id, fishing_neutral_x, fishing_neutral_y = nil, nil, nil
     fishing_reference_pos, fishing_reference_inv = nil, nil
     fishing_qte_tag, fishing_qte_neutral_x, fishing_qte_neutral_y = nil, nil, nil
+    fishing_camera_qte_tag = nil
     fishing_axis_x, fishing_axis_y = 0, 0
     fishing_last_pose_sample = nil
     boat_axis_x, boat_axis_y = 0, 0
     boat_controls_active = false
     boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz, boat_throttle = nil, nil, nil, nil, nil
-    boat_throttle_neutral_hand, boat_throttle_forward = nil, nil
+    boat_throttle_neutral_hand = nil
     boat_throttle_last_direction = 0
     boat_reference_inv, boat_reference_pos, boat_camera_state = nil, nil, nil
+    boat_calibration_yaw = nil
     boat_calibration_started, boat_stable_since, boat_calibration_sample = nil, nil, nil
     boat_home_pose_notified = false
     boat_throttle_candidate, boat_throttle_candidate_since = nil, nil
@@ -445,7 +508,7 @@ end
 
 -- BP_CraftController traces from DeprojectMousePositionToWorld and already maps face buttons
 -- to IA_Crafting_Click. Move only the cursor so its native hover/click path stays authoritative.
-local function step_crafting()
+local function step_crafting(hold_frame)
     local pc = uevr.api:get_player_controller(0)
     local wbl = uevr.api:find_uobject("Class /Script/UMG.WidgetLayoutLibrary")
     if pc == nil or wbl == nil then return end
@@ -454,10 +517,22 @@ local function step_crafting()
     local width, height = size.X or size.x, size.Y or size.y
     if not width or not height or width < 1 or height < 1 then return end
     local vr = uevr.params.vr
-    local l = raw_pose(vr.get_left_controller_index())
-    local h, hq = raw_pose(vr.get_hmd_index())
-    local rel = rotate({ x = -hq.x, y = -hq.y, z = -hq.z, w = hq.w },
-        { X = l.X - h.X, Y = l.Y - h.Y, Z = l.Z - h.Z })
+    local l = validated_pose(vr.get_left_controller_index)
+    local h, hq = validated_hmd_pose()
+    if l == nil or h == nil or hq == nil then return end
+    local inv, origin
+    if hold_frame then
+        if water_pump_reference_inv == nil then
+            local yaw = math.atan(2 * (hq.w * hq.y + hq.x * hq.z), 1 - 2 * (hq.y * hq.y + hq.z * hq.z))
+            water_pump_reference_inv = { x = 0, y = -math.sin(yaw * 0.5), z = 0, w = math.cos(yaw * 0.5) }
+            water_pump_reference_pos = { X = h.X, Y = h.Y, Z = h.Z }
+            log("water-pump cursor frame locked; vertical hand movement drives mouse pull")
+        end
+        inv, origin = water_pump_reference_inv, water_pump_reference_pos
+    else
+        inv, origin = { x = -hq.x, y = -hq.y, z = -hq.z, w = hq.w }, h
+    end
+    local rel = rotate(inv, { X = l.X - origin.X, Y = l.Y - origin.Y, Z = l.Z - origin.Z })
     -- A 40 cm hand workspace spans the viewport. Keeping this absolute to the head makes the
     -- cursor predictable when entering a bench; stock game input still performs hover and click.
     local x = math.floor(width * 0.5 + rel.X / cfg.craft_cursor_span_m * width)
@@ -465,6 +540,291 @@ local function step_crafting()
     x, y = math.max(0, math.min(width - 1, x)), math.max(0, math.min(height - 1, y))
     pc:SetMouseLocation(x, y)
 end
+
+local DAM_QTE_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/QuickTap/WBP_QTE_QuickTap_Damb.WBP_QTE_QuickTap_Damb_C"
+local SHIP_UPGRADE_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/UI/Crafting/Ship/WBP_ShipUpgradesTable.WBP_ShipUpgradesTable_C"
+local EXTRA_UI_WIDGETS = {
+    water_pump = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/WaterPump/WBP_QTE_WaterPump.WBP_QTE_WaterPump_C",
+    lockpick = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/Lockpicking/WBP_QTE_Lockpicking.WBP_QTE_Lockpicking_C",
+    interact = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/Interact/WBP_QTE_Interact.WBP_QTE_Interact_C",
+}
+local extra_ui_widget_cache = {}
+local function is_extra_ui_widget_open(name, force_scan)
+    local entry = extra_ui_widget_cache[name]
+    if entry == nil then entry = { active = false, scan_ok = false, scan_at = -math.huge }; extra_ui_widget_cache[name] = entry end
+    if not force_scan and clock - entry.scan_at < 0.25 then return entry.active, entry.scan_ok end
+    entry.scan_at, entry.active, entry.scan_ok = clock, false, false
+    local ok = pcall(function()
+        local cls = uevr.api:find_uobject(EXTRA_UI_WIDGETS[name])
+        local wbl = uevr.api:find_uobject("Class /Script/UMG.WidgetBlueprintLibrary")
+        local pawn = uevr.api:get_local_pawn(0)
+        if wbl == nil or pawn == nil then return end
+        if cls == nil then entry.scan_ok = true; return end
+        local found = {}
+        wbl:get_class_default_object():GetAllWidgetsOfClass(pawn, found, cls, false)
+        entry.scan_ok = true
+        for _, widget in ipairs(found) do
+            local visible_ok, visible = pcall(function() return widget:IsVisible() end)
+            if not visible_ok then entry.scan_ok = false
+            elseif visible then entry.active = true; return end
+        end
+    end)
+    if not ok then entry.active, entry.scan_ok = false, false end
+    return entry.active, entry.scan_ok
+end
+local function is_dam_qte_open(force_scan)
+    if not force_scan and clock - ui_scan.dam_at < 0.25 then return dam_qte_active, ui_scan.dam_ok end
+    ui_scan.dam_at = clock
+    dam_qte_active, ui_scan.dam_ok = false, false
+    local ok = pcall(function()
+        local cls = uevr.api:find_uobject(DAM_QTE_WIDGET)
+        local wbl = uevr.api:find_uobject("Class /Script/UMG.WidgetBlueprintLibrary")
+        local pawn = uevr.api:get_local_pawn(0)
+        if wbl == nil or pawn == nil then return end
+        if cls == nil then ui_scan.dam_ok = true; return end
+        local found = {}
+        wbl:get_class_default_object():GetAllWidgetsOfClass(pawn, found, cls, false)
+        ui_scan.dam_ok = true
+        for _, widget in ipairs(found) do
+            local visible_ok, visible = pcall(function() return widget:IsVisible() end)
+            if not visible_ok then ui_scan.dam_ok = false
+            elseif visible then dam_qte_active = true; return end
+        end
+    end)
+    if not ok then dam_qte_active, ui_scan.dam_ok = false, false end
+    return dam_qte_active, ui_scan.dam_ok
+end
+
+local function is_ship_upgrade_ui_open(force_scan)
+    if not force_scan and clock - ui_scan.ship_at < 0.25 then return ship_upgrade_ui_active, ui_scan.ship_ok end
+    ui_scan.ship_at = clock
+    ship_upgrade_ui_active, ui_scan.ship_ok = false, false
+    local ok = pcall(function()
+        local cls = uevr.api:find_uobject(SHIP_UPGRADE_WIDGET)
+        local wbl = uevr.api:find_uobject("Class /Script/UMG.WidgetBlueprintLibrary")
+        local pawn = uevr.api:get_local_pawn(0)
+        if wbl == nil or pawn == nil then return end
+        if cls == nil then ui_scan.ship_ok = true; return end
+        local found = {}
+        wbl:get_class_default_object():GetAllWidgetsOfClass(pawn, found, cls, false)
+        ui_scan.ship_ok = true
+        for _, widget in ipairs(found) do
+            local visible_ok, visible = pcall(function() return widget:IsVisible() end)
+            if not visible_ok then ui_scan.ship_ok = false
+            elseif visible then ship_upgrade_ui_active = true; return end
+        end
+    end)
+    if not ok then ship_upgrade_ui_active, ui_scan.ship_ok = false, false end
+    return ship_upgrade_ui_active, ui_scan.ship_ok
+end
+
+local function is_world_ui_open_now()
+    local scans = {
+        function() return is_dam_qte_open(true) end,
+        function() return is_ship_upgrade_ui_open(true) end,
+        function() return is_extra_ui_widget_open("water_pump", true) end,
+        function() return is_extra_ui_widget_open("lockpick", true) end,
+        function() return is_extra_ui_widget_open("interact", true) end,
+    }
+    for _, scan in ipairs(scans) do
+        local active, scan_ok = scan()
+        if not scan_ok then return true, "scan_failed" end
+        if active then return true, "open" end
+    end
+    return false, "closed"
+end
+
+local function clear_lockpick_controls()
+    lockpick_controls_active, lockpick_axis, lockpick_interact_held = false, 0, false
+    lockpick_reference_inv, lockpick_reference_pos, lockpick_neutral_x = nil, nil, nil
+    lockpick_axis_filtered, lockpick_last_update = 0, nil
+end
+
+local function step_lockpick()
+    lockpick_controls_active = true
+    local vr = uevr.params.vr
+    local hand = validated_pose(vr.get_left_controller_index)
+    local head, head_q = validated_hmd_pose()
+    local curls, received = ui_finger_curls.R, ui_finger_received_at.R
+    local fresh = curls ~= nil and received ~= nil and clock - received <= 0.20
+    local pinch = fresh and curls.thumb >= 0.55 and curls.index >= 0.60
+        and curls.middle <= 0.45 and curls.ring <= 0.45 and curls.pinky <= 0.45
+    if hand == nil or head == nil or head_q == nil then
+        lockpick_axis, lockpick_interact_held = 0, false
+        lockpick_axis_filtered, lockpick_last_update = 0, nil
+        return
+    end
+    if lockpick_reference_inv == nil then
+        local yaw = math.atan(2 * (head_q.w * head_q.y + head_q.x * head_q.z),
+            1 - 2 * (head_q.y * head_q.y + head_q.z * head_q.z))
+        lockpick_reference_inv = { x = 0, y = -math.sin(yaw * 0.5), z = 0, w = math.cos(yaw * 0.5) }
+        lockpick_reference_pos = { X = head.X, Y = head.Y, Z = head.Z }
+        local rel = rotate(lockpick_reference_inv, vsub(hand, lockpick_reference_pos))
+        lockpick_neutral_x = rel.X
+        log("lockpick gesture frame captured; move left hand sideways to turn pick, right thumb-index pinch to rotate lock")
+    end
+    local rel = rotate(lockpick_reference_inv, vsub(hand, lockpick_reference_pos))
+    local travel = rel.X - lockpick_neutral_x
+    local deadzone, full = 0.018, 0.16
+    local amount = math.abs(travel) <= deadzone and 0
+        or math.min(1, (math.abs(travel) - deadzone) / (full - deadzone))
+    local target = (travel < 0 and -1 or 1) * amount
+    local dt = lockpick_last_update and math.max(0, clock - lockpick_last_update) or 0
+    lockpick_last_update = clock
+    if amount == 0 then
+        lockpick_axis_filtered = 0
+    elseif dt > 0 then
+        local alpha = 1 - math.exp(-dt / 0.07)
+        lockpick_axis_filtered = lockpick_axis_filtered + (target - lockpick_axis_filtered) * alpha
+    else
+        lockpick_axis_filtered = target
+    end
+    lockpick_axis = math.max(-1, math.min(1, lockpick_axis_filtered))
+    if pinch ~= lockpick_interact_held then
+        lockpick_interact_held = pinch
+        log(pinch and "lockpick rotate held" or "lockpick rotate released")
+        if pinch then
+            pcall(function()
+                local source = vr.get_right_joystick_source()
+                vr.trigger_haptic_vibration(0, 0.018, 135, 0.28, source)
+            end)
+        end
+    end
+end
+
+local function step_ui_poke(action)
+    local curls, received = ui_finger_curls.L, ui_finger_received_at.L
+    local fresh = curls ~= nil and received ~= nil and clock - received <= 0.20
+    local pointing = fresh and curls.index <= 0.28 and curls.middle >= 0.55
+        and curls.ring >= 0.55 and curls.pinky >= 0.55
+    local vr = uevr.params.vr
+    local hand, q = validated_pose(vr.get_left_controller_index)
+    if hand == nil then
+        reset_ui_poke()
+        return
+    elseif not pointing then
+        ui_poke_start_hand, ui_poke_start_time, ui_poke_start_forward = nil, nil, nil
+        ui_poke_armed, ui_poke_origin, ui_poke_forward = true, nil, nil
+        return
+    end
+    local world_target_key = nil
+    if action == "world_interact" then
+        local target = gameapi.current_interactable(gameapi.local_pawn())
+        world_target_key = gameapi.object_key(target)
+        if world_target_key == nil then
+            world_interact_target, world_interact_target_since = nil, nil
+        elseif world_interact_target ~= world_target_key then
+            world_interact_target, world_interact_target_since = world_target_key, clock
+        end
+    end
+    local forward = rotate(q, { X = 0, Y = 0, Z = -1 })
+    if not ui_poke_armed and ui_poke_origin ~= nil and ui_poke_forward ~= nil then
+        local retracted = vdot(vsub(hand, ui_poke_origin), ui_poke_forward)
+        if retracted <= -0.035 then
+            ui_poke_armed, ui_poke_origin, ui_poke_forward = true, nil, nil
+            ui_poke_start_hand, ui_poke_start_time, ui_poke_start_forward = hand, clock, forward
+        end
+    end
+    if ui_poke_armed then
+        if ui_poke_start_hand == nil or ui_poke_start_time == nil then
+            ui_poke_start_hand, ui_poke_start_time, ui_poke_start_forward = hand, clock, forward
+        else
+            local dt = clock - ui_poke_start_time
+            if dt > 0.005 and dt <= 0.40 then
+                local travel = vdot(vsub(hand, ui_poke_start_hand), ui_poke_start_forward)
+                if travel >= 0.04 and travel / dt >= 0.10 then
+                    local ok, err
+                    if action == "qte_interact" then
+                        ui_qte_interact_until = clock + 0.085
+                        ok = true
+                    elseif action == "world_interact" then
+                        local target_stable = world_target_key ~= nil and world_interact_target == world_target_key
+                            and world_interact_target_since ~= nil and clock - world_interact_target_since >= 0.18
+                        local ui_open = target_stable and is_world_ui_open_now()
+                        if target_stable and not ui_open then
+                            local pawn = gameapi.local_pawn()
+                            local current_target = gameapi.current_interactable(pawn)
+                            if gameapi.object_key(current_target) == world_target_key then
+                                ok, err = gameapi.try_start_interaction(current_target, pawn)
+                            else
+                                ok, err = false, "selected interactable changed during poke"
+                            end
+                        else
+                            ok = false
+                            if target_stable and ui_open then
+                                log("World index poke suppressed: gesture UI is active or could not be verified closed")
+                            end
+                        end
+                    else
+                        ui_click_serial = ui_click_serial + 1
+                        ui_click_pending = { id = ui_click_serial, time = clock }
+                        ok, err = pcall(function()
+                            uevr.api:dispatch_custom_event("dreadmoorvr_ui_poke", tostring(ui_click_serial))
+                        end)
+                        if not ok then ui_click_pending = nil end
+                    end
+                    if ok then
+                        ui_poke_armed, ui_poke_origin, ui_poke_forward = false, hand, forward
+                        local action_log = action == "qte_interact" and "UI index poke: QTE interact pulse requested"
+                            or action == "world_interact" and "World index poke: native TryToStartInteraction accepted for stable game target"
+                            or ("UI index poke: mouse-left click queued id=" .. tostring(ui_click_serial))
+                        log(action_log)
+                        if action ~= "mouse" then
+                            pcall(function()
+                                local source = vr.get_left_joystick_source()
+                                vr.trigger_haptic_vibration(0, 0.018, 140, 0.30, source)
+                            end)
+                        end
+                    elseif err ~= nil then
+                        log((action == "world_interact" and "World index poke rejected: " or "UI index poke FAILED: ") .. tostring(err))
+                    elseif action == "world_interact" and world_target_key == nil and not world_interact_api_warned then
+                        world_interact_api_warned = true
+                        log("World index poke not sent: no current native interactable target (or target reflection unavailable)")
+                    end
+                    ui_poke_start_hand, ui_poke_start_time, ui_poke_start_forward = nil, nil, nil
+                end
+            elseif dt > 0.40 then
+                ui_poke_start_hand, ui_poke_start_time, ui_poke_start_forward = hand, clock, forward
+            end
+        end
+    end
+end
+
+uevr.sdk.callbacks.on_lua_event(function(name, data)
+    if name == "dreadmoorvr_ui_poke_result" and type(data) == "string" then
+        local id, foreground, sent = data:match("^(%d+)|([%a]+)|(%d+)$")
+        id, sent = tonumber(id), tonumber(sent)
+        if id ~= nil and ui_click_pending ~= nil and id == ui_click_pending.id then
+            ui_click_pending = nil
+            if foreground == "foreground" and sent == 2 then
+                log("UI mouse click confirmed by native SendInput: id=" .. tostring(id))
+                pcall(function()
+                    local source = uevr.params.vr.get_left_joystick_source()
+                    uevr.params.vr.trigger_haptic_vibration(0, 0.018, 140, 0.30, source)
+                end)
+            else
+                log(string.format("UI mouse click not delivered: id=%d foreground=%s sent=%d; no success haptic",
+                    id, tostring(foreground), sent or 0))
+            end
+        end
+        return
+    end
+    if name ~= "dreadmoorvr_finger_curls" or type(data) ~= "string" then return end
+    local side, values = data:match("^([LR])|(.+)$")
+    if side == nil then return end
+    if values == "inactive" then
+        ui_finger_curls[side], ui_finger_received_at[side] = nil, nil
+        return
+    end
+    local thumb, index, middle, ring, pinky = values:match("^([%d%.%-]+),([%d%.%-]+),([%d%.%-]+),([%d%.%-]+),([%d%.%-]+)$")
+    thumb, index, middle, ring, pinky = tonumber(thumb), tonumber(index), tonumber(middle), tonumber(ring), tonumber(pinky)
+    if thumb and index and middle and ring and pinky and thumb >= 0 and thumb <= 1
+        and index >= 0 and index <= 1 and middle >= 0 and middle <= 1
+        and ring >= 0 and ring <= 1 and pinky >= 0 and pinky <= 1 then
+        ui_finger_curls[side] = { thumb = thumb, index = index, middle = middle, ring = ring, pinky = pinky }
+        ui_finger_received_at[side] = clock
+    end
+end)
 
 local function boat_wheel_actor(pawn)
     local component = pawn.BP_ShipSteeringWheel
@@ -564,14 +924,16 @@ local function step_boat(pawn)
         if boat_neutral_lx ~= nil then log("boat gestures paused; native axes restored") end
         boat_axis_x, boat_axis_y = 0, 0
         boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz, boat_throttle = nil, nil, nil, nil, nil
-        boat_throttle_neutral_hand, boat_throttle_forward = nil, nil
+        boat_throttle_neutral_hand = nil
         boat_throttle_last_direction = 0
         boat_reference_inv = nil
         boat_reference_pos = nil
+        boat_calibration_yaw = nil
         boat_calibration_started, boat_stable_since, boat_calibration_sample = nil, nil, nil
         boat_home_pose_notified = false
         boat_throttle_candidate, boat_throttle_candidate_since = nil, nil
         boat_last_motion_sample = nil
+        boat_neutral_check_since, boat_neutral_check_notified = nil, false
         boat_steer_filtered, boat_steer_last_update = 0, nil
         boat_steer_detent, boat_steer_arc_active = 0, false
         boat_anchor_retry_ticks, boat_anchor_attempt, boat_anchors_logged = 0, 0, false
@@ -595,13 +957,15 @@ local function step_boat(pawn)
     if l == nil or r == nil or h == nil or not native_valid then
         boat_axis_x, boat_axis_y, boat_throttle = 0, 0, 0
         boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz = nil, nil, nil, nil
-        boat_throttle_neutral_hand, boat_throttle_forward = nil, nil
+        boat_throttle_neutral_hand = nil
         boat_throttle_last_direction = 0
         boat_reference_inv, boat_reference_pos = nil, nil
+        boat_calibration_yaw = nil
         boat_calibration_started, boat_stable_since, boat_calibration_sample = nil, nil, nil
         boat_home_pose_notified = false
         boat_throttle_candidate, boat_throttle_candidate_since = nil, nil
         boat_last_motion_sample = nil
+        boat_neutral_check_since, boat_neutral_check_notified = nil, false
         boat_steer_filtered, boat_steer_last_update = 0, nil
         boat_steer_detent, boat_steer_arc_active = 0, false
         if clock - boat_pose_error_last_log >= 1 then
@@ -630,16 +994,20 @@ local function step_boat(pawn)
         if dt > 0 then
             local dl = math.sqrt((lp.X - motion.lx) ^ 2 + (lp.Y - motion.ly) ^ 2 + (lp.Z - motion.lz) ^ 2) / dt
             local dr = math.sqrt((rp.X - motion.rx) ^ 2 + (rp.Y - motion.ry) ^ 2 + (rp.Z - motion.rz) ^ 2) / dt
-            if dl > 8 or dr > 8 then
+            -- Reject controller tracking-origin jumps before they can cross the reverse
+            -- threshold. Ordinary deliberate hand strokes are far below this rate.
+            if dl > 4 or dr > 4 then
                 boat_axis_x, boat_axis_y, boat_throttle = 0, 0, 0
                 boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz = nil, nil, nil, nil
-                boat_throttle_neutral_hand, boat_throttle_forward = nil, nil
+                boat_throttle_neutral_hand = nil
                 boat_throttle_last_direction = 0
                 boat_reference_inv, boat_reference_pos = nil, nil
+                boat_calibration_yaw = nil
                 boat_calibration_started, boat_stable_since, boat_calibration_sample = nil, nil, nil
                 boat_home_pose_notified = false
                 boat_throttle_candidate, boat_throttle_candidate_since = nil, nil
                 boat_last_motion_sample = nil
+                boat_neutral_check_since, boat_neutral_check_notified = nil, false
                 boat_steer_filtered, boat_steer_last_update = 0, nil
                 boat_steer_detent, boat_steer_arc_active = 0, false
                 if clock - boat_pose_error_last_log >= 1 then
@@ -697,16 +1065,17 @@ local function step_boat(pawn)
         if clock - boat_calibration_started >= 0.20 and boat_stable_since ~= nil and clock - boat_stable_since >= 0.25 then
             boat_reference_inv = live_reference_inv
             boat_reference_pos = { X = h.X, Y = h.Y, Z = h.Z }
+            boat_calibration_yaw = live_yaw
             boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz = lx, ly, ry, rp.Z
             boat_throttle_neutral_hand = { X = r.X, Y = r.Y, Z = r.Z }
-            boat_throttle_forward = rotate(hq, { X = 0, Y = 0, Z = -1 })
             boat_throttle_last_direction = 0
             boat_calibration_started, boat_stable_since, boat_calibration_sample = nil, nil, nil
             boat_throttle_candidate, boat_throttle_candidate_since = 0, clock
             boat_last_motion_sample = nil
+            boat_neutral_check_since, boat_neutral_check_notified = nil, false
             log(string.format("boat control frame locked from home pose: head_origin=(%.3f,%.3f,%.3f)m yaw=%.1f",
                 h.X, h.Y, h.Z, math.deg(live_yaw)))
-            log("boat gestures calibrated from recognized home; left hand at 120 o'clock=straight, arc left/right slightly down to steer; right hand hip-fire=neutral, pull fully back to reverse, extend forward for increasing throttle")
+            log(string.format("boat gestures calibrated from recognized home; left hand at 120 o'clock=straight, arc left/right slightly down to steer; right hand hip-fire=neutral, pull back to reverse, move forward at hip height for throttle (full range %.2fm)", cfg.boat_throttle_full_m))
             log_boat_anchors(pawn)
         elseif clock - boat_calibration_log_last >= 1 then
             boat_calibration_log_last = clock
@@ -755,19 +1124,34 @@ local function step_boat(pawn)
             vr.trigger_haptic_vibration(0, 0.012, 110, 0.20, source)
         end)
     end
-    -- Project room-tracking hand travel from its calibrated neutral position onto the player's
-    -- forward axis. The previous path used head-relative Z in the yaw frozen at helm entry; if
-    -- the player's heading changed, a forward reach could land on the reverse side. Refresh the
-    -- axis while neutral, then hold it through an active detent so looking around cannot reverse
-    -- a held throttle. Keep the neutral hand anchor fixed so slow arm motion accumulates instead
-    -- of being absorbed as tracking drift. Blueprint inspection confirms +Y is forward.
-    if boat_throttle == 0 and (boat_throttle_candidate == nil or boat_throttle_candidate == 0) then
-        boat_throttle_forward = rotate(hq, { X = 0, Y = 0, Z = -1 })
-    end
+    -- The throttle stays on the hip-level plane: use only fore/aft travel in the yaw-locked
+    -- calibration frame. Ignore vertical hand travel and HMD pitch/roll so looking up/down or
+    -- dipping the hand cannot change the gear sign. The forward reach is tuned to the left-hand
+    -- full-rudder travel (about 22 cm); looking around never rotates this axis or moves neutral.
     local throttle_delta = boat_throttle_neutral_hand and vsub(r, boat_throttle_neutral_hand)
         or { X = 0, Y = 0, Z = 0 }
-    local forward_axis = boat_throttle_forward or rotate(hq, { X = 0, Y = 0, Z = -1 })
-    local throttle_travel = vdot(throttle_delta, forward_axis)
+    local throttle_delta_local = boat_reference_inv and rotate(boat_reference_inv, throttle_delta) or throttle_delta
+    local throttle_travel = -throttle_delta_local.Z -- OpenVR forward is -Z; vertical Y is intentionally ignored.
+    local throttle_drop = boat_neutral_ry - ry -- positive when the hand is below its hip-fire home height.
+    -- Periodic neutral check-in: recognize wheel-top + hip-fire neutral after a steady hold,
+    -- confirm the input is near zero, then report that references remain locked. Never learn a
+    -- new neutral during play; gradual adaptation can migrate until looking/reaching selects reverse.
+    local neutral_home = math.abs(steer) <= 0.06 and math.abs(left_drop) <= 0.06
+        and math.abs(throttle_travel) <= 0.04
+    if neutral_home then
+        boat_neutral_check_since = boat_neutral_check_since or clock
+        if not boat_neutral_check_notified and clock - boat_neutral_check_since >= 0.60 then
+            boat_neutral_check_notified = true
+            log(string.format("boat neutral check-in passed: steer=%.3f throttle_reach=%.3f hand_drop=%.3f; calibration locked",
+                steer, throttle_travel, throttle_drop))
+            pcall(function()
+                local source = vr.get_right_joystick_source()
+                vr.trigger_haptic_vibration(0, 0.015, 130, 0.25, source)
+            end)
+        end
+    else
+        boat_neutral_check_since, boat_neutral_check_notified = nil, false
+    end
     local previous = boat_throttle or 0
     local candidate = previous
     if previous == 0 then
@@ -814,8 +1198,11 @@ local function step_boat(pawn)
     boat_pose_sample_ticks = boat_pose_sample_ticks + 1
     if boat_pose_sample_ticks >= 90 then
         boat_pose_sample_ticks = 0
-        log(string.format("boat pose: L=(%.3f,%.3f,%.3f) R=(%.3f,%.3f,%.3f) head=(%.3f,%.3f,%.3f) steer=%.2f throttle=%d input=%.2f reach=%.2f",
-            lp.X, lp.Y, lp.Z, rp.X, rp.Y, rp.Z, h.X, h.Y, h.Z, boat_axis_x, boat_throttle or 0, boat_axis_y, throttle_travel))
+        local look_yaw_delta = boat_calibration_yaw and
+            ((live_yaw - boat_calibration_yaw + math.pi) % (2 * math.pi) - math.pi) or 0
+        log(string.format("boat pose: L=(%.3f,%.3f,%.3f) R=(%.3f,%.3f,%.3f) head=(%.3f,%.3f,%.3f) steer=%.2f throttle=%d input=%.2f reach=%.2f hand_drop=%.2f neutral_check=%s",
+            lp.X, lp.Y, lp.Z, rp.X, rp.Y, rp.Z, h.X, h.Y, h.Z, boat_axis_x, boat_throttle or 0,
+            boat_axis_y, throttle_travel, throttle_drop, tostring(neutral_home)))
         -- Keep view and gesture diagnostics together. The earlier pose line only recorded HMD
         -- translation, which cannot distinguish a physical head turn from game camera rotation.
         -- The blueprint's `CameraComp` property resolves to its default object in some UEVR
@@ -834,11 +1221,11 @@ local function step_boat(pawn)
         local camera_rotation = ok_camera_component and boat_rotation_string(camera_component, "K2_GetComponentRotation")
             or "unavailable"
         local boat_rotation = boat_rotation_string(pawn, "K2_GetActorRotation")
-        log(string.format("boat view: uevr_controllers=%s poses_valid=L%s,R%s,H%s native_valid=%s hmd_q=(%.3f,%.3f,%.3f,%.3f) camera_rot=%s boat_rot=%s",
+        log(string.format("boat view: uevr_controllers=%s poses_valid=L%s,R%s,H%s native_valid=%s hmd_q=(%.3f,%.3f,%.3f,%.3f) look_yaw_delta=%.1fdeg throttle_basis=yaw_locked_flat camera_rot=%s boat_rot=%s",
             tostring(ok_tracking and tracking), tostring(l ~= nil), tostring(r ~= nil), tostring(h ~= nil),
-            tostring(native_valid), hq.x, hq.y, hq.z, hq.w, camera_rotation, boat_rotation))
-        log(string.format("boat gesture deltas: steer_x=%.3f wheel_drop=%.3f neutral_x=%.3f neutral_y=%.3f neutral_reach=%.3f",
-            steer, left_drop, boat_neutral_lx, boat_neutral_ly, throttle_travel))
+            tostring(native_valid), hq.x, hq.y, hq.z, hq.w, math.deg(look_yaw_delta), camera_rotation, boat_rotation))
+        log(string.format("boat gesture deltas: steer_x=%.3f wheel_drop=%.3f neutral_x=%.3f neutral_y=%.3f neutral_reach=%.3f throttle_hand_drop=%.3f",
+            steer, left_drop, boat_neutral_lx, boat_neutral_ly, throttle_travel, throttle_drop))
     end
 end
 
@@ -1019,6 +1406,18 @@ local function step_fishing(pawn)
     end
 
     local qte = fishing_qte(pawn)
+    if qte ~= fishing_camera_qte_tag then
+        local previous_qte = fishing_camera_qte_tag
+        fishing_camera_qte_tag = qte
+        if qte ~= "None" and qte ~= "Unknown" then
+            -- M2 also selects HMD aim for fishing mode. Reassert on QTE entry so any game-side
+            -- aim-mode transition cannot make the casting/reeling hand steer the view.
+            pcall(function() uevr.params.vr.set_mod_value("VR_AimMethod", "1") end)
+            log("fishing QTE camera: HMD aim retained for " .. tostring(qte) .. "; hand gestures affect input only")
+        elseif previous_qte ~= nil and previous_qte ~= "None" then
+            log("fishing QTE ended: HMD look remains active until fishing mode exits")
+        end
+    end
     step_fishing_hook_set(pawn, qte)
     if qte == "QTE.Type.FishingBite" then
         fishing_cast_held, fishing_cast_armed, fishing_cast_load_since = false, false, nil
@@ -1203,6 +1602,42 @@ local function dot_update(pawn)
     dot_show(true)
 end
 
+-- Harpoon mirrors the grapple gun's hand-aim convention: point to hold SecondaryUse/aim,
+-- curl the index once to tap PrimaryUse/fire. It remains a one-shot projectile, not a reel tool.
+local function step_harpoon()
+    local curls, received = ui_finger_curls.R, ui_finger_received_at.R
+    local fresh = curls ~= nil and received ~= nil and clock - received <= 0.20
+    local pose = validated_pose(uevr.params.vr.get_right_controller_index)
+    local native_valid = native_poses_valid({ "R" })
+    if not fresh or pose == nil or not native_valid then
+        harpoon_aiming, harpoon_point_since, harpoon_fire_until = false, nil, 0
+        harpoon_fire_armed = false
+        return
+    end
+    local supporting_curl = curls.middle >= 0.55 and curls.ring >= 0.55 and curls.pinky >= 0.55
+    local pointing = curls.index <= 0.28 and supporting_curl
+    local index_trigger = curls.index >= 0.72 and supporting_curl
+    if pointing then
+        harpoon_point_since = harpoon_point_since or clock
+        harpoon_fire_armed = true
+        harpoon_aiming = true
+    elseif index_trigger and harpoon_fire_armed and harpoon_point_since ~= nil
+        and clock - harpoon_point_since >= 0.12 then
+        harpoon_fire_until = clock + 0.10
+        harpoon_aiming = true
+        harpoon_fire_armed = false
+        harpoon_point_since = nil
+        log("harpoon gesture: index-trigger shot")
+        pcall(function()
+            local source = uevr.params.vr.get_right_joystick_source()
+            uevr.params.vr.trigger_haptic_vibration(0, 0.035, 175, 0.50, source)
+        end)
+    else
+        harpoon_point_since = nil
+        harpoon_aiming = clock < harpoon_fire_until
+    end
+end
+
 -- Hook shots trace from PlayerController.GetPlayerViewPoint but launch at BP_HookGunEquipment's
 -- Hook component. Compare the camera ray with the expected muzzle-to-trace-point launch vector.
 -- GetControlRotation Controller.h:159; GetCameraRotation PlayerCameraManager.h:702;
@@ -1263,7 +1698,18 @@ local function step(pawn)
         rebuild()
     end
     tool, tool_comp, tool_id = kind, comp, id
-    local out = hook_is_out()
+    if tool == "harpoon" then
+        step_harpoon()
+    else
+        harpoon_aiming, harpoon_point_since, harpoon_fire_until = false, nil, 0
+        harpoon_fire_armed = true
+    end
+    local out, hook_state = hook_is_out()
+    if tool == "hookgun" and clock - last_hook_diag >= 1.0 then
+        last_hook_diag = clock
+        log(string.format("hook crank gate: out=%s state=%s tapper=%s queued=%d",
+            tostring(out), tostring(hook_state), tapper.phase, tapper.queue))
+    end
     if out ~= hook_out then hook_out = out; log(out and "hook out: crank live" or "hook home: crank off"); rebuild() end
     input_active = tool == "melee" or tool == "sickle" or (tool == "hookgun" and hook_out)
 
@@ -1303,6 +1749,11 @@ end
 
 uevr.sdk.callbacks.on_pre_engine_tick(function(_, delta)
     clock = clock + (delta or 0)
+    if ui_click_pending ~= nil and clock - ui_click_pending.time > 0.75 then
+        log("UI mouse click confirmation timed out: id=" .. tostring(ui_click_pending.id)
+            .. "; gesture consumed, no success haptic")
+        ui_click_pending = nil
+    end
     local pawn = gameapi.local_pawn()
     local mode = pawn and modes.classify(gameapi.class_chain(pawn)) or nil
     local id = identity(pawn)
@@ -1331,7 +1782,7 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(_, delta)
         if not ok then
             boat_axis_x, boat_axis_y, boat_throttle = 0, 0, 0
             boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz = nil, nil, nil, nil
-            boat_throttle_neutral_hand, boat_throttle_forward = nil, nil
+            boat_throttle_neutral_hand = nil
             boat_steer_filtered, boat_steer_last_update = 0, nil
             boat_steer_detent, boat_steer_arc_active = 0, false
             boat_controls_active = boat_camera_state == "first_person"
@@ -1342,16 +1793,69 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(_, delta)
         end
         return
     end
-    if mode == "crafting" then
-        local ok, err = pcall(step_crafting)
-        if not ok then log("craft cursor FAILED: " .. tostring(err)) end
+    -- These exact widgets can be open while the game's pawn classifier reports a
+    -- non-walking mode. Scan at the helpers' 250 ms cadence in every non-driving mode.
+    local dam_ui, dam_scan_ok = is_dam_qte_open()
+    local ship_upgrade_ui, ship_scan_ok = is_ship_upgrade_ui_open()
+    local water_pump_scan_ok, lockpick_scan_ok, interact_scan_ok
+    water_pump_ui_active, water_pump_scan_ok = is_extra_ui_widget_open("water_pump")
+    lockpick_ui_active, lockpick_scan_ok = is_extra_ui_widget_open("lockpick")
+    interact_qte_ui_active, interact_scan_ok = is_extra_ui_widget_open("interact")
+    if not water_pump_ui_active then water_pump_reference_inv, water_pump_reference_pos = nil, nil end
+    local ui_scan_unknown = not dam_scan_ok or not ship_scan_ok or not water_pump_scan_ok
+        or not lockpick_scan_ok or not interact_scan_ok
+    local ui_active = mode == "crafting" or dam_ui or ship_upgrade_ui or water_pump_ui_active
+        or lockpick_ui_active or interact_qte_ui_active or ui_scan_unknown
+    set_ui_camera_aim(ui_active)
+    if ui_active ~= ui_gesture_active then
+        ui_gesture_active = ui_active
+        log(ui_active and string.format("UI gesture active (mode=%s, dam=%s, ship=%s, water_pump=%s, lockpick=%s, interact=%s, scan_unknown=%s)",
+            tostring(mode), tostring(dam_ui), tostring(ship_upgrade_ui), tostring(water_pump_ui_active),
+            tostring(lockpick_ui_active), tostring(interact_qte_ui_active), tostring(ui_scan_unknown)) or "UI gesture inactive")
+    end
+    if ui_scan_unknown and not (mode == "crafting" or dam_ui or ship_upgrade_ui or water_pump_ui_active
+        or lockpick_ui_active or interact_qte_ui_active) then
+        reset_ui_poke()
+        clear_lockpick_controls()
+        if clock - ui_scan_error_last_log >= 1.0 then
+            ui_scan_error_last_log = clock
+            log("gesture UI scan uncertain: widget state could not be verified closed; gameplay gestures fail closed until it is readable")
+        end
         return
     end
+    if lockpick_ui_active then
+        reset_ui_poke()
+        local ok, err = pcall(step_lockpick)
+        if not ok then
+            clear_lockpick_controls()
+            log("lockpick gesture FAILED: " .. tostring(err) .. "; input neutral")
+        end
+        return
+    end
+    clear_lockpick_controls()
+    if ui_active then
+        if mode == "crafting" or dam_ui or ship_upgrade_ui or water_pump_ui_active then
+            local ok, err = pcall(step_crafting, water_pump_ui_active)
+            if not ok then log("UI hand cursor FAILED: " .. tostring(err)) end
+        end
+        if dam_ui or ship_upgrade_ui then
+            local poke_ok, poke_err = pcall(step_ui_poke, "mouse")
+            if not poke_ok then log("UI index poke FAILED: " .. tostring(poke_err)) end
+        elseif interact_qte_ui_active then
+            local poke_ok, poke_err = pcall(step_ui_poke, "qte_interact")
+            if not poke_ok then log("QTE interact poke FAILED: " .. tostring(poke_err)) end
+        end
+        return
+    end
+    ui_gesture_active = false
     if mode ~= "walking" then
+        reset_ui_poke()
         if tool ~= nil then log("tool in hand: nil (left walking mode)") end
         deactivate()
         return
     end
+    local world_poke_ok, world_poke_err = pcall(step_ui_poke, "world_interact")
+    if not world_poke_ok then log("World interaction poke FAILED: " .. tostring(world_poke_err)) end
     local ok, err = pcall(step, pawn)
     if not ok then deactivate(); log("FAILED: " .. tostring(err)) end
     if ok then
@@ -1417,6 +1921,25 @@ uevr.sdk.callbacks.on_xinput_get_state(function(retval, user_index, state)
         state.Gamepad.sThumbLY = math.floor(boat_axis_y * 32767)
         return
     end
+    if lockpick_controls_active then
+        state.Gamepad.sThumbLX = math.floor(lockpick_axis * 32767)
+        state.Gamepad.sThumbLY = 0
+        if lockpick_interact_held then
+            -- IA_QTE_Interact is the lock's hold-to-turn action; A is the existing QTE
+            -- confirmation input. Preserve any physical buttons already present.
+            state.Gamepad.wButtons = (state.Gamepad.wButtons or 0) | 0x1000
+        end
+        return
+    end
+    if clock < ui_qte_interact_until then
+        state.Gamepad.wButtons = (state.Gamepad.wButtons or 0) | 0x1000
+    end
+    if harpoon_aiming then
+        -- Character mapping: left trigger holds aim, right trigger fires a short primary-use tap.
+        state.Gamepad.bLeftTrigger = 255
+        if clock < harpoon_fire_until then state.Gamepad.bRightTrigger = 255 end
+        return
+    end
     if guarding then
         -- IMC_CharacterMapping: SecondaryUse is the left trigger. The sickle block ability
         -- waits for input release; do not send PrimaryUse here or this gesture attacks instead.
@@ -1436,10 +1959,22 @@ uevr.sdk.callbacks.on_xinput_get_state(function(retval, user_index, state)
         return
     end
     if clock < guard_release_until then state.Gamepad.bLeftTrigger = 0; return end
-    if not input_active then return end
+    if not input_active then
+        if tapper_trigger_down then
+            state.Gamepad.bRightTrigger = 0
+            tapper_trigger_down = false
+            log("crank trigger released (gesture inactive)")
+        end
+        return
+    end
     local down = tapper:pressed(clock)
-    if down then state.Gamepad.bRightTrigger = 255
-    elseif tapper.phase == "gap" then state.Gamepad.bRightTrigger = 0 end
+    if down then
+        state.Gamepad.bRightTrigger = 255
+        if not tapper_trigger_down then log("crank trigger down"); tapper_trigger_down = true end
+    else
+        if tapper_trigger_down or tapper.phase == "gap" then state.Gamepad.bRightTrigger = 0 end
+        if tapper_trigger_down then log("crank trigger released"); tapper_trigger_down = false end
+    end
 end)
 
 uevr.sdk.callbacks.on_script_reset(function()

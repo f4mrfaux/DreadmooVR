@@ -1,0 +1,404 @@
+# /Game/EasyOptionsMenu/EasyInputPrompts/Core/WBP_EasyInputPromptDisplayer
+# file: Dreadmoor/Content/EasyOptionsMenu/EasyInputPrompts/Core/WBP_EasyInputPromptDisplayer.uasset
+
+## imported packages (17)
+  /Game/Dreadmoor/UI/Atlases/WindowUI/Frames/hotkey_esc
+  /Game/EasyOptionsMenu/Core/GlobalConfig/DA_EGUI_GlobalConfig
+  /Game/EasyOptionsMenu/Core/GlobalConfig/GlobalStyling/DA_EGUI_GlobalStyling
+  /Game/EasyOptionsMenu/EasyGameUI/CommonWidgets/WBP_EGUI_CommonText
+  /Game/EasyOptionsMenu/EasyGameUI/Datas/S_CommonTextInfo
+  /Game/EasyOptionsMenu/EasyGameUI/Utilities/BFL_EasyFunctionUtilities
+  /Game/EasyOptionsMenu/EasyInputPrompts/Core/BFL_EasyInputPromptsUtilities
+  /Game/EasyOptionsMenu/EasyInputPrompts/Datas/DataTables/DT_InputsPrompts_MouseKeyboard
+  /Game/EasyOptionsMenu/EasyInputPrompts/Datas/DataTables/DT_InputsPrompts_P_Gamepad
+  /Game/EasyOptionsMenu/EasyInputPrompts/Datas/DataTables/DT_InputsPrompts_S_Gamepad
+  /Game/EasyOptionsMenu/EasyInputPrompts/Datas/DataTables/DT_InputsPrompts_X_Gamepad
+  /Game/EasyOptionsMenu/EasyInputPrompts/Datas/E_GamepadBrand
+  /Game/EasyOptionsMenu/EasyInputPrompts/Datas/E_InputPromptDisplayConditions
+  /Game/EasyOptionsMenu/EasyInputPrompts/Datas/E_InputPromptType
+  /Game/EasyOptionsMenu/EasyInputPrompts/Datas/S_InputActionDef
+  /Game/EasyOptionsMenu/EasyInputPrompts/GraphicContent/T_HoldMashInteractionIndicator
+  /Game/EasyOptionsMenu/GraphicContent/T_ProgressBarBackground
+
+## exports (62)
+  [17] GridPanel : GridPanel (outer WidgetTree) size=29
+        refs: exp:GridSlot_0, exp:GridSlot_1
+  [18] GridSlot_0 : GridSlot (outer GridPanel) size=26
+        refs: exp:GridPanel, name:Engine
+  [19] GridSlot_1 : GridSlot (outer GridPanel) size=31
+        refs: exp:GridPanel, name:FloatProperty
+  [20] Key : Image (outer WidgetTree) size=32
+        refs: obj:/Game/Dreadmoor/UI/Atlases/WindowUI/Frames/hotkey_esc.hotkey_esc, exp:ScaleBoxSlot_0, exp:GetCurrentGamepadBrand
+  [21] MashInteractionIndicator : Image (outer WidgetTree) size=51
+        refs: obj:/Game/EasyOptionsMenu/EasyInputPrompts/GraphicContent/T_HoldMashInteractionIndicator.T_HoldMashInteractionIndicator, exp:OverlaySlot_3, name:BlueprintType
+  [22] HoldAnimation : MovieScene (outer HoldAnimation_INST) size=164
+        refs: exp:GetCurrentGamepadBrand, exp:HoldAnimation, exp:MovieSceneFloatTrack_0, exp:GridSlot_1
+  [23] MashInteractionAnimation : MovieScene (outer MashInteractionAnimation_INST) size=172
+        refs: exp:GetCurrentGamepadBrand, exp:ResetProgressAnimation, exp:MovieSceneColorTrack_0, exp:MovieScene2DTransformTrack_0, exp:GridSlot_1
+  [24] ResetProgressAnimation : MovieScene (outer ResetProgressAnimation_INST) size=164
+        refs: exp:GetCurrentGamepadBrand, exp:HoldAnimation, exp:MovieSceneFloatTrack_0, exp:GridSlot_1
+  [25] MovieScene2DTransformSection_0 : MovieScene2DTransformSection (outer MovieScene2DTransformTrack_0) size=857
+        refs: exp:MovieScene2DTransformSection_0, exp:GetCurrentGamepadBrand, name:BaseTexture, exp:EaseInFunction, name:BlueprintType, exp:ExecuteUbergraph_WBP_EasyInputPromptDisplayer, name:GetOwningPlayer
+  [26] MovieScene2DTransformTrack_0 : MovieScene2DTransformTrack (outer MashInteractionAnimation) size=102
+        refs: name:RenderTransform, exp:MovieScene2DTransformSection_0, exp:GridPanel
+  [27] EaseInFunction : MovieSceneBuiltInEasingFunction (outer MovieSceneFloatSection_0) size=6
+  [28] EaseOutFunction : MovieSceneBuiltInEasingFunction (outer MovieSceneFloatSection_0) size=6
+  [29] EaseInFunction : MovieSceneBuiltInEasingFunction (outer MovieScene2DTransformSection_0) size=6
+  [30] EaseOutFunction : MovieSceneBuiltInEasingFunction (outer MovieScene2DTransformSection_0) size=6
+  [31] EaseInFunction : MovieSceneBuiltInEasingFunction (outer MovieSceneColorSection_0) size=6
+  [32] EaseOutFunction : MovieSceneBuiltInEasingFunction (outer MovieSceneColorSection_0) size=6
+  [33] EaseInFunction : MovieSceneBuiltInEasingFunction (outer MovieSceneFloatSection_3) size=6
+  [34] EaseOutFunction : MovieSceneBuiltInEasingFunction (outer MovieSceneFloatSection_3) size=6
+  [35] MovieSceneColorSection_0 : MovieSceneColorSection (outer MovieSceneColorTrack_0) size=545
+        refs: exp:GetCurrentGamepadBrand, name:BlueprintType, exp:EaseInFunction, exp:ExecuteUbergraph_WBP_EasyInputPromptDisplayer, name:GetOwningPlayer, name:BaseTexture, exp:PreConstruct
+  [36] MovieSceneColorTrack_0 : MovieSceneColorTrack (outer MashInteractionAnimation) size=102
+        refs: name:ColorAndOpacity, exp:MovieSceneColorSection_0
+  [37] CompiledData : MovieSceneCompiledData (outer HoldAnimation_INST) size=195
+        refs: exp:MovieSceneFloatSection_0, exp:InputsUpdated
+  [38] CompiledData : MovieSceneCompiledData (outer MashInteractionAnimation_INST) size=291
+        refs: name:BaseTexture, name:HoldInputCompleted, exp:MovieSceneColorSection_0, exp:MovieScene2DTransformSection_0, exp:InputsUpdated
+  [39] CompiledData : MovieSceneCompiledData (outer ResetProgressAnimation_INST) size=195
+        refs: exp:MovieSceneFloatSection_3, exp:InputsUpdated
+  [40] MovieSceneFloatSection_0 : MovieSceneFloatSection (outer MovieSceneFloatTrack_0) size=143
+        refs: exp:GetCurrentGamepadBrand, name:BaseTexture, exp:EaseInFunction, name:GetOwningPlayer
+  [41] MovieSceneFloatSection_3 : MovieSceneFloatSection (outer MovieSceneFloatTrack_0) size=149
+        refs: exp:GetCurrentGamepadBrand, name:BaseTexture, exp:EaseInFunction, exp:MovieScene2DTransformSection_0
+  [42] MovieSceneFloatTrack_0 : MovieSceneFloatTrack (outer HoldAnimation) size=102
+        refs: name:Percent, exp:MovieSceneFloatSection_0, exp:WBP_EasyInputPromptDisplayer_C
+  [43] MovieSceneFloatTrack_0 : MovieSceneFloatTrack (outer ResetProgressAnimation) size=106
+        refs: exp:MovieSceneFloatSection_3, name:Percent
+  [44] Overlay_0 : Overlay (outer WidgetTree) size=26
+        refs: exp:ExecuteUbergraph_WBP_EasyInputPromptDisplayer, exp:OverlaySlot_1, exp:OverlaySlot_4, exp:OverlaySlot_3, name:DisplayConditions
+  [45] OverlaySlot_1 : OverlaySlot (outer Overlay_0) size=15
+        refs: exp:Overlay_0, name:DoubleProperty
+  [46] OverlaySlot_3 : OverlaySlot (outer Overlay_0) size=17
+        refs: exp:Overlay_0, name:CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue
+  [47] OverlaySlot_4 : OverlaySlot (outer Overlay_0) size=16
+        refs: exp:Overlay_0, name:EntryPoint
+  [48] PanelSlot_0 : PanelSlot (outer RetainerBox) size=14
+        refs: exp:RetainerBox, name:ControlMappingsRebuiltDelegate
+  [49] InputProgressIndicator : ProgressBar (outer WidgetTree) size=230
+        refs: exp:InputsUpdated, obj:/Game/EasyOptionsMenu/GraphicContent/T_ProgressBarBackground.T_ProgressBarBackground, exp:OverlaySlot_1
+  [50] RetainerBox : RetainerBox (outer WidgetTree) size=21
+        refs: exp:PanelSlot_0, exp:ScaleBoxSlot_1, exp:GetCurrentGamepadBrand
+  [51] ScaleBox : ScaleBox (outer WidgetTree) size=21
+        refs: exp:ScaleBoxSlot_1, exp:GridSlot_0
+  [52] ScaleBox_0 : ScaleBox (outer WidgetTree) size=18
+        refs: exp:ScaleBoxSlot_0, name:DeviceId
+  [53] ScaleBoxSlot_1 : ScaleBoxSlot (outer ScaleBox) size=14
+        refs: exp:ScaleBox, name:DrawAs
+  [54] ScaleBoxSlot_0 : ScaleBoxSlot (outer ScaleBox_0) size=14
+        refs: exp:ScaleBox_0, name:CallFunc_GetLocalPlayerSubsystem_ReturnValue
+  [55] Default__WBP_EasyInputPromptDisplayer_C : WBP_EasyInputPromptDisplayer_C (outer None) size=112
+        refs: obj:/Game/EasyOptionsMenu/EasyInputPrompts/Datas/DataTables/DT_InputsPrompts_X_Gamepad.DT_InputsPrompts_X_Gamepad, name:BaseTexture, exp:ExecuteUbergraph_WBP_EasyInputPromptDisplayer
+  [56] KeyText : WBP_EGUI_CommonText_C (outer WidgetTree) size=13
+        refs: name:CallFunc_GetInputPromptImageFromKey_PaperSprite
+  [57] HoldAnimation_INST : WidgetAnimation (outer WBP_EasyInputPromptDisplayer_C) size=94
+        refs: exp:HoldAnimation, name:InputProgressIndicator, exp:SelectNewInputType, exp:CompiledData
+  [58] MashInteractionAnimation_INST : WidgetAnimation (outer WBP_EasyInputPromptDisplayer_C) size=105
+        refs: exp:MashInteractionAnimation, name:MashInteractionIndicator, exp:ResetProgressAnimation, exp:CompiledData
+  [59] ResetProgressAnimation_INST : WidgetAnimation (outer WBP_EasyInputPromptDisplayer_C) size=103
+        refs: exp:ResetProgressAnimation, name:InputProgressIndicator, exp:HoldAnimation, exp:CompiledData
+  [60] WBP_EasyInputPromptDisplayer_C : WidgetBlueprintGeneratedClass (outer None) super=UserWidget size=2782
+        refs: exp:WidgetTree, exp:ExecuteUbergraph_WBP_EasyInputPromptDisplayer, exp:HoldAnimation_INST, exp:ResetProgressAnimation_INST, exp:MashInteractionAnimation_INST, name:BlueprintType, exp:EaseOutFunction, name:OverlayMaterialTextureParameterName, name:OverlayMaterial, name:RequiredMashPresses, name:CurrentGamepadKeys, name:IconColor, name:TextColor, name:InputPromptType, name:TextStyling, name:TextPadding, name:TextPosition, name:TextToDisplay, name:KeyImageSize, name:DisplayConditions, name:MouseKeyboardKey, name:GamepadKey, name:InputActionInfos, name:MashInteractionAnimation, name:ResetProgressAnimation, name:HoldAnimation, name:GridPanel, name:InputProgressIndicator, name:Key, name:KeyText, name:MashInteractionIndicator, name:RetainerBox, name:ScaleBox, obj:/Script/UMG.UserWidget, exp:UpdateStyling, exp:SetText, exp:SelectNewInputType, exp:GetCurrentGamepadBrand, exp:UpdateInputIcon, exp:InputsUpdated, exp:HoldInputStarted, exp:HoldInputCompleted, exp:ProgressMashInput, exp:MashInputCompleted, exp:MashInputStarted, exp:OnInitialized, exp:PreConstruct, exp:InputMethodChanged, exp:EaseInFunction, name:StructProperty, name:UberGraphFrame, name:CallFunc_PlayAnimationForward_ReturnValue, name:None, obj:/Script/Engine.PointerToUberGraphFrame, name:ObjectProperty, obj:/Script/UMG.ScaleBox, obj:/Script/UMG.RetainerBox, obj:/Script/UMG.Image, obj:/Game/EasyOptionsMenu/EasyGameUI/CommonWidgets/WBP_EGUI_CommonText.WBP_EGUI_CommonText_C, obj:/Script/UMG.ProgressBar
+  [61] WidgetTree : WidgetTree (outer WBP_EasyInputPromptDisplayer_C) size=10
+        refs: name:CallFunc_GetInputPromptImageFromKey_Image
+
+## function CommonInputPresentationChanged  flags=0x0C040000
+  L0000: InputMethodChanged(PlatformUserId{0}, InputDeviceId{0})
+  L0034: return
+
+## function Construct  flags=0x08020808
+  L0000: WBP_EasyInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyInputPromptDisplayer(1310)
+  L000F: return
+
+## function ExecuteUbergraph_WBP_EasyInputPromptDisplayer  flags=0x00808001
+  L0000: push L0627
+  L0005: goto computed(EntryPoint)
+  L000F: CallFunc_Divide_DoubleDouble_ReturnValue = Divide_DoubleDouble(1, K2Node_CustomEvent_HoldDuration)
+  L003D: CallFunc_PlayAnimationForward_PlaybackSpeed_ImplicitCast = CallFunc_Divide_DoubleDouble_ReturnValue
+  L005A: CallFunc_PlayAnimationForward_ReturnValue = UserWidget.PlayAnimationForward(self.HoldAnimation, CallFunc_PlayAnimationForward_PlaybackSpeed_ImplicitCast, false)
+  L0089: pop-flow
+  L008A: UserWidget.StopAnimation(self.HoldAnimation)
+  L009D: pop-flow
+  L009E: CallFunc_Divide_DoubleDouble_ReturnValue_1 = Divide_DoubleDouble(1, self.RequiredMashPresses)
+  L00CC: CallFunc_Add_DoubleDouble_B_ImplicitCast = self.InputProgressIndicator.self.Percent
+  L00FF: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(CallFunc_Divide_DoubleDouble_ReturnValue_1, CallFunc_Add_DoubleDouble_B_ImplicitCast)
+  L012D: CallFunc_FClamp_ReturnValue = FClamp(CallFunc_Add_DoubleDouble_ReturnValue, 0, 1)
+  L0164: CallFunc_SetPercent_InPercent_ImplicitCast = CallFunc_FClamp_ReturnValue
+  L0181: self.InputProgressIndicator.ProgressBar.SetPercent(CallFunc_SetPercent_InPercent_ImplicitCast)
+  L01AA: pop-flow
+  L01AB: CallFunc_Subtract_DoubleDouble_B_ImplicitCast = self.InputProgressIndicator.self.Percent
+  L01DE: CallFunc_Subtract_DoubleDouble_ReturnValue = Subtract_DoubleDouble(1, CallFunc_Subtract_DoubleDouble_B_ImplicitCast)
+  L020C: CallFunc_PlayAnimationTimeRange_StartAtTime_ImplicitCast = CallFunc_Subtract_DoubleDouble_ReturnValue
+  L0229: CallFunc_PlayAnimationTimeRange_ReturnValue = UserWidget.PlayAnimationTimeRange(self.ResetProgressAnimation, CallFunc_PlayAnimationTimeRange_StartAtTime_ImplicitCast, 0, 1, 0, 3, false)
+  L0269: pop-flow
+  L026A: GetCurrentGamepadBrand()
+  L0278: if not (self.UseInputAction?) goto L02FC
+  L0286: efault__BFL_EasyInputPromptsUtilities_CB.GetSingleKeyFromInputAction(self.InputActionInfos, self, CallFunc_GetSingleKeyFromInputAction_MNK_Key, CallFunc_GetSingleKeyFromInputAction_GamepadKey)
+  L02C6: self.MouseKeyboardKey = CallFunc_GetSingleKeyFromInputAction_MNK_Key
+  L02E1: self.GamepadKey = CallFunc_GetSingleKeyFromInputAction_GamepadKey
+  L02FC: UpdateInputIcon()
+  L030A: pop-flow
+  L030B: GetCurrentGamepadBrand()
+  L0319: push L03F5
+  L031E: CallFunc_GetOwningPlayer_ReturnValue_1 = GetOwningPlayer()
+  L0336: CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue_1 = SubsystemBlueprintLibrary.GetLocalPlayerSubSystemFromPlayerController(CallFunc_GetOwningPlayer_ReturnValue_1, CommonInputSubsystem)
+  L035C: K2Node_DynamicCast_AsCommonInput_1 = cast<CommonInputSubsystem>(CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue_1)
+  L0380: K2Node_DynamicCast_bSuccess_1 = K2Node_DynamicCast_AsCommonInput_1
+  L039D: if not (K2Node_DynamicCast_bSuccess_1) pop-flow
+  L03A7: CallFunc_IsInputMethodActive_ReturnValue = K2Node_DynamicCast_AsCommonInput_1.CommonInputSubsystem.IsInputMethodActive(1)
+  L03D3: self.IsUsingGamepad? = CallFunc_IsInputMethodActive_ReturnValue
+  L03E6: InputsUpdated()
+  L03F4: pop-flow
+  L03F5: CallFunc_GetLocalPlayerSubsystem_ReturnValue = SubsystemBlueprintLibrary.GetLocalPlayerSubsystem(self, EnhancedInputLocalPlayerSubsystem)
+  L0413: bind(K2Node_CreateDelegate_OutputDelegate_1, self, 'InputsUpdated')
+  L042A: CallFunc_GetLocalPlayerSubsystem_ReturnValue.self.ControlMappingsRebuiltDelegate += K2Node_CreateDelegate_OutputDelegate_1
+  L0453: if not (self.UseInputAction?) goto L02FC
+  L0461: goto L0286
+  L0466: CallFunc_Conv_IntToDouble_ReturnValue = Conv_IntToDouble(K2Node_CustomEvent_RequiredPresses)
+  L048B: self.RequiredMashPresses = CallFunc_Conv_IntToDouble_ReturnValue
+  L04A6: ProgressMashInput()
+  L04B4: pop-flow
+  L04B5: self.MouseKeyboardKey = Key{'('}
+  L04E2: self.GamepadKey = Key{'('}
+  L050F: UpdateInputIcon()
+  L051D: pop-flow
+  L051E: goto L030B
+  L0523: goto L026A
+  L0528: UpdateStyling()
+  L0536: if not (K2Node_Event_IsDesignTime) pop-flow
+  L0540: if not (self.UseInputAction?) goto L050F
+  L054E: goto L04B5
+  L0553: CallFunc_GetOwningPlayer_ReturnValue = GetOwningPlayer()
+  L056B: CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue = SubsystemBlueprintLibrary.GetLocalPlayerSubSystemFromPlayerController(CallFunc_GetOwningPlayer_ReturnValue, CommonInputSubsystem)
+  L0591: K2Node_DynamicCast_AsCommonInput = cast<CommonInputSubsystem>(CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue)
+  L05B5: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsCommonInput
+  L05D2: if not (K2Node_DynamicCast_bSuccess) pop-flow
+  L05DC: bind(K2Node_CreateDelegate_OutputDelegate, self, 'CommonInputPresentationChanged')
+  L05F3: K2Node_DynamicCast_AsCommonInput.self.OnInputMethodChanged += K2Node_CreateDelegate_OutputDelegate
+  L061C: pop-flow
+  L061D: goto L0528
+  L0622: goto L031E
+  L0627: return
+
+## function GetCurrentGamepadBrand  flags=0x0C020000
+  L0000: Temp_object_Variable = DT_InputsPrompts_S_Gamepad
+  L0013: Temp_object_Variable_1 = DT_InputsPrompts_P_Gamepad
+  L0026: efault__BFL_EasyInputPromptsUtilities_CB.GetGamepadBrand(self, CallFunc_GetGamepadBrand_Gamepad_Keys_Brand, CallFunc_GetGamepadBrand_BrandAsString)
+  L005D: Temp_object_Variable_2 = DT_InputsPrompts_X_Gamepad
+  L0070: Temp_byte_Variable = CallFunc_GetGamepadBrand_Gamepad_Keys_Brand
+  L008B: self.CurrentGamepadKeys = switch(Temp_byte_Variable){0: Temp_object_Variable_2; 1: Temp_object_Variable_1; 2: Temp_object_Variable; default: K2Node_Select_Default}
+  L00DB: return
+
+## function HoldInputCompleted  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_Fail__1 = Fail?
+  L0012: WBP_EasyInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyInputPromptDisplayer(138)
+  L0021: return
+
+## function HoldInputStarted  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_HoldDuration = HoldDuration
+  L0012: WBP_EasyInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyInputPromptDisplayer(15)
+  L0021: return
+
+## function InputMethodChanged  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_UserId = UserId
+  L0012: frame.K2Node_CustomEvent_DeviceId = DeviceId
+  L0024: WBP_EasyInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyInputPromptDisplayer(1570)
+  L0033: return
+
+## function InputsUpdated  flags=0x0C000000
+  L0000: WBP_EasyInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyInputPromptDisplayer(1315)
+  L000F: return
+
+## function MashInputCompleted  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_Fail_ = Fail?
+  L0012: WBP_EasyInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyInputPromptDisplayer(427)
+  L0021: return
+
+## function MashInputStarted  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_RequiredPresses = RequiredPresses
+  L0012: WBP_EasyInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyInputPromptDisplayer(1126)
+  L0021: return
+
+## function OnInitialized  flags=0x08020808
+  L0000: WBP_EasyInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyInputPromptDisplayer(1363)
+  L000F: return
+
+## function PreConstruct  flags=0x08020808
+  L0000: frame.K2Node_Event_IsDesignTime = IsDesignTime
+  L0012: WBP_EasyInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyInputPromptDisplayer(1565)
+  L0021: return
+
+## function ProgressMashInput  flags=0x0C000000
+  L0000: WBP_EasyInputPromptDisplayer_C.ExecuteUbergraph_WBP_EasyInputPromptDisplayer(158)
+  L000F: return
+
+## function SelectNewInputType  flags=0x0C820000
+  L0000: self.InputPromptType = InputType
+  L001B: UserWidget.StopAnimation(self.HoldAnimation)
+  L002E: CallFunc_PlayAnimation_ReturnValue = UserWidget.PlayAnimation(self.ResetProgressAnimation, 1, 1, 0, 1, false)
+  L0065: K2Node_SwitchEnum_CmpSuccess = NotEqual_ByteByte(self.InputPromptType, 0)
+  L0084: if not (K2Node_SwitchEnum_CmpSuccess) goto L00F1
+  L0092: K2Node_SwitchEnum_CmpSuccess = NotEqual_ByteByte(self.InputPromptType, 1)
+  L00B1: if not (K2Node_SwitchEnum_CmpSuccess) goto L016C
+  L00BF: K2Node_SwitchEnum_CmpSuccess = NotEqual_ByteByte(self.InputPromptType, 2)
+  L00DE: if not (K2Node_SwitchEnum_CmpSuccess) goto L01E7
+  L00EC: goto L0249
+  L00F1: self.InputProgressIndicator.SetVisibility(1)
+  L0117: self.MashInteractionIndicator.SetVisibility(1)
+  L013D: self.RetainerBox.RetainerBox.SetRenderingPhase(0, 4)
+  L0167: goto L0249
+  L016C: self.MashInteractionIndicator.SetVisibility(1)
+  L0192: self.RetainerBox.RetainerBox.SetRenderingPhase(0, 1)
+  L01BC: self.InputProgressIndicator.SetVisibility(4)
+  L01E2: goto L0249
+  L01E7: self.MashInteractionIndicator.SetVisibility(4)
+  L020D: CallFunc_PlayAnimation_ReturnValue_1 = UserWidget.PlayAnimation(self.MashInteractionAnimation, 0, 0, 0, 1.6, false)
+  L0244: goto L0192
+  L0249: return
+
+## function SetText  flags=0x0C020000
+  L0000: self.TextToDisplay = NewText
+  L001B: self.KeyText.SetText(self.TextToDisplay)
+  L0048: CallFunc_TextIsEmpty_ReturnValue = KismetTextLibrary.TextIsEmpty(self.TextToDisplay)
+  L0065: if not (CallFunc_TextIsEmpty_ReturnValue) goto L009E
+  L0073: self.KeyText.SetVisibility(1)
+  L0099: goto L00C4
+  L009E: self.KeyText.SetVisibility(4)
+  L00C4: return
+
+## function UpdateInputIcon  flags=0x0C820000
+  L0000: Temp_object_Variable = T_InputsPrompts_MouseKeyboard/
+  L0013: Temp_object_Variable_1 = T_InputsPrompts_MouseKeyboard/
+  L0026: Temp_byte_Variable = self.DisplayConditions
+  L0041: Temp_byte_Variable_1 = self.DisplayConditions
+  L005C: Temp_bool_Variable = self.IsUsingGamepad?
+  L006F: Temp_bool_Variable_1 = self.IsUsingGamepad?
+  L0082: efault__BFL_EasyInputPromptsUtilities_CB.GetInputPromptImageFromKey(switch(Temp_byte_Variable_1){0: switch(Temp_bool_Variable_1){false: Temp_object_Variable_1; true: self.CurrentGamepadKeys; default: K2Node_Select_Default_7}; 1: Temp_object_Variable; 2: self.CurrentGamepadKeys; default: K2Node_Select_Default_9}, switch(Temp_byte_Variable){0: switch(Temp_bool_Variable){false: self.MouseKeyboardKey; true: self.GamepadKey; default: K2Node_Select_Default_6}; 1: self.MouseKeyboardKey; 2: self.GamepadKey; default: K2Node_Select_Default_8}, self, CallFunc_GetInputPromptImageFromKey_ImageFound_, CallFunc_GetInputPromptImageFromKey_Image, CallFunc_GetInputPromptImageFromKey_PaperSprite)
+  L01A6: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(CallFunc_GetInputPromptImageFromKey_PaperSprite)
+  L01C3: if not (CallFunc_IsValid_ReturnValue) goto L0464
+  L01D1: CallFunc_SetBrushFromAtlasInterface_AtlasRegion_CastInput = iface<SlateTextureAtlasInterface>(CallFunc_GetInputPromptImageFromKey_PaperSprite)
+  L01F5: self.Key.SetBrushFromAtlasInterface(CallFunc_SetBrushFromAtlasInterface_AtlasRegion_CastInput, true)
+  L0223: if not (self.HideKeyForOtherDevices?) goto L043F
+  L0231: CallFunc_Not_PreBool_ReturnValue = Not_PreBool(self.IsUsingGamepad?)
+  L024E: CallFunc_EqualEqual_ByteByte_ReturnValue_2 = EqualEqual_ByteByte(self.DisplayConditions, 1)
+  L026D: CallFunc_EqualEqual_ByteByte_ReturnValue_3 = EqualEqual_ByteByte(self.DisplayConditions, 2)
+  L028C: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_EqualEqual_ByteByte_ReturnValue_2, self.IsUsingGamepad?)
+  L02B2: CallFunc_BooleanAND_ReturnValue_1 = BooleanAND(CallFunc_EqualEqual_ByteByte_ReturnValue_3, CallFunc_Not_PreBool_ReturnValue)
+  L02D8: CallFunc_BooleanOR_ReturnValue_1 = BooleanOR(CallFunc_BooleanAND_ReturnValue, CallFunc_BooleanAND_ReturnValue_1)
+  L02FE: CallFunc_TextIsEmpty_ReturnValue_1 = KismetTextLibrary.TextIsEmpty(self.TextToDisplay)
+  L031B: Temp_byte_Variable_4 = 3
+  L032F: Temp_byte_Variable_5 = 1
+  L0343: CallFunc_BooleanOR_ReturnValue_2 = BooleanOR(self.HideTextAsWell?, CallFunc_TextIsEmpty_ReturnValue_1)
+  L0369: Temp_bool_Variable_2 = CallFunc_BooleanOR_ReturnValue_2
+  L037C: Temp_bool_Variable_4 = CallFunc_BooleanOR_ReturnValue_1
+  L038F: switch(Temp_bool_Variable_2){false: self.ScaleBox; true: self.GridPanel; default: K2Node_Select_Default}.SetVisibility(switch(Temp_bool_Variable_4){false: Temp_byte_Variable_4; true: Temp_byte_Variable_5; default: K2Node_Select_Default_2})
+  L0414: CallFunc_TextIsEmpty_ReturnValue_1 = KismetTextLibrary.TextIsEmpty(self.TextToDisplay)
+  L0431: if not (CallFunc_TextIsEmpty_ReturnValue_1) goto L07CF
+  L043F: self.RetainerBox.RetainerBox.RequestRender()
+  L045F: goto L0C09
+  L0464: CallFunc_MakeVector2D_ReturnValue = MakeVector2D(self.KeyImageSize, self.KeyImageSize)
+  L0492: K2Node_MakeStruct_SlateBrush.TintColor = SlateColor{LinearColor{1, 1, 1, 1}, 0}
+  L04DF: K2Node_MakeStruct_SlateBrush.DrawAs = 3
+  L04FC: K2Node_MakeStruct_ImageSize_ImplicitCast = BlueprintTypeConversions.ConvertFVector2dToFVector2f(CallFunc_MakeVector2D_ReturnValue)
+  L0521: K2Node_MakeStruct_SlateBrush.ImageSize = K2Node_MakeStruct_ImageSize_ImplicitCast
+  L0545: K2Node_MakeStruct_SlateBrush.ResourceObject = CallFunc_GetInputPromptImageFromKey_Image
+  L0561: self.Key.SetBrush(K2Node_MakeStruct_SlateBrush)
+  L058E: if not (self.HideKeyForOtherDevices?) goto L07AA
+  L059C: CallFunc_EqualEqual_ByteByte_ReturnValue = EqualEqual_ByteByte(self.DisplayConditions, 1)
+  L05BB: CallFunc_EqualEqual_ByteByte_ReturnValue_1 = EqualEqual_ByteByte(self.DisplayConditions, 2)
+  L05DA: Temp_byte_Variable_2 = 3
+  L05EE: CallFunc_TextIsEmpty_ReturnValue = KismetTextLibrary.TextIsEmpty(self.TextToDisplay)
+  L060B: CallFunc_BooleanOR_ReturnValue = BooleanOR(self.HideTextAsWell?, CallFunc_TextIsEmpty_ReturnValue)
+  L0631: Temp_byte_Variable_3 = 1
+  L0645: Temp_bool_Variable_5 = CallFunc_BooleanOR_ReturnValue
+  L0658: CallFunc_Not_PreBool_ReturnValue_1 = Not_PreBool(self.IsUsingGamepad?)
+  L0675: CallFunc_BooleanAND_ReturnValue_2 = BooleanAND(CallFunc_EqualEqual_ByteByte_ReturnValue, self.IsUsingGamepad?)
+  L069B: CallFunc_BooleanAND_ReturnValue_3 = BooleanAND(CallFunc_EqualEqual_ByteByte_ReturnValue_1, CallFunc_Not_PreBool_ReturnValue_1)
+  L06C1: CallFunc_BooleanOR_ReturnValue_3 = BooleanOR(CallFunc_BooleanAND_ReturnValue_2, CallFunc_BooleanAND_ReturnValue_3)
+  L06E7: Temp_bool_Variable_3 = CallFunc_BooleanOR_ReturnValue_3
+  L06FA: switch(Temp_bool_Variable_5){false: self.ScaleBox; true: self.GridPanel; default: K2Node_Select_Default_4}.SetVisibility(switch(Temp_bool_Variable_3){false: Temp_byte_Variable_2; true: Temp_byte_Variable_3; default: K2Node_Select_Default_5})
+  L077F: CallFunc_TextIsEmpty_ReturnValue = KismetTextLibrary.TextIsEmpty(self.TextToDisplay)
+  L079C: if not (CallFunc_TextIsEmpty_ReturnValue) goto L09EC
+  L07AA: self.RetainerBox.RetainerBox.RequestRender()
+  L07CA: goto L0C09
+  L07CF: CallFunc_Not_PreBool_ReturnValue = Not_PreBool(self.IsUsingGamepad?)
+  L07EC: CallFunc_EqualEqual_ByteByte_ReturnValue_2 = EqualEqual_ByteByte(self.DisplayConditions, 1)
+  L080B: CallFunc_EqualEqual_ByteByte_ReturnValue_3 = EqualEqual_ByteByte(self.DisplayConditions, 2)
+  L082A: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_EqualEqual_ByteByte_ReturnValue_2, self.IsUsingGamepad?)
+  L0850: CallFunc_BooleanAND_ReturnValue_1 = BooleanAND(CallFunc_EqualEqual_ByteByte_ReturnValue_3, CallFunc_Not_PreBool_ReturnValue)
+  L0876: CallFunc_BooleanOR_ReturnValue_1 = BooleanOR(CallFunc_BooleanAND_ReturnValue, CallFunc_BooleanAND_ReturnValue_1)
+  L089C: if not (CallFunc_BooleanOR_ReturnValue_1) goto L08F1
+  L08AA: CallFunc_SlotAsGridSlot_ReturnValue_2 = WidgetLayoutLibrary.SlotAsGridSlot(self.KeyText)
+  L08C7: CallFunc_SlotAsGridSlot_ReturnValue_2.GridSlot.SetColumn(0)
+  L08EC: goto L043F
+  L08F1: Temp_int_Variable = 1
+  L0908: Temp_int_Variable_1 = 0
+  L091F: CallFunc_SlotAsGridSlot_ReturnValue_2 = WidgetLayoutLibrary.SlotAsGridSlot(self.KeyText)
+  L093C: CallFunc_SlotAsGridSlot_ReturnValue_3 = WidgetLayoutLibrary.SlotAsGridSlot(self.ScaleBox)
+  L0959: Temp_int_Variable_2 = CallFunc_SlotAsGridSlot_ReturnValue_3.self.Column
+  L098A: CallFunc_SlotAsGridSlot_ReturnValue_2.GridSlot.SetColumn(switch(Temp_int_Variable_2){0: Temp_int_Variable; 1: Temp_int_Variable_1; default: K2Node_Select_Default_1})
+  L09E7: goto L043F
+  L09EC: CallFunc_EqualEqual_ByteByte_ReturnValue = EqualEqual_ByteByte(self.DisplayConditions, 1)
+  L0A0B: CallFunc_EqualEqual_ByteByte_ReturnValue_1 = EqualEqual_ByteByte(self.DisplayConditions, 2)
+  L0A2A: CallFunc_Not_PreBool_ReturnValue_1 = Not_PreBool(self.IsUsingGamepad?)
+  L0A47: CallFunc_BooleanAND_ReturnValue_2 = BooleanAND(CallFunc_EqualEqual_ByteByte_ReturnValue, self.IsUsingGamepad?)
+  L0A6D: CallFunc_BooleanAND_ReturnValue_3 = BooleanAND(CallFunc_EqualEqual_ByteByte_ReturnValue_1, CallFunc_Not_PreBool_ReturnValue_1)
+  L0A93: CallFunc_BooleanOR_ReturnValue_3 = BooleanOR(CallFunc_BooleanAND_ReturnValue_2, CallFunc_BooleanAND_ReturnValue_3)
+  L0AB9: if not (CallFunc_BooleanOR_ReturnValue_3) goto L0B0E
+  L0AC7: CallFunc_SlotAsGridSlot_ReturnValue = WidgetLayoutLibrary.SlotAsGridSlot(self.KeyText)
+  L0AE4: CallFunc_SlotAsGridSlot_ReturnValue.GridSlot.SetColumn(0)
+  L0B09: goto L07AA
+  L0B0E: CallFunc_SlotAsGridSlot_ReturnValue = WidgetLayoutLibrary.SlotAsGridSlot(self.KeyText)
+  L0B2B: CallFunc_SlotAsGridSlot_ReturnValue_1 = WidgetLayoutLibrary.SlotAsGridSlot(self.ScaleBox)
+  L0B48: Temp_int_Variable_3 = 1
+  L0B5F: Temp_int_Variable_4 = 0
+  L0B76: Temp_int_Variable_5 = CallFunc_SlotAsGridSlot_ReturnValue_1.self.Column
+  L0BA7: CallFunc_SlotAsGridSlot_ReturnValue.GridSlot.SetColumn(switch(Temp_int_Variable_5){0: Temp_int_Variable_3; 1: Temp_int_Variable_4; default: K2Node_Select_Default_3})
+  L0C04: goto L07AA
+  L0C09: return
+
+## function UpdateStyling  flags=0x0C020000
+  L0000: CallFunc_TextIsEmpty_ReturnValue = KismetTextLibrary.TextIsEmpty(self.TextToDisplay)
+  L001D: if not (CallFunc_TextIsEmpty_ReturnValue) goto L0121
+  L002B: self.KeyText.SetVisibility(1)
+  L0051: if not (self.UseStylingLocalOverride?) goto L0434
+  L005F: self.Key.Image.SetColorAndOpacity(self.IconColor)
+  L0088: CallFunc_IsValid_ReturnValue_1 = KismetSystemLibrary.IsValid(self.OverlayMaterial)
+  L00A5: if not (CallFunc_IsValid_ReturnValue_1) goto L05BD
+  L00B3: self.RetainerBox.RetainerBox.SetEffectMaterial(self.OverlayMaterial)
+  L00DC: self.RetainerBox.RetainerBox.SetTextureParameter(self.OverlayMaterialTextureParameterName)
+  L0105: SelectNewInputType(self.InputPromptType)
+  L011C: goto L05E3
+  L0121: self.KeyText.SetVisibility(4)
+  L0147: self.KeyText.self.UseStylingLocalOverride? = self.UseStylingLocalOverride?
+  L0170: self.KeyText.self.TextColor = self.TextColor
+  L01A1: self.KeyText.UpdateFontInfos(self.TextStyling, self.TextToDisplay)
+  L01D7: CallFunc_SlotAsGridSlot_ReturnValue_1 = WidgetLayoutLibrary.SlotAsGridSlot(self.KeyText)
+  L01F4: CallFunc_SlotAsGridSlot_ReturnValue_1.GridSlot.SetPadding(self.TextPadding)
+  L021D: Temp_int_Variable = 0
+  L0234: Temp_int_Variable_1 = 1
+  L024B: Temp_int_Variable_6 = 1
+  L0262: Temp_int_Variable_7 = 1
+  L0279: Temp_byte_Variable_1 = self.TextPosition
+  L0294: CallFunc_SlotAsGridSlot_ReturnValue_1 = WidgetLayoutLibrary.SlotAsGridSlot(self.KeyText)
+  L02B1: CallFunc_SlotAsGridSlot_ReturnValue_1.GridSlot.SetColumn(switch(Temp_byte_Variable_1){0: Temp_int_Variable_1; 1: Temp_int_Variable; 2: Temp_int_Variable_6; 3: Temp_int_Variable_7; default: K2Node_Select_Default})
+  L0326: Temp_int_Variable_2 = 0
+  L033D: Temp_int_Variable_3 = 0
+  L0354: Temp_int_Variable_4 = 1
+  L036B: Temp_int_Variable_5 = 0
+  L0382: CallFunc_SlotAsGridSlot_ReturnValue = WidgetLayoutLibrary.SlotAsGridSlot(self.ScaleBox)
+  L039F: Temp_byte_Variable = self.TextPosition
+  L03BA: CallFunc_SlotAsGridSlot_ReturnValue.GridSlot.SetColumn(switch(Temp_byte_Variable){0: Temp_int_Variable_5; 1: Temp_int_Variable_4; 2: Temp_int_Variable_3; 3: Temp_int_Variable_2; default: K2Node_Select_Default_1})
+  L042F: goto L0051
+  L0434: Default__BFL_EasyFunctionUtilities_C.GetConfigDataAsset(self, CallFunc_GetConfigDataAsset_ConfigDataAsset)
+  L0462: self.Key.Image.SetColorAndOpacity(CallFunc_GetConfigDataAsset_ConfigDataAsset.self.StylingDataAsset.self.InputPromptIconColor)
+  L04B7: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(CallFunc_GetConfigDataAsset_ConfigDataAsset.self.StylingDataAsset.self.InputPromptOverlayMaterial)
+  L0500: if not (CallFunc_IsValid_ReturnValue) goto L05BD
+  L050E: self.RetainerBox.RetainerBox.SetEffectMaterial(CallFunc_GetConfigDataAsset_ConfigDataAsset.self.StylingDataAsset.self.InputPromptOverlayMaterial)
+  L0563: self.RetainerBox.RetainerBox.SetTextureParameter(CallFunc_GetConfigDataAsset_ConfigDataAsset.self.StylingDataAsset.self.InputPromptOverlayMaterialParameterName)
+  L05B8: goto L0105
+  L05BD: self.RetainerBox.RetainerBox.SetEffectMaterial(null)
+  L05DE: goto L0105
+  L05E3: return
