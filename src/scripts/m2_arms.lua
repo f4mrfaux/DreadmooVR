@@ -41,7 +41,10 @@ local wristfit = load_module("wristfit")
 local ubik = load_module("ubik")
 local itemfollow = load_module("itemfollow")
 local boatcontrols = load_module("boatcontrols").new(
-    function(key) return uevr.params.vr.get_mod_value(key) end,
+    -- Colon call: UEVR binds get_mod_value as a lambda taking the VR object
+    -- (lua-api ScriptContext.cpp:482). The old dot call threw on every read, so the helm
+    -- overrides never applied and room-scale movement stayed on, pushing the boat.
+    function(key) return uevr.params.vr:get_mod_value(key) end,
     function(key, value) uevr.params.vr.set_mod_value(key, value); log(key .. "=" .. value .. " (boat transition)") end,
     function(key, reason) log("boat setting " .. key .. " FAILED: " .. reason) end)
 local stats = { walking = armstats.new(), boat = armstats.new() }

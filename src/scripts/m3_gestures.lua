@@ -911,6 +911,25 @@ local function boat_rotation_string(object, getter)
     return string.format("(%.1f,%.1f,%.1f)", pitch, yaw, roll)
 end
 
+-- Drop every piece of helm calibration and hold both axes neutral. Shared by the tracking-loss,
+-- pose-jump and exception paths: a partial reset kept the old locked frame, so the next neutral
+-- was measured in that stale frame and then paired with a new one (steady drift at rest).
+local function reset_boat_calibration()
+    boat_axis_x, boat_axis_y, boat_throttle = 0, 0, 0
+    boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz = nil, nil, nil, nil
+    boat_throttle_neutral_hand = nil
+    boat_throttle_last_direction = 0
+    boat_reference_inv, boat_reference_pos = nil, nil
+    boat_calibration_yaw = nil
+    boat_calibration_started, boat_stable_since, boat_calibration_sample = nil, nil, nil
+    boat_home_pose_notified = false
+    boat_throttle_candidate, boat_throttle_candidate_since = nil, nil
+    boat_last_motion_sample = nil
+    boat_neutral_check_since, boat_neutral_check_notified = nil, false
+    boat_steer_filtered, boat_steer_last_update = 0, nil
+    boat_steer_detent, boat_steer_arc_active = 0, false
+end
+
 local function step_boat(pawn)
     -- BP_SmallBoat_V2 sets this flag when it switches to its helm camera. Preserve the game's
     -- physical/gamepad steering in third-person; only claim IA_BoatMove axes in first-person.
@@ -960,19 +979,7 @@ local function step_boat(pawn)
     local h, hq, head_error = validated_hmd_pose()
     local native_valid = native_boat_poses_valid()
     if l == nil or r == nil or h == nil or not native_valid then
-        boat_axis_x, boat_axis_y, boat_throttle = 0, 0, 0
-        boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz = nil, nil, nil, nil
-        boat_throttle_neutral_hand = nil
-        boat_throttle_last_direction = 0
-        boat_reference_inv, boat_reference_pos = nil, nil
-        boat_calibration_yaw = nil
-        boat_calibration_started, boat_stable_since, boat_calibration_sample = nil, nil, nil
-        boat_home_pose_notified = false
-        boat_throttle_candidate, boat_throttle_candidate_since = nil, nil
-        boat_last_motion_sample = nil
-        boat_neutral_check_since, boat_neutral_check_notified = nil, false
-        boat_steer_filtered, boat_steer_last_update = 0, nil
-        boat_steer_detent, boat_steer_arc_active = 0, false
+        reset_boat_calibration()
         if clock - boat_pose_error_last_log >= 1 then
             boat_pose_error_last_log = clock
             log("boat controls fail-safe: controller tracking=" .. tostring(ok_tracking and tracking)
@@ -1002,19 +1009,7 @@ local function step_boat(pawn)
             -- Reject controller tracking-origin jumps before they can cross the reverse
             -- threshold. Ordinary deliberate hand strokes are far below this rate.
             if dl > 4 or dr > 4 then
-                boat_axis_x, boat_axis_y, boat_throttle = 0, 0, 0
-                boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz = nil, nil, nil, nil
-                boat_throttle_neutral_hand = nil
-                boat_throttle_last_direction = 0
-                boat_reference_inv, boat_reference_pos = nil, nil
-                boat_calibration_yaw = nil
-                boat_calibration_started, boat_stable_since, boat_calibration_sample = nil, nil, nil
-                boat_home_pose_notified = false
-                boat_throttle_candidate, boat_throttle_candidate_since = nil, nil
-                boat_last_motion_sample = nil
-                boat_neutral_check_since, boat_neutral_check_notified = nil, false
-                boat_steer_filtered, boat_steer_last_update = 0, nil
-                boat_steer_detent, boat_steer_arc_active = 0, false
+                reset_boat_calibration()
                 if clock - boat_pose_error_last_log >= 1 then
                     boat_pose_error_last_log = clock
                     log(string.format("boat controls fail-safe: implausible pose jump (left %.1f m/s, right %.1f m/s)", dl, dr))
@@ -1790,11 +1785,7 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(_, delta)
         end
         local ok, err = pcall(step_boat, pawn)
         if not ok then
-            boat_axis_x, boat_axis_y, boat_throttle = 0, 0, 0
-            boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz = nil, nil, nil, nil
-            boat_throttle_neutral_hand = nil
-            boat_steer_filtered, boat_steer_last_update = 0, nil
-            boat_steer_detent, boat_steer_arc_active = 0, false
+            reset_boat_calibration()
             boat_controls_active = boat_camera_state == "first_person"
             if clock - boat_gesture_error_last_log >= 1 then
                 boat_gesture_error_last_log = clock

@@ -254,7 +254,13 @@ local function make_world()
             vr = {
                 is_using_controllers = function() return W.is_using_controllers ~= false end,
                 set_mod_value = function(k, val) W.mods[k] = val end,
-                get_mod_value = function(k) return W.mods[k] end,
+                -- UEVR binds get_mod_value as a lambda taking the VR object (ScriptContext.cpp:482),
+                -- so only vr:get_mod_value(k) works; a dot call throws, as it does in game.
+                -- set_mod_value is a plain function pointer and is dot-called.
+                get_mod_value = function(self, k)
+                    if self ~= _G.uevr.params.vr then error("caught (...) exception") end
+                    return W.mods[k]
+                end,
                 get_hmd_index = function() return 0 end,
                 get_left_controller_index = function() return 1 end,
                 get_right_controller_index = function() return 2 end,

@@ -268,3 +268,36 @@ and haptic once after a steady return, without adapting the locked references. P
 The local boat harness was updated to cover height-only motion, low-plane forward travel, the 22 cm
 full-input point, and unchanged throttle during combined HMD pitch/yaw movement. These are logic
 checks only; headset validation is still required for physical comfort and actual boat response.
+
+## 2026-11-20 review: the helm settings override never applied
+
+Hostile-reviewed and verified against UEVR source and the 2026-11-19 15:14-15:19 log.
+
+- **Override never applied (root cause).** `m2_arms.lua` read settings with
+  `uevr.params.vr.get_mod_value(key)`. UEVR binds `get_mod_value` as a lambda taking the VR object
+  (`UEVR-frame/lua-api/lib/src/ScriptContext.cpp:482`), so a dot call throws; `set_mod_value` is a
+  plain function pointer and works dotted. The log shows `boat setting VR_AimMethod FAILED: read
+  failed: caught (...) exception` (and MovementOrientation, RoomscaleMovement) with zero
+  `(boat transition)` lines. `boatcontrols` aborts when the read fails, so the helm always ran with
+  the walking profile: `VR_RoomscaleMovement=true`, `VR_AimMethod=2`, `VR_MovementOrientation=1`.
+  With room-scale on, UEVR moves the pawn (the boat) by the head's flat offset every frame and
+  recentres the standing origin (`FFakeStereoRenderingHook.cpp:5005-5019`). Stepping or swaying at
+  the helm therefore pushed the boat and shifted the view. The section above assumed these overrides
+  were active; that was false. Fixed with a colon call; the test fake now throws on a dot call like
+  UEVR does.
+- **That session never exercised the throttle.** The deployed m3 still lacked `vsub` (all 141
+  `boat gesture FAILED` lines cite line 767); the error path wiped calibration, which re-locked about
+  every 0.33 s (449 locks, 0 throttle detents). No conclusions about the throttle design come from it.
+- **Exception path half-reset.** It cleared the neutrals but kept the locked frame, so a recovery
+  calibration measured neutral in the stale frame and then installed a new one. All recovery paths
+  now share `reset_boat_calibration()`.
+- **Standing players move.** Home-pose head yaw went -36 (15:14:51) to -166 (15:18:54) with head
+  position moving about 0.5 m: real body movement, not glances. Any one-shot room- or head-fixed
+  calibration will drift for a standing player; translation matters as much as yaw because throttle
+  uses raw room-space hand travel with a 5 cm threshold.
+- **Lever and wheel visuals are sign-only.** `BP_SmallBoat_V2` drives the lever to +25/-22/0 and the
+  wheel to +/-65 (neutral is `CurrentHullCalmRockRoll*-2`) by input sign at FInterpTo speed 2; the
+  mod does not override them. Snapped hands therefore follow animations unrelated to hand travel.
+- **ABP_VRArms (inspected via EngineWire):** two-bone IK effectors and hand rotations are world
+  space and fed from the target components' world transforms, consistent with M2. Stretching is on
+  (max 1.3), so "hand within 2 cm of target" can hold while the arm visibly over-stretches.
