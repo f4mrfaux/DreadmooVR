@@ -79,3 +79,30 @@ empty hand and an equipped tool before broad use. `BP_ElevatorButton` and ship i
 exposes hook-projectile methods (`TryInteractWithHook`, `TryDragWithHook`, and mesh rotation). That
 switch should continue using the game's hook mechanic. Confirm an elevator/drydock button and an
 ordinary lever in the headset before claiming universal switch support.
+
+## Review 2026-11-20 (fixed and open items)
+
+Fixed, with regression tests in `tests/test_m3_smoke.lua`:
+
+- Widget scans called `GetAllWidgetsOfClass` on `WidgetLayoutLibrary`; UE 5.6 defines it only on
+  `UWidgetBlueprintLibrary` (`WidgetBlueprintLibrary.h`). Once any scanned QTE class had loaded,
+  every scan errored, which with the fail-closed rule would have frozen all gameplay gestures.
+- Water-pump, lockpick and boat frames took yaw from `atan2(2(wy+xz), 1-2(y^2+z^2))`, which pairs
+  the forward axis with the right axis and under-reads yaw when the head is pitched (45 deg yaw at
+  70 deg down read 19 deg). `head_yaw()` now uses the rotated forward axis, which is pitch- and
+  roll-independent. The boat formula predates this pass.
+
+Open, needs the headset or more evidence:
+
+- **Water-pump cursor route.** `SetMouseLocation` warps the OS cursor. `FSceneViewport::OnMouseMove`
+  (`SceneViewport.cpp`) only accumulates MouseX/Y axis deltas while the viewport has mouse capture,
+  and captured, hidden-cursor input normally comes from raw input, which a cursor warp does not
+  produce. `IA_QTE_Axis` has no decodable mapping (`imc.py` reads `IMC_QTE_WaterPump` as 0 mappings).
+  If the pump does not respond, use relative `SendInput` mouse moves from the plugin or the
+  `IA_QTE_GamepadPull` route instead.
+- **`IA_QTE_Interact` = A is unproven.** No decoded IMC maps `IA_QTE_Interact` (or `IA_QTE_Next`);
+  `IMC_CharacterMapping` maps A to `IA_Jump`. Watch for a jump on the timed-interact poke or lock
+  rotation pinch.
+- **Aim-method ownership.** M2 caches the last `VR_AimMethod` it wrote; M3 writes it for UI, guard
+  and fishing QTE without updating that cache. A mode change while UI aim is active (UI -> fishing)
+  can leave the configured aim instead of HMD until the next fishing QTE reasserts it.

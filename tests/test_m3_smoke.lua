@@ -4,6 +4,7 @@
 local STAGE = "build/smoke3/"
 local LIBS = { "gameapi", "modes", "gestures", "reticle", "armsloader" }
 local DT = 1 / 60
+local LOCKPICK_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/Lockpicking/WBP_QTE_Lockpicking.WBP_QTE_Lockpicking_C"
 local WATER_PUMP_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/WaterPump/WBP_QTE_WaterPump.WBP_QTE_WaterPump_C"
 
 local function copy(src, dst)
@@ -415,6 +416,34 @@ return {
         run(W, 0.10)
         assert(W.interaction_calls == 1, "hidden water-pump widget leaves world pokes working")
         assert(not has(W, "scan uncertain"), "a readable closed widget is not an uncertain scan")
+        no_failures(W)
+    end,
+
+    test_lockpick_frame_uses_true_head_yaw_when_looking_down = function()
+        -- Players look down at a lock. Calibrated at 45 deg yaw / 70 deg down, a hand pushed
+        -- straight along the head's forward heading must not turn the pick; the same push to the
+        -- head's right must. A pitch-contaminated yaw (19 deg here) leaks ~7 cm into the side axis.
+        local W = world("None", false)
+        local a, p = math.rad(45), math.rad(-70)
+        local sy, cy, sp, cp = math.sin(a / 2), math.cos(a / 2), math.sin(p / 2), math.cos(p / 2)
+        W.head_q = { x = cy * sp, y = sy * cp, z = -sy * sp, w = cy * cp }
+        local base = v(0, 1.2, -0.3)
+        W.left = function() return base end
+        W.objs[LOCKPICK_WIDGET] = {}
+        W.ui_widgets[LOCKPICK_WIDGET] = { { IsVisible = function() return true end } }
+        run(W, 0.3)
+        assert(has(W, "lockpick gesture frame captured"), "lock widget opens the lockpick frame")
+        local fwd = v(-math.sin(a), 0, -math.cos(a))
+        local right = v(math.cos(a), 0, -math.sin(a))
+        W.left = function() return v(base.X + 0.15 * fwd.X, base.Y, base.Z + 0.15 * fwd.Z) end
+        run(W, 0.5)
+        local state = { Gamepad = { wButtons = 0 } }
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLX == 0, "forward push along head heading leaves the pick still: " .. state.Gamepad.sThumbLX)
+        W.left = function() return v(base.X + 0.15 * right.X, base.Y, base.Z + 0.15 * right.Z) end
+        run(W, 0.5)
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLX > 20000, "push to the head's right turns the pick right: " .. state.Gamepad.sThumbLX)
         no_failures(W)
     end,
 

@@ -207,6 +207,12 @@ end
 -- M2's helpers are file-local and are not visible from this independently loaded Lua script.
 local function vsub(a, b) return { X = a.X - b.X, Y = a.Y - b.Y, Z = a.Z - b.Z } end
 local function vdot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
+-- Heading of a tracking-space rotation about +Y (OpenVR: Y up, -Z forward), taken from the
+-- rotated forward axis so head pitch and roll cannot leak into it. Equal to the old
+-- atan2(2(wy+xz), 1-2(y^2+z^2)) only when level; looking 70 deg down at 45 deg yaw that read 19 deg.
+local function head_yaw(q)
+    return math.atan(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y))
+end
 
 -- Which tool is in hand: the game attaches it to CharacterMesh0 at HookSimple / KnifeSocket; with
 -- items_follow_hands it sits one level down, on the VR arms' Body (itself a child of the mesh).
@@ -523,7 +529,7 @@ local function step_crafting(hold_frame)
     local inv, origin
     if hold_frame then
         if water_pump_reference_inv == nil then
-            local yaw = math.atan(2 * (hq.w * hq.y + hq.x * hq.z), 1 - 2 * (hq.y * hq.y + hq.z * hq.z))
+            local yaw = head_yaw(hq)
             water_pump_reference_inv = { x = 0, y = -math.sin(yaw * 0.5), z = 0, w = math.cos(yaw * 0.5) }
             water_pump_reference_pos = { X = h.X, Y = h.Y, Z = h.Z }
             log("water-pump cursor frame locked; vertical hand movement drives mouse pull")
@@ -655,8 +661,7 @@ local function step_lockpick()
         return
     end
     if lockpick_reference_inv == nil then
-        local yaw = math.atan(2 * (head_q.w * head_q.y + head_q.x * head_q.z),
-            1 - 2 * (head_q.y * head_q.y + head_q.z * head_q.z))
+        local yaw = head_yaw(head_q)
         lockpick_reference_inv = { x = 0, y = -math.sin(yaw * 0.5), z = 0, w = math.cos(yaw * 0.5) }
         lockpick_reference_pos = { X = head.X, Y = head.Y, Z = head.Z }
         local rel = rotate(lockpick_reference_inv, vsub(hand, lockpick_reference_pos))
@@ -980,7 +985,7 @@ local function step_boat(pawn)
     -- head so the detector works even if the player's room-scale origin differs at helm entry.
     -- Once home is held stable, calibration locks that exact head origin/yaw; active controls then
     -- use the fixed frame so leaning or looking cannot move the throttle reference.
-    local live_yaw = math.atan(2 * (hq.w * hq.y + hq.x * hq.z), 1 - 2 * (hq.y * hq.y + hq.z * hq.z))
+    local live_yaw = head_yaw(hq)
     local live_reference_inv = { x = 0, y = -math.sin(live_yaw * 0.5), z = 0, w = math.cos(live_yaw * 0.5) }
     local frame_inv = boat_reference_inv or live_reference_inv
     local frame_pos = boat_reference_pos or h
