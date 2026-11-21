@@ -282,7 +282,8 @@ timed out or accepted input.
   boat_steer_deadzone_m ignores center noise, boat_steer_curve shapes the center response, and
   boat_steer_smoothing_s controls low-pass filtering; boat_steer_drop_enter_m sets the downward arc
   required to leave wheel-top neutral. The throttle uses boat_throttle_enter_m for direction entry,
-  boat_throttle_release_m for neutral, boat_throttle_turnaround_m to require a neutral crossing,
+  boat_throttle_release_m for neutral, boat_throttle_turnaround_s for the neutral rest before a
+  direction change, boat_throttle_min_forward for the lowest forward input,
   and boat_throttle_full_m to scale forward reach to full positive input.
 
   **Live anchor failure (2026-11-18):** the playtest showed repeated corrections above 100,000 cm.
@@ -400,7 +401,7 @@ left hand at the wheel's upper-left/120 o'clock position and right hand in hip-f
 still for the recognition haptic and calibration settle. The right-hand neutral point and forward
 axis stay locked for the whole helm session; looking around must not change the throttle sign or
 move neutral. A 0.6-second return to wheel-top/hip-fire neutral produces a
-`boat neutral check-in passed` log and a light haptic. This only checks the original reference;
+`boat neutral check-in passed` log (log only; the neutral clunk is the felt confirmation). This only checks the original reference;
 values do not adapt mid-session. To recalibrate after tracking-origin changes, leave first-person
 helm and enter again, then hold the recognized home pose. Reverse now requires a 22 cm deliberate
 pull back toward/behind the hip held for 250 ms; forward acceleration begins with a small forward

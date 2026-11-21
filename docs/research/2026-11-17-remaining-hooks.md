@@ -97,5 +97,5 @@ axe item: the "axe" montages belong to the knife.
   input for `BP_SmallBoat_V2_C`; other boats retain their native axes.
 - Live tuning keys are in `dreadmoorvr_arms_tuning.lua` under `gestures`: `craft_cursor_span_m`,
   `boat_steer_range_m`, `boat_throttle_enter_m`, `boat_throttle_release_m`, and
-  `boat_throttle_turnaround_m`. The bridge refreshes these in crafting and boat modes as well as on
+  `boat_throttle_turnaround_s` (was `_m` before 2026-11-20). The bridge refreshes these in crafting and boat modes as well as on
   foot and while fishing.

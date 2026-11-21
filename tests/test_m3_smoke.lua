@@ -171,6 +171,8 @@ local function world(tool_socket, on_body)
                 trigger_haptic_vibration = function(delay, duration, frequency, amplitude, source)
                     W.haptic = { delay, duration, frequency, amplitude, source }
                     W.haptics = (W.haptics or 0) + 1
+                    W.haptic_log = W.haptic_log or {}
+                    W.haptic_log[#W.haptic_log + 1] = W.haptic
                 end,
                 get_pose = function(i, p, q)
                     if W.pose_read_fails then error("simulated invalid pose read") end
@@ -686,7 +688,7 @@ return {
             "first-person calibration holds both axes neutral instead of leaking physical sticks")
         move_left_x(W, 0.11)
         assert(W.haptics and W.haptic[5] == 1, "steering detents click the left controller")
-        W.haptics = 0
+        W.haptics, W.haptic_log = 0, {}
         move_right_pose(W, 0.95, -0.30) -- lower hand at the hip without moving it fore/aft
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.sThumbLY == 0, "vertical hand travel on the lower hip plane cannot select a throttle gear")
@@ -701,16 +703,25 @@ return {
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.sThumbLY == 32767 and state.Gamepad.sThumbLY > initial_forward,
             "22 cm forward reach on the lower plane reaches full positive throttle")
-        assert(W.haptic and W.haptic[2] == 0.025 and W.haptic[3] == 150 and W.haptic[4] == 0.45 and W.haptic[5] == 2,
-            "right controller gets a short haptic click on throttle transition")
+        local knock, latch = nil, nil
+        for _, h in ipairs(W.haptic_log or {}) do
+            if h[5] == 2 and h[1] == 0 and h[3] == 60 and h[4] == 0.75 then knock = h end
+            if h[5] == 2 and h[1] == 0.045 and h[3] == 140 then latch = h end
+        end
+        assert(knock and latch, "forward gear gives the right controller a two-part clunk: heavy knock, then a delayed latch")
         assert(has(W, "boat throttle detent: forward"))
         move_right_pose(W, 1.2, -0.3) -- return to hip-fire neutral
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.sThumbLY == 0, "returning the hand to its calibrated height selects neutral")
+        run(W, 0.35) -- rest in neutral before changing direction
         move_right_pose(W, 1.2, -0.05) -- deliberate full pull behind the hip reference
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.sThumbLY == -32767, "negative IA_BoatMove Y selects the Blueprint -22-degree reverse throttle target")
-        assert(W.haptics == 3, "forward, neutral, and reverse each give one click")
+        local clunks = 0
+        for _, h in ipairs(W.haptic_log) do
+            if h[5] == 2 and h[1] == 0 then clunks = clunks + 1 end
+        end
+        assert(clunks == 3, "forward, neutral, and reverse each give one clunk (got " .. clunks .. ")")
         config("return { gestures = { enabled = true, boat_steer_range_m = 0.11 } }")
         run(W, 1.2)
         W.callbacks.xinput(nil, 0, state)
@@ -733,6 +744,7 @@ return {
         move_right_pose(W, 1.32, -0.30, 2.0) -- return to neutral at a different height
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.sThumbLY == 0, "passing through calibrated reach releases reverse to neutral")
+        run(W, 0.35) -- rest in neutral before changing direction
 
         move_right_pose(W, 1.15, -0.42, 2.0) -- reach forward with the elbow still near the hip
         W.callbacks.xinput(nil, 0, state)
@@ -904,8 +916,14 @@ return {
         move_left_pose(W, -0.31, 1.14) -- left and slightly down
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.sThumbLX < -8000, "left-and-down wheel arc selects left rudder")
-        assert(W.haptics and W.haptic[2] == 0.012 and W.haptic[4] == 0.20 and W.haptic[5] == 1,
-            "small left-hand clicks provide steering-step feedback")
+        local ticks, bumps = {}, 0
+        for _, h in ipairs(W.haptic_log or {}) do
+            if h[5] == 1 and h[3] == 180 then ticks[#ticks + 1] = h[4] end
+            if h[5] == 1 and h[3] == 55 then bumps = bumps + 1 end
+        end
+        assert(#ticks >= 3, "left hand gets a tick-tick-tick while the wheel turns (got " .. #ticks .. ")")
+        assert(ticks[#ticks] > ticks[1], "ticks get stronger toward full lock")
+        assert(bumps == 1, "one heavier bump at full lock")
         local clicks_at_hold = W.haptics
         run(W, 0.5)
         assert(W.haptics == clicks_at_hold, "holding a steering step does not buzz continuously")
@@ -917,6 +935,39 @@ return {
         move_left_pose(W, -0.2, 1.2) -- hand back at the top
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.sThumbLX == 0, "returning the hand to the top centers the wheel")
+        local last = W.haptic_log[#W.haptic_log]
+        assert(last[5] == 1 and last[3] == 90, "a centre notch confirms the wheel is straight")
+        no_failures(W)
+    end,
+
+    test_boat_direction_change_rests_in_neutral_first = function()
+        local W = world("None", false)
+        W.set_mode("boat")
+        run(W, 1.5)
+        local state = { Gamepad = { sThumbLX = 0, sThumbLY = 0 } }
+        move_right_pose(W, 1.2, -0.45)
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY > 0, "forward engaged")
+        move_right_pose(W, 1.2, -0.05, 3.0) -- yank straight from forward to full reverse
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY == 0, "a direct yank stops in neutral instead of slamming into reverse")
+        assert(has(W, "boat throttle detent: neutral") and not has(W, "boat throttle detent: reverse"))
+        run(W, 0.6)
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY == -32767, "holding reverse after the neutral rest engages reverse")
+        no_failures(W)
+    end,
+
+    test_boat_forward_never_drops_below_the_minimum = function()
+        local W = world("None", false)
+        W.set_mode("boat")
+        run(W, 1.5)
+        local state = { Gamepad = { sThumbLX = 0, sThumbLY = 0 } }
+        move_right_pose(W, 1.2, -0.36) -- 6 cm: just past the forward entry point
+        run(W, 0.1)
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY >= math.floor(0.25 * 32767),
+            "first forward gear is at least 25% so the boat actually moves (got " .. state.Gamepad.sThumbLY .. ")")
         no_failures(W)
     end,
 

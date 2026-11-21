@@ -59,7 +59,8 @@ local DEFAULTS = {
     craft_cursor_span_m = 0.40, boat_steer_range_m = 0.22, boat_steer_deadzone_m = 0.02,
     boat_steer_curve = 1.25, boat_steer_smoothing_s = 0.08, boat_steer_drop_enter_m = 0.025,
     boat_steer_drop_exit_m = 0.008,
-    boat_throttle_enter_m = 0.05, boat_throttle_release_m = 0.025, boat_throttle_turnaround_m = 0.06,
+    boat_throttle_enter_m = 0.05, boat_throttle_release_m = 0.025, boat_throttle_turnaround_s = 0.30,
+    boat_throttle_min_forward = 0.25,
     boat_throttle_reverse_enter_m = 0.15,
     boat_throttle_full_m = 0.22,
     aim_method = 2,
@@ -133,7 +134,8 @@ local function read_cfg()
         boat_steer_drop_exit_m = num(g.boat_steer_drop_exit_m, 0, 0.15, d.boat_steer_drop_exit_m),
         boat_throttle_enter_m = num(g.boat_throttle_enter_m, 0.04, 0.4, d.boat_throttle_enter_m),
         boat_throttle_release_m = num(g.boat_throttle_release_m, 0.01, 0.15, d.boat_throttle_release_m),
-        boat_throttle_turnaround_m = num(g.boat_throttle_turnaround_m, 0.02, 0.2, d.boat_throttle_turnaround_m),
+        boat_throttle_turnaround_s = num(g.boat_throttle_turnaround_s, 0, 1.5, d.boat_throttle_turnaround_s),
+        boat_throttle_min_forward = num(g.boat_throttle_min_forward, 0, 0.6, d.boat_throttle_min_forward),
         boat_throttle_reverse_enter_m = num(g.boat_throttle_reverse_enter_m, 0.08, 0.4, d.boat_throttle_reverse_enter_m),
         boat_throttle_full_m = num(g.boat_throttle_full_m, 0.12, 0.8, d.boat_throttle_full_m),
         aim_method = num(u.aim_method, 0, 5, d.aim_method),
@@ -322,6 +324,8 @@ local boat_last_motion_sample
 local boat_neutral_check_since, boat_neutral_check_notified
 local boat_steer_filtered, boat_steer_last_update = 0, nil
 local boat_steer_detent = 0
+-- Turnaround timing and wheel-feel flags share one table: the chunk is near Lua's 200-local cap.
+local boat_feel = { neutral_since = nil, at_lock = false, steering = false }
 local boat_steer_arc_active = false
 local boat_controls_active = false
 local boat_pose_error_last_log = -math.huge
@@ -502,6 +506,8 @@ local function deactivate()
     boat_last_motion_sample = nil
     boat_steer_filtered, boat_steer_last_update = 0, nil
     boat_steer_detent, boat_steer_arc_active = 0, false
+    boat_neutral_check_since, boat_neutral_check_notified = nil, false
+    boat_feel.neutral_since, boat_feel.at_lock, boat_feel.steering = nil, false, false
     if guarding then
         guard_release_until = clock + 0.1
         pcall(function() uevr.params.vr.set_mod_value("VR_AimMethod", string.format("%d", math.floor(cfg.aim_method))) end)
@@ -911,6 +917,23 @@ local function boat_rotation_string(object, getter)
     return string.format("(%.1f,%.1f,%.1f)", pitch, yaw, roll)
 end
 
+-- Helm haptics. trigger_haptic_vibration(delay_s, duration_s, frequency_hz, amplitude, source):
+-- the first argument is a start delay, so one call site can schedule a two-part clunk.
+function boat_feel.haptic(hand, pulses)
+    pcall(function()
+        local vr = uevr.params.vr
+        local source = hand == "left" and vr.get_left_joystick_source() or vr.get_right_joystick_source()
+        for _, p in ipairs(pulses) do vr.trigger_haptic_vibration(p[1], p[2], p[3], p[4], source) end
+    end)
+end
+-- Gear change: a low, heavy knock then, 45 ms later, a lighter, higher latch, like a lever
+-- dropping into a gate. Neutral is softer so it feels different from a gear.
+boat_feel.GEAR_CLUNK = { { 0, 0.022, 60, 0.75 }, { 0.045, 0.016, 140, 0.40 } }
+boat_feel.NEUTRAL_CLUNK = { { 0, 0.018, 70, 0.45 }, { 0.040, 0.012, 150, 0.25 } }
+boat_feel.WHEEL_LOCK_BUMP = { { 0, 0.035, 55, 0.70 } }
+boat_feel.WHEEL_CENTER_NOTCH = { { 0, 0.020, 90, 0.40 } }
+boat_feel.WHEEL_TICK_SPACING_M = 0.018 -- one tick per ~1.8 cm of hand travel along the wheel
+
 -- Drop every piece of helm calibration and hold both axes neutral. Shared by the tracking-loss,
 -- pose-jump and exception paths: a partial reset kept the old locked frame, so the next neutral
 -- was measured in that stale frame and then paired with a new one (steady drift at rest).
@@ -928,6 +951,7 @@ local function reset_boat_calibration()
     boat_neutral_check_since, boat_neutral_check_notified = nil, false
     boat_steer_filtered, boat_steer_last_update = 0, nil
     boat_steer_detent, boat_steer_arc_active = 0, false
+    boat_feel.neutral_since, boat_feel.at_lock, boat_feel.steering = nil, false, false
 end
 
 local function step_boat(pawn)
@@ -946,20 +970,8 @@ local function step_boat(pawn)
         boat_controls_active = false
         boat_camera_look_suppressed = false
         if boat_neutral_lx ~= nil then log("boat gestures paused; native axes restored") end
-        boat_axis_x, boat_axis_y = 0, 0
-        boat_neutral_lx, boat_neutral_ly, boat_neutral_ry, boat_neutral_rz, boat_throttle = nil, nil, nil, nil, nil
-        boat_throttle_neutral_hand = nil
-        boat_throttle_last_direction = 0
-        boat_reference_inv = nil
-        boat_reference_pos = nil
-        boat_calibration_yaw = nil
-        boat_calibration_started, boat_stable_since, boat_calibration_sample = nil, nil, nil
-        boat_home_pose_notified = false
-        boat_throttle_candidate, boat_throttle_candidate_since = nil, nil
-        boat_last_motion_sample = nil
-        boat_neutral_check_since, boat_neutral_check_notified = nil, false
-        boat_steer_filtered, boat_steer_last_update = 0, nil
-        boat_steer_detent, boat_steer_arc_active = 0, false
+        reset_boat_calibration()
+        boat_throttle = nil
         boat_anchor_retry_ticks, boat_anchor_attempt, boat_anchors_logged = 0, 0, false
         boat_pose_sample_ticks = 0
         return
@@ -1076,6 +1088,7 @@ local function step_boat(pawn)
             boat_throttle_last_direction = 0
             boat_calibration_started, boat_stable_since, boat_calibration_sample = nil, nil, nil
             boat_throttle_candidate, boat_throttle_candidate_since = 0, clock
+            boat_feel.neutral_since = clock
             boat_last_motion_sample = nil
             boat_neutral_check_since, boat_neutral_check_notified = nil, false
             log(string.format("boat control frame locked from home pose: head_origin=(%.3f,%.3f,%.3f)m yaw=%.1f",
@@ -1117,17 +1130,28 @@ local function step_boat(pawn)
         boat_steer_filtered = steer_target
     end
     boat_axis_x = boat_steer_filtered
-    -- Four small steering steps on each side make the physical wheel gesture tactile. Hysteresis
-    -- keeps hand-tracking noise from buzzing around a boundary; clicks go to the left controller.
-    local detent = boat_steer_detent
-    while detent < 4 and boat_axis_x >= (detent + 0.5) / 4 + 0.06 do detent = detent + 1 end
-    while detent > -4 and boat_axis_x <= (detent - 0.5) / 4 - 0.06 do detent = detent - 1 end
-    if detent ~= boat_steer_detent then
-        boat_steer_detent = detent
-        pcall(function()
-            local source = vr.get_left_joystick_source()
-            vr.trigger_haptic_vibration(0, 0.012, 110, 0.20, source)
-        end)
+    -- Wheel feel on the left controller: a short tick every WHEEL_TICK_SPACING_M of hand travel
+    -- while steering, stronger toward full lock, one heavier bump at full lock, and a notch when
+    -- the wheel returns to centre. Ticks need 0.6 spacing of travel past the last tick, so
+    -- tracking noise sitting on a boundary cannot buzz.
+    if steer_amount > 0 then
+        local position = steer / boat_feel.WHEEL_TICK_SPACING_M
+        if not boat_feel.steering then
+            boat_feel.steering = true
+            boat_steer_detent = math.floor(position + 0.5)
+        elseif math.abs(position - boat_steer_detent) >= 0.6 then
+            boat_steer_detent = math.floor(position + 0.5)
+            boat_feel.haptic("left", { { 0, 0.008, 180, 0.15 + 0.30 * math.abs(boat_axis_x) } })
+        end
+        if not boat_feel.at_lock and steer_amount >= 1 then
+            boat_feel.at_lock = true
+            boat_feel.haptic("left", boat_feel.WHEEL_LOCK_BUMP)
+        elseif boat_feel.at_lock and steer_amount < 0.9 then
+            boat_feel.at_lock = false
+        end
+    elseif boat_feel.steering then
+        boat_feel.steering, boat_feel.at_lock = false, false
+        boat_feel.haptic("left", boat_feel.WHEEL_CENTER_NOTCH)
     end
     -- The throttle stays on the hip-level plane: use only fore/aft travel in the yaw-locked
     -- calibration frame. Ignore vertical hand travel and HMD pitch/roll so looking up/down or
@@ -1149,10 +1173,6 @@ local function step_boat(pawn)
             boat_neutral_check_notified = true
             log(string.format("boat neutral check-in passed: steer=%.3f throttle_reach=%.3f hand_drop=%.3f; calibration locked",
                 steer, throttle_travel, throttle_drop))
-            pcall(function()
-                local source = vr.get_right_joystick_source()
-                vr.trigger_haptic_vibration(0, 0.015, 130, 0.25, source)
-            end)
         end
     else
         boat_neutral_check_since, boat_neutral_check_notified = nil, false
@@ -1160,10 +1180,14 @@ local function step_boat(pawn)
     local previous = boat_throttle or 0
     local candidate = previous
     if previous == 0 then
-        if boat_throttle_last_direction == 1 and throttle_travel <= -cfg.boat_throttle_reverse_enter_m then candidate = -1
-        elseif boat_throttle_last_direction == -1 and throttle_travel >= cfg.boat_throttle_turnaround_m then candidate = 1
-        elseif throttle_travel >= cfg.boat_throttle_enter_m then candidate = 1
+        if throttle_travel >= cfg.boat_throttle_enter_m then candidate = 1
         elseif throttle_travel <= -cfg.boat_throttle_reverse_enter_m then candidate = -1 end
+        -- Turnaround: like a real marine control, forward->reverse (or back) must rest in neutral
+        -- for boat_throttle_turnaround_s first. Re-engaging the same direction is immediate.
+        if candidate ~= 0 and candidate == -boat_throttle_last_direction
+            and clock - (boat_feel.neutral_since or -math.huge) < cfg.boat_throttle_turnaround_s then
+            candidate = 0
+        end
     elseif previous == 1 and throttle_travel < cfg.boat_throttle_release_m then
         candidate = 0
     elseif previous == -1 and throttle_travel > -cfg.boat_throttle_release_m then
@@ -1179,20 +1203,16 @@ local function step_boat(pawn)
             boat_throttle = candidate
             if candidate ~= 0 then boat_throttle_last_direction = candidate
             elseif previous ~= 0 then boat_throttle_last_direction = previous end
+            boat_feel.neutral_since = candidate == 0 and clock or nil
             boat_throttle_candidate, boat_throttle_candidate_since = candidate, clock
             log("boat throttle detent: " .. (candidate == 1 and "forward" or candidate == -1 and "reverse" or "neutral"))
-            -- UEVR 2.39 exposes this wrapper; guard it for runtimes that omit haptics.
-            pcall(function()
-                local source = vr.get_right_joystick_source()
-                vr.trigger_haptic_vibration(0, 0.025, 150, 0.45, source)
-            end)
-        else
+            boat_feel.haptic("right", candidate == 0 and boat_feel.NEUTRAL_CLUNK or boat_feel.GEAR_CLUNK)
         end
     else
         boat_throttle_candidate, boat_throttle_candidate_since = previous, clock
     end
     if boat_throttle == 1 then
-        boat_axis_y = math.max(0.10, math.min(1, throttle_travel / cfg.boat_throttle_full_m))
+        boat_axis_y = math.max(cfg.boat_throttle_min_forward, math.min(1, throttle_travel / cfg.boat_throttle_full_m))
     elseif boat_throttle == -1 then
         boat_axis_y = -1
     else

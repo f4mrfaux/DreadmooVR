@@ -45,7 +45,8 @@ return {
         boat_steer_smoothing_s = 0.08,                     -- light low-pass smoothing for tracking noise
         boat_throttle_enter_m = 0.05,                       -- small forward hand travel begins incremental acceleration
         boat_throttle_release_m = 0.025,                    -- return to neutral inside this range
-        boat_throttle_turnaround_m = 0.08,                  -- cross through neutral to change direction
+        boat_throttle_turnaround_s = 0.30,                  -- rest this long in neutral before forward<->reverse
+        boat_throttle_min_forward = 0.25,                   -- first forward gear is at least 25% input
         boat_throttle_reverse_enter_m = 0.22,               -- deliberate pull toward/behind the hip for reverse
         boat_throttle_full_m = 0.22,                        -- full forward input at about the left hand's full-steer travel, on the hip-level plane
     },
