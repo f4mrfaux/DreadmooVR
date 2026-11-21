@@ -301,3 +301,33 @@ Hostile-reviewed and verified against UEVR source and the 2026-11-19 15:14-15:19
 - **ABP_VRArms (inspected via EngineWire):** two-bone IK effectors and hand rotations are world
   space and fed from the target components' world transforms, consistent with M2. Stretching is on
   (max 1.3), so "hand within 2 cm of target" can hold while the arm visibly over-stretches.
+
+## 2026-11-20: why the hands never sat on the wheel and knob
+
+**The sockets are hand-bone transforms.** Decoded from the cooked meshes
+(`Small_Boat/Throttle_lever.uasset`, `Small_Boat/Small_Boat_Steerwheel.uasset`, `StaticMeshSocket_0`,
+doubles at byte 10: location cm, then Pitch/Yaw/Roll):
+
+| Socket | Location (cm) | Rotation (P, Y, R) | Hand pose it encodes (diver skeleton axes) |
+|---|---|---|---|
+| `Throttle_lever.RHand` | (-0.28, -6.75, 27.37) | (15.42, 274.10, 83.89) | palm face-down on top of the knob, fingers draped over it toward +Y, index side +X |
+| `Small_Boat_Steerwheel.LHand_Socket` | (-13.63, -7.19, 20.65) | (9.0, 25.0, 180.0) | thumb-up grip on the rim, fingers horizontal |
+
+Axis meaning comes from the shipped wrist fit (L -4/-3/177, R 4/-177/-3): the right hand bone's X points
+back toward the wrist, the left's toward the fingers; palm normal is +Y (R) / -Y (L). Nothing in the game's
+Blueprints references these sockets, so the geometry is the evidence.
+
+**Two defects kept the rendered hands off them:**
+
+1. *Rotation.* `ABP_VRArms` renders hand = target x wrist_offset. Verified against four live samples from
+   the 2026-11-19 log to within 1 degree (e.g. R target (-64,-175,-13), offset (4,-177,-3) -> computed
+   (67,15,19), observed (67,15,20)). Pinning the raw socket rotation therefore rolled the left hand 180
+   degrees and turned the right hand 180 degrees in yaw (fingers toward the player). M2 now writes
+   target = socket x offset^-1 (`wristfit.target_for_hand`), so the hand bone lands on the authored pose.
+2. *Position route.* When UEVR reported controllers active, M2 used controller-local offsets. The 15:19 helm
+   log shows evaluated hands 25-30 cm from grips that were within reach (shoulder-to-grip 63 cm, arm 66 cm).
+   The direct post-stereo pin measured 1-2 cm at 09:57 and 10:27. The helm now always uses the direct pin;
+   the offset route and `calculate_hand_socket_offset` are removed.
+
+Still to verify in the headset: wrists on the knob and rim, fingers wrapping, hands following the lever and
+wheel animation, and normal controller hands restored after leaving the helm.

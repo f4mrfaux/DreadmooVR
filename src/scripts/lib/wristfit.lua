@@ -65,4 +65,13 @@ function wf.suggest(s)
     return { p = p, y = y, r = r }
 end
 
+-- ABP_VRArms renders hand = target * offset (checked against live helm samples to 1 degree).
+-- To put the hand bone exactly on a desired world rotation, write target = desired * offset^-1.
+-- desired and offset are {p, y, r}; returns the target rotator p, y, r.
+function wf.target_for_hand(desired, offset)
+    local D = wf.rotator_to_matrix(desired.p, desired.y, desired.r)
+    local O = wf.rotator_to_matrix(offset.p, offset.y, offset.r)
+    return wf.matrix_to_rotator(mul(D, transpose(O)))
+end
+
 return wf

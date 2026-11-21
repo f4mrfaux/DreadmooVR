@@ -650,38 +650,21 @@ local function log_boat_spatial_alignment(pawn, wheel, throttle, now)
     if not ok then log("boat spatial alignment sample FAILED: " .. tostring(err)) end
 end
 
-local function calculate_hand_socket_offset(side, target, component, socket)
-    if hand_states[side] == nil then error("motion controller state " .. side .. " is nil") end
-    local anchor = component:GetSocketLocation(socket)
-    local hand = target:K2_GetComponentLocation()
-    local forward, right, up = target:GetForwardVector(), target:GetRightVector(), target:GetUpVector()
-    if not anchor_finite(anchor) or not anchor_finite(hand) or not anchor_finite(forward)
-        or not anchor_finite(right) or not anchor_finite(up) then
-        error("non-finite socket, target, or controller basis")
-    end
-    -- UObjectHook replaces MotionControllerState.location_offset, then reapplies that saved
-    -- controller-local vector through this frame's adjusted controller rotation before our Lua
-    -- tick. Remove that current-frame displacement to recover the raw tracked target. Using the
-    -- previous frame's world displacement here is wrong when the wrist rotates: UEVR has already
-    -- rotated the local offset into the new basis, leaving a residual that makes the hand drift.
-    local previous = boat_hand_anchor_offsets[side] or { x = 0, y = 0, z = fit.grip_back }
-    local applied_world = vadd(vadd(
-        { X = right.X * previous.x, Y = right.Y * previous.x, Z = right.Z * previous.x },
-        { X = up.X * previous.y, Y = up.Y * previous.y, Z = up.Z * previous.y }),
-        { X = -forward.X * previous.z, Y = -forward.Y * previous.z, Z = -forward.Z * previous.z })
-    local raw_hand = vsub(hand, applied_world)
-    local delta = vsub(anchor, raw_hand)
-    local offset = Vector3f.new(vdot(delta, right), vdot(delta, up), -vdot(delta, forward))
-    -- These offsets are in the controller's local OpenVR frame, but the socket and hand target
-    -- are world-space. The recording showed controller and boat origins separated by tens of
-    -- thousands of centimeters. Never write such a correction into UObjectHook; switch to the
-    -- authored socket pose and feed that same pose directly to the arm solver.
-    if offset.x ~= offset.x or offset.y ~= offset.y or offset.z ~= offset.z
-        or math.abs(offset.x) > 150 or math.abs(offset.y) > 150 or math.abs(offset.z) > 150 then
-        error(string.format("controller/boat origins disagree; correction exceeds 150 cm (%.1f,%.1f,%.1f); hand=(%.1f,%.1f,%.1f) socket=(%.1f,%.1f,%.1f)",
-            offset.x, offset.y, offset.z, hand.X, hand.Y, hand.Z, anchor.X, anchor.Y, anchor.Z))
-    end
-    return offset
+-- LHand_Socket (wheel) and RHand (throttle) are hand-BONE transforms for the game's character
+-- skeleton. Decoded from the cooked meshes 2026-11-20: RHand puts the palm face-down on top of the
+-- knob with the fingers draped over it; LHand_Socket is a thumb-up grip on the rim. ABP_VRArms
+-- renders hand = target * wrist_offset (the controller wrist fit), so pinning the raw socket
+-- rotation turned the left hand 180 deg in roll and the right 180 deg in yaw. Cancel the offset so
+-- the rendered hand bone lands exactly on the authored grip. Returns a rotator to write.
+local function grip_target_rotation(side, socket_rotation)
+    local pre = side == "L" and "Left" or "Right"
+    local p, y, r = wristfit.target_for_hand(
+        { p = socket_rotation.Pitch, y = socket_rotation.Yaw, r = socket_rotation.Roll },
+        { p = applied[pre .. "RotP"] or 0, y = applied[pre .. "RotY"] or 0, r = applied[pre .. "RotR"] or 0 })
+    -- UE5 rotators cross the Lua boundary as Vector3d (x=Pitch, y=Yaw, z=Roll; lua-api
+    -- ScriptUtility.cpp:165/:511 treat Rotator and Vector as the same layout). A new value keeps
+    -- the cached raw socket rotation untouched.
+    return Vector3d.new(p, y, r)
 end
 
 local function set_boat_hand_anchor_locations(left_component, right_component)
@@ -718,9 +701,9 @@ local function set_boat_hand_anchor_locations(left_component, right_component)
     -- targets to authored sockets; M3 reads raw SteamVR poses independently, so this visual-only
     -- correction does not feed back into steering or throttle input.
     actor.LeftHandTarget:K2_SetWorldLocation(left_socket, false, {}, true)
-    actor.LeftHandTarget:K2_SetWorldRotation(left_rotation, false, {}, true)
+    actor.LeftHandTarget:K2_SetWorldRotation(grip_target_rotation("L", left_rotation), false, {}, true)
     actor.RightHandTarget:K2_SetWorldLocation(right_socket, false, {}, true)
-    actor.RightHandTarget:K2_SetWorldRotation(right_rotation, false, {}, true)
+    actor.RightHandTarget:K2_SetWorldRotation(grip_target_rotation("R", right_rotation), false, {}, true)
 end
 
 pin_boat_hands_after_hook = function()
@@ -839,66 +822,16 @@ local function update_boat_hand_anchors(pawn, now)
         log("boat body/camera alignment FAILED: " .. tostring(align_error))
     end
     log_boat_spatial_alignment(pawn, wheel, throttle, now)
-    -- Once a direct fallback is needed, keep it for the full helm session. Switching back and
-    -- forth between controller-local offsets and socket placement can make the hands jump when
-    -- the game camera and SteamVR pose use different world origins.
-    if boat_hand_anchor_direct then
-        return
-    end
-    local ok_tracking, using_controllers = pcall(uevr.params.vr.is_using_controllers)
-    if ok_tracking and using_controllers == false then
-        local ok_direct, direct_error = activate_direct_boat_hand_anchors(
-            wheel, throttle, now, "UEVR inactive-controller fallback")
-        if not ok_direct then
-            if now - boat_hand_anchor_last_log >= 2 then
-                boat_hand_anchor_last_log = now
-                log("boat hand direct socket anchor FAILED: " .. tostring(direct_error))
-            end
-            return
-        end
-        return
-    end
-    -- Calculate the pair before applying either controller offset. A transient bad socket or a
-    -- controller target outside the shared world frame must not reset one/both hands to the
-    -- walking offset and then retry from scratch on the next frame (the live failure mode).
-    local ok_left, left_offset = pcall(calculate_hand_socket_offset, "L", actor.LeftHandTarget, wheel, "LHand_Socket")
-    local ok_right, right_offset = pcall(calculate_hand_socket_offset, "R", actor.RightHandTarget, throttle, "RHand")
-    if not ok_left or not ok_right then
-        -- The last runtime capture had a live controller hint but stale controller world
-        -- coordinates tens of kilometers away from the moving boat. Don't let those values hide
-        -- both hands: pin them to valid authored sockets, retaining that mode until helm exit.
-        local ok_direct, direct_error = activate_direct_boat_hand_anchors(
-            wheel, throttle, now, "invalid controller/world offset fallback")
-        if ok_direct then return end
-        if not boat_hand_anchor_degraded and boat_hand_anchor_last_log < now then
-            log("boat hand grip anchors degraded; direct post-stereo fallback " .. tostring(direct_error))
-        end
-        boat_hand_anchor_degraded = true
-        if now - boat_hand_anchor_last_log >= 2 then
-            boat_hand_anchor_last_log = now
-            log("boat hand grip socket FAILED: L=" .. tostring(left_offset) .. " R=" .. tostring(right_offset)
-                .. boat_anchor_origins(pawn))
-        end
-        return
-    end
-    hand_states.L:set_location_offset(left_offset)
-    hand_states.R:set_location_offset(right_offset)
-    boat_hand_anchor_offsets.L = { x = left_offset.x, y = left_offset.y, z = left_offset.z }
-    boat_hand_anchor_offsets.R = { x = right_offset.x, y = right_offset.y, z = right_offset.z }
-    if not boat_hand_anchor_active then
-        boat_hand_anchor_active = true
-        log("boat hand grip anchors active: left=Small_Boat_Steerwheel.LHand_Socket right=Throttle_lever.RHand")
-    end
-    if boat_hand_anchor_degraded then
-        boat_hand_anchor_degraded = false
-        log("boat hand grip anchors recovered")
-    end
-    if now - boat_hand_anchor_last_log >= 1 then
+    -- Always pin the rendered hands to the authored grips at the helm. The controller-offset
+    -- route converted world socket positions into controller-local offsets for UObjectHook, but
+    -- the controller and boat frames disagree in this game: the 2026-11-19 15:19 helm log had the
+    -- evaluated hands 25-30 cm from reachable grips on that route, while the direct pin measured
+    -- within 1-2 cm (09:57, 10:27). M3 reads raw SteamVR poses, so this is visual only.
+    if boat_hand_anchor_direct then return end
+    local ok_direct, direct_error = activate_direct_boat_hand_anchors(wheel, throttle, now, "helm grips")
+    if not ok_direct and now - boat_hand_anchor_last_log >= 2 then
         boat_hand_anchor_last_log = now
-        local applied_l = boat_hand_anchor_offsets.L or left_offset
-        local applied_r = boat_hand_anchor_offsets.R or right_offset
-        log(string.format("boat grip offsets cm: L=(%.1f,%.1f,%.1f) R=(%.1f,%.1f,%.1f)",
-            applied_l.x, applied_l.y, applied_l.z, applied_r.x, applied_r.y, applied_r.z))
+        log("boat hand direct socket anchor FAILED: " .. tostring(direct_error))
     end
 end
 

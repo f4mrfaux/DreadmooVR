@@ -7,6 +7,20 @@ local function v(x, y, z) return { X = x, Y = y, Z = z } end
 local F, R, U = v(1, 0, 0), v(0, 1, 0), v(0, 0, 1)
 
 return {
+    test_target_for_hand_cancels_the_wrist_offset = function()
+        -- Live helm sample 2026-11-19 15:19 (R): target (-64,-175,-13) with offset (4,-177,-3)
+        -- rendered hand (67,15,20). Asking for that hand with that offset must give the target back.
+        local p, y, r = wf.target_for_hand({ p = 67, y = 15, r = 20 }, { p = 4, y = -177, r = -3 })
+        local function mul(a, b)
+            local c = {}
+            for i = 1, 3 do c[i] = {} for j = 1, 3 do c[i][j] = a[i][1] * b[1][j] + a[i][2] * b[2][j] + a[i][3] * b[3][j] end end
+            return c
+        end
+        local hp, hy, hr = wf.matrix_to_rotator(mul(wf.rotator_to_matrix(p, y, r), wf.rotator_to_matrix(4, -177, -3)))
+        assert(near(hp, 67, 1e-6) and near(hy, 15, 1e-6) and near(hr, 20, 1e-6), string.format("%g %g %g", hp, hy, hr))
+        assert(near(p, -64, 1.5) and near(y, -175, 1.5) and near(r, -13, 1.5), "matches the live target within sample rounding")
+    end,
+
     test_rotator_matrix_roundtrip = function()
         for _, r in ipairs({ { 0, 0, 0 }, { 10, 20, 30 }, { -45, 170, -80 }, { 0, 90, 90 } }) do
             local p, y, rl = wf.matrix_to_rotator(wf.rotator_to_matrix(r[1], r[2], r[3]))

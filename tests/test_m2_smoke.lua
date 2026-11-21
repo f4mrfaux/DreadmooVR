@@ -240,6 +240,7 @@ local function make_world()
     end
 
     _G.Vector3f = { new = function(x, y, z) return { x = x, y = y, z = z } end }
+    _G.Vector3d = { new = function(x, y, z) return { x = x, y = y, z = z, Pitch = x, Yaw = y, Roll = z } end }
     _G.UEVR_Vector3f = { new = function() return { x = 0, y = 0, z = 0 } end }
     _G.UEVR_Quaternionf = { new = function() return { x = 0, y = 0, z = 0, w = 1 } end }
     _G.UEVR_UObjectHook = { activate = function() end, get_or_add_motion_controller_state = function(o) return state(o) end }
@@ -337,6 +338,19 @@ local function run(W, seconds)
     end
 end
 
+local function rendered_hand_matches(W, side, want)
+    package.path = "src/scripts/lib/?.lua;" .. package.path
+    local wf = require("wristfit")
+    local pre = side == "L" and "Left" or "Right"
+    local target = side == "L" and W.arms.LeftHandTarget.rotation or W.arms.RightHandTarget.rotation
+    local T = wf.rotator_to_matrix(target.Pitch, target.Yaw, target.Roll)
+    local O = wf.rotator_to_matrix(W.arms[pre .. "RotP"] or 0, W.arms[pre .. "RotY"] or 0, W.arms[pre .. "RotR"] or 0)
+    local m = {}
+    for i = 1, 3 do m[i] = {} for j = 1, 3 do m[i][j] = T[i][1] * O[1][j] + T[i][2] * O[2][j] + T[i][3] * O[3][j] end end
+    local W0 = wf.rotator_to_matrix(want.Pitch, want.Yaw, want.Roll)
+    for i = 1, 3 do for j = 1, 3 do if math.abs(m[i][j] - W0[i][j]) > 1e-6 then return false end end end
+    return true
+end
 local function has(logs, pat) for _, l in ipairs(logs) do if l:find(pat) then return true end end return false end
 local function failures(logs)
     local out = {}
@@ -347,7 +361,8 @@ end
 local TUNING_ON = [[
 return { grip_back = 8, shoulder_widen = 5, camera_forward = -12, boat_camera_forward = -30, camera_up = 0,
          aim_method = 2, movement_orientation = 1, items_follow_hands = true, level_torso = true,
-         item_rot = { y = 15 } }
+         item_rot = { y = 15 },
+         left_rot = { p = -4, y = -3, r = 177 }, right_rot = { p = 4, y = -177, r = -3 } } -- shipped wrist fit
 ]]
 
 -- Loads the given scripts the way UEVR does: no working require.
@@ -541,12 +556,12 @@ return {
             "fallback writes rendered target transforms despite stale UObjectHook locations")
         assert(W.direct_rotation_writes and W.direct_rotation_writes >= 2,
             "fallback writes rendered hand rotations from authored grip socket rotations")
-        assert(W.arms.LeftHandTarget.rotation.Pitch == 10 and W.arms.LeftHandTarget.rotation.Yaw == 20
-            and W.arms.LeftHandTarget.rotation.Roll == 30,
-            "left hand orientation matches authored wheel socket")
-        assert(W.arms.RightHandTarget.rotation.Pitch == -5 and W.arms.RightHandTarget.rotation.Yaw == 45
-            and W.arms.RightHandTarget.rotation.Roll == 90,
-            "right hand orientation matches authored throttle grip socket")
+        assert(math.abs(W.arms.LeftRotR or 0) > 90 and math.abs(W.arms.RightRotY or 0) > 90,
+            "the shipped wrist offsets are in effect, so the compensation is really exercised")
+        assert(rendered_hand_matches(W, "L", { Pitch = 10, Yaw = 20, Roll = 30 }),
+            "rendered left hand bone (target x wrist offset) lands on the authored wheel socket rotation")
+        assert(rendered_hand_matches(W, "R", { Pitch = -5, Yaw = 45, Roll = 90 }),
+            "rendered right hand bone lands on the authored throttle socket rotation")
         assert(stale_left.X ~= left.X and stale_right.X ~= right.X,
             "stale tracked target transforms are not used as socket origins")
         local offset_writes = #W.offsets
@@ -608,8 +623,8 @@ return {
             "over-limit controller/world offset pins the left visual target to the wheel socket")
         assert(right.X == -98985 and right.Y == 20 and right.Z == 90,
             "over-limit controller/world offset pins the right visual target to the throttle socket")
-        assert(has(W.logs, "invalid controller/world offset fallback"),
-            "the active-controller stale-world fallback is recorded")
+        assert(has(W.logs, "boat hand grip anchors active.*helm grips"),
+            "the helm pins the authored grips even while UEVR reports active controllers")
         assert(not has(W.logs, "boat hand grip socket FAILED"),
             "a valid authored socket is not treated as an unrecoverable anchor failure")
 
@@ -662,8 +677,8 @@ return {
         assert(left.X == 10 and left.Y == -20 and left.Z == 100
             and right.X == 15 and right.Y == 20 and right.Z == 90,
             "lowercase GLM basis vectors trigger direct placement at valid authored sockets")
-        assert(has(W.logs, "invalid controller/world offset fallback"),
-            "the component-basis mismatch uses the recoverable fallback")
+        assert(has(W.logs, "boat hand grip anchors active.*helm grips"),
+            "the helm pins the authored grips regardless of controller basis format")
         W.shift_boat_sockets(20, -5, 10)
         run(W, 0.2)
         left, right = W.arms.LeftHandTarget.location, W.arms.RightHandTarget.location
@@ -683,8 +698,8 @@ return {
         assert(has(W.logs, "arm L target=") and has(W.logs, "hand=")
             and has(W.logs, "elbow=") and has(W.logs, "shoulder="),
             "helm telemetry compares the left IK target with the protagonist's evaluated joints")
-        assert(has(W.logs, "arm R target=") and has(W.logs, "boat grip offsets cm"),
-            "helm telemetry reports both hands alongside the active grip offsets")
+        assert(has(W.logs, "arm R target=") and has(W.logs, "boat hand grip anchors active"),
+            "helm telemetry reports both hands alongside the active grip anchors")
         assert(has(W.logs, "torso ctrl_pitch=3"),
             "helm body-fit telemetry reads the protagonist's spine through the copied body mesh")
         run(W, 9.0)
@@ -699,35 +714,17 @@ return {
         W.arms.RightHandTarget.base_location = v(30, 25, 110)
         W.set_mode("boat")
         run(W, 0.5)
-        local left_anchor, right_anchor = W.motion_states.L.offset, W.motion_states.R.offset
-        assert(left_anchor and right_anchor, "initial valid socket pair is applied")
-        local writes_before_common_translation = #W.offsets
-
-        -- Boat motion moves both socket and controller world transforms together. The relative
-        -- correction should remain stable in a shared frame.
         W.translate_boat_frame(20000, -15000, 300)
-        run(W, 0.25)
-        assert(#W.offsets == writes_before_common_translation + 10,
-            "a shared world translation keeps both hand offsets active frame to frame")
-        assert(math.abs(W.motion_states.L.offset.x - left_anchor.x) < 0.1
-            and math.abs(W.motion_states.R.offset.y - right_anchor.y) < 0.1,
-            "common boat translation preserves controller-local grip offsets")
-
-        -- A correction beyond 150 cm means controller and boat coordinates are not in the same
-        -- world frame. The solver switches to authored socket goals instead of storing the gap.
         W.shift_boat_sockets(20000, 0, 0)
-        run(W, 2.25) -- allow the throttled fallback diagnostic to emit
+        run(W, 2.25)
         local left_on_socket = W.arms.LeftHandTarget.location
         assert(math.abs(left_on_socket.X - 40010) < 0.1 and math.abs(left_on_socket.Y + 15020) < 0.1,
             "left visual target tracks the boat socket across a large world-origin separation (got " .. left_on_socket.X .. "," .. left_on_socket.Y .. ")")
-        local writes_at_far_helm = #W.offsets
 
         -- A genuinely invalid world coordinate must not reset both hands to walking offsets on
         -- every frame. Keep the last accepted pair until valid socket data returns.
         W.shift_boat_sockets(150000, 0, 0)
         run(W, 0.5)
-        assert(#W.offsets == writes_at_far_helm,
-            "invalid socket frames do not write offsets or reset to walking baseline")
         assert(W.arms.LeftHandTarget.location.X == left_on_socket.X,
             "invalid socket frames retain the last valid visual grip target")
         local active_count, released_count = 0, 0
