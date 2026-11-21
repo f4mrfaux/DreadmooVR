@@ -228,6 +228,13 @@ local function run(W, seconds)
         if W.finger_curls ~= nil then
             W.callbacks.lua_event("dreadmoorvr_finger_curls", W.finger_curls)
         end
+        if W.squeeze ~= nil then -- DreadmoorVR.dll analogue grip stream
+            for _, side in ipairs({ "L", "R" }) do
+                local value = W.squeeze[side]
+                W.callbacks.lua_event("dreadmoorvr_squeeze", side .. "|" .. (type(value) == "number"
+                    and string.format("%.3f", value) or "inactive"))
+            end
+        end
         W.callbacks.tick(nil, DT)
         local state = { Gamepad = { bRightTrigger = 0 } }
         W.callbacks.xinput(nil, 0, state)
@@ -937,6 +944,97 @@ return {
         assert(state.Gamepad.sThumbLX == 0, "returning the hand to the top centers the wheel")
         local last = W.haptic_log[#W.haptic_log]
         assert(last[5] == 1 and last[3] == 90, "a centre notch confirms the wheel is straight")
+        no_failures(W)
+    end,
+
+    test_boat_grab_throttle_is_relative_and_keeps_its_gear_when_released = function()
+        local W = world("None", false)
+        W.set_mode("boat")
+        W.squeeze = { L = 0, R = 0 }
+        W.right = function() return v(0.45, 0.95, 0.05) end -- nowhere near the old home pose
+        run(W, 0.3)
+        assert(has(W, "helm uses grab%-to%-engage"), "grip stream switches the helm to grab mode")
+        local state = { Gamepad = { sThumbLX = 0, sThumbLY = 0 } }
+        move_right_pose(W, 0.95, -0.15) -- moving without a grip does nothing
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY == 0, "an ungripped hand cannot move the throttle")
+        W.squeeze.R = 1
+        run(W, 0.1)
+        assert(has(W, "boat throttle grabbed"))
+        move_right_pose(W, 0.95, -0.30) -- push 15 cm forward from wherever it was grabbed
+        run(W, 0.1)
+        W.callbacks.xinput(nil, 0, state)
+        local engaged = state.Gamepad.sThumbLY
+        assert(engaged > 0, "pushing a gripped throttle forward engages forward")
+        W.squeeze.R = 0
+        run(W, 0.1)
+        move_right_pose(W, 0.95, 0.20) -- hand drops back to the hip after letting go
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY == engaged, "releasing the grip leaves the lever, and the gear, where it was")
+        W.squeeze.R = 1
+        run(W, 0.1)
+        move_right_pose(W, 0.95, 0.35) -- re-grab anywhere and pull back 15 cm: lever returns to neutral
+        run(W, 0.3)
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY == 0, "re-grab continues from the lever position, so pulling back finds neutral")
+        no_failures(W)
+    end,
+
+    test_boat_grab_frame_ignores_head_turns_while_holding = function()
+        local W = world("None", false)
+        W.set_mode("boat")
+        W.squeeze = { L = 0, R = 1 }
+        run(W, 0.3)
+        move_right_pose(W, 1.2, -0.45)
+        run(W, 0.1)
+        local state = { Gamepad = { sThumbLX = 0, sThumbLY = 0 } }
+        W.callbacks.xinput(nil, 0, state)
+        local before = state.Gamepad.sThumbLY
+        assert(before > 0)
+        local a = math.rad(60) -- look out the side window
+        W.head_q = { x = 0, y = math.sin(a / 2), z = 0, w = math.cos(a / 2) }
+        W.head_pose = v(0.3, 1.65, 0.1) -- and lean
+        run(W, 0.5)
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLY == before, "head turns and leans do not move a held throttle")
+        no_failures(W)
+    end,
+
+    test_boat_grab_wheel_steers_relative_and_centres_on_release = function()
+        local W = world("None", false)
+        W.set_mode("boat")
+        W.squeeze = { L = 1, R = 0 }
+        W.left = function() return v(-0.35, 1.14, -0.3) end -- any grab point on the rim
+        run(W, 0.3)
+        assert(has(W, "boat wheel grabbed"))
+        W.haptic_log = {}
+        move_left_x(W, -0.24) -- pull 11 cm to the right
+        local state = { Gamepad = { sThumbLX = 0, sThumbLY = 0 } }
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLX > 8000, "a gripped wheel steers from the grab point")
+        local ticks = 0
+        for _, h in ipairs(W.haptic_log) do if h[5] == 1 and h[3] == 180 then ticks = ticks + 1 end end
+        assert(ticks >= 3, "turning a gripped wheel ticks the left hand")
+        W.squeeze.L = 0
+        run(W, 0.3)
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLX == 0, "letting go centres the wheel")
+        local last = W.haptic_log[#W.haptic_log]
+        assert(last[5] == 1 and last[3] == 90, "centre notch on release")
+        no_failures(W)
+    end,
+
+    test_boat_grab_stale_grip_stream_lets_go = function()
+        local W = world("None", false)
+        W.set_mode("boat")
+        W.squeeze = { L = 1, R = 0 }
+        run(W, 0.3)
+        move_left_x(W, 0.11)
+        W.squeeze = nil -- plugin stops sending
+        run(W, 0.8)
+        local state = { Gamepad = { sThumbLX = 0, sThumbLY = 0 } }
+        W.callbacks.xinput(nil, 0, state)
+        assert(state.Gamepad.sThumbLX == 0, "a silent grip stream counts as released")
         no_failures(W)
     end,
 

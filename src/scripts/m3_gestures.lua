@@ -61,6 +61,7 @@ local DEFAULTS = {
     boat_steer_drop_exit_m = 0.008,
     boat_throttle_enter_m = 0.05, boat_throttle_release_m = 0.025, boat_throttle_turnaround_s = 0.30,
     boat_throttle_min_forward = 0.25,
+    boat_grab_enter = 0.55, boat_grab_release = 0.30,
     boat_throttle_reverse_enter_m = 0.15,
     boat_throttle_full_m = 0.22,
     aim_method = 2,
@@ -83,6 +84,26 @@ uevr.sdk.callbacks.on_lua_event(function(name, data)
         log("native SteamVR pose " .. side .. "=" .. (current and "valid" or "invalid"))
     end
 end)
+
+-- Analogue grip squeeze per hand from DreadmoorVR.dll (0 open .. 1 squeezed, ~30 Hz). Once the
+-- stream is seen the helm uses grab-to-engage; without the plugin it keeps the home-pose calibration.
+local grip = { seen = false, value = { L = nil, R = nil }, at = { L = nil, R = nil }, held = { L = false, R = false } }
+uevr.sdk.callbacks.on_lua_event(function(name, data)
+    if name ~= "dreadmoorvr_squeeze" or type(data) ~= "string" then return end
+    local side, value = data:match("^([LR])|(.+)$")
+    if side == nil then return end
+    if not grip.seen then grip.seen = true; log("native grip squeeze stream connected; helm uses grab-to-engage") end
+    grip.value[side], grip.at[side] = tonumber(value), clock -- "inactive" -> nil (released)
+end)
+-- Hysteresis: grab at boat_grab_enter, let go below boat_grab_release. A stale (>0.5 s) or
+-- inactive grip counts as released so a dead stream can never hold a control.
+function grip.is_held(side)
+    local v, at = grip.value[side], grip.at[side]
+    local fresh = v ~= nil and at ~= nil and clock - at <= 0.5
+    local held = fresh and (grip.held[side] and v > cfg.boat_grab_release or v >= cfg.boat_grab_enter)
+    grip.held[side] = held
+    return held
+end
 
 local function native_poses_valid(required_sides)
     if not native_pose_source_seen then return true end -- plugin unavailable; use UEVR's validated positions
@@ -136,6 +157,8 @@ local function read_cfg()
         boat_throttle_release_m = num(g.boat_throttle_release_m, 0.01, 0.15, d.boat_throttle_release_m),
         boat_throttle_turnaround_s = num(g.boat_throttle_turnaround_s, 0, 1.5, d.boat_throttle_turnaround_s),
         boat_throttle_min_forward = num(g.boat_throttle_min_forward, 0, 0.6, d.boat_throttle_min_forward),
+        boat_grab_enter = num(g.boat_grab_enter, 0.2, 0.95, d.boat_grab_enter),
+        boat_grab_release = num(g.boat_grab_release, 0.05, 0.9, d.boat_grab_release),
         boat_throttle_reverse_enter_m = num(g.boat_throttle_reverse_enter_m, 0.08, 0.4, d.boat_throttle_reverse_enter_m),
         boat_throttle_full_m = num(g.boat_throttle_full_m, 0.12, 0.8, d.boat_throttle_full_m),
         aim_method = num(u.aim_method, 0, 5, d.aim_method),
@@ -508,6 +531,8 @@ local function deactivate()
     boat_steer_detent, boat_steer_arc_active = 0, false
     boat_neutral_check_since, boat_neutral_check_notified = nil, false
     boat_feel.neutral_since, boat_feel.at_lock, boat_feel.steering = nil, false, false
+    boat_feel.lever_m, boat_feel.wheel_m, boat_feel.last_hands = 0, 0, nil
+    boat_feel.l_anchor, boat_feel.r_anchor = nil, nil
     if guarding then
         guard_release_until = clock + 0.1
         pcall(function() uevr.params.vr.set_mod_value("VR_AimMethod", string.format("%d", math.floor(cfg.aim_method))) end)
@@ -934,6 +959,64 @@ boat_feel.WHEEL_LOCK_BUMP = { { 0, 0.035, 55, 0.70 } }
 boat_feel.WHEEL_CENTER_NOTCH = { { 0, 0.020, 90, 0.40 } }
 boat_feel.WHEEL_TICK_SPACING_M = 0.018 -- one tick per ~1.8 cm of hand travel along the wheel
 
+-- Grab-to-engage helm (VR convention: MSFS/DCS levers, UEVR wheel plugins). Squeezing a grip
+-- takes hold of that control; while held, input follows the hand relative to where it grabbed,
+-- along axes from the head's yaw at that moment. Every grab is a fresh reference, so body turns,
+-- steps and glances between grabs cannot drift anything. The lever keeps its position when
+-- released (the gear stays engaged) and continues from there on the next grab, so it cannot
+-- snap. The wheel re-centres on release. Returns steer metres, lever metres, wheel-held flag;
+-- nil when a tracking jump was rejected this frame.
+function boat_feel.grab_inputs(vr, l, r, hq)
+    local g = boat_feel
+    local last = g.last_hands
+    if last ~= nil and clock > last.t then
+        local dt = clock - last.t
+        local dl = math.sqrt((l.X - last.l.X) ^ 2 + (l.Y - last.l.Y) ^ 2 + (l.Z - last.l.Z) ^ 2) / dt
+        local dr = math.sqrt((r.X - last.r.X) ^ 2 + (r.Y - last.r.Y) ^ 2 + (r.Z - last.r.Z) ^ 2) / dt
+        if (dl > 4 and g.l_anchor ~= nil) or (dr > 4 and g.r_anchor ~= nil) then
+            -- Tracking-origin jump while holding: let go instead of applying it. Lever stays put.
+            g.l_anchor, g.r_anchor, g.wheel_m, g.last_hands = nil, nil, 0, nil
+            log(string.format("boat grab released: implausible pose jump (left %.1f m/s, right %.1f m/s)", dl, dr))
+            return nil
+        end
+    end
+    g.last_hands = { t = clock, l = { X = l.X, Y = l.Y, Z = l.Z }, r = { X = r.X, Y = r.Y, Z = r.Z } }
+    local yaw = head_yaw(hq)
+    local function yaw_inv() return { x = 0, y = -math.sin(yaw * 0.5), z = 0, w = math.cos(yaw * 0.5) } end
+
+    local right_held = grip.is_held("R")
+    if right_held and g.r_anchor == nil then
+        g.r_anchor, g.r_inv, g.r_start = { X = r.X, Y = r.Y, Z = r.Z }, yaw_inv(), g.lever_m
+        boat_feel.haptic("right", boat_feel.GRAB_PULSE)
+        log(string.format("boat throttle grabbed at lever %.2f m", g.lever_m))
+    elseif not right_held and g.r_anchor ~= nil then
+        g.r_anchor = nil
+        log(string.format("boat throttle released; lever stays at %.2f m", g.lever_m))
+    end
+    if g.r_anchor ~= nil then
+        local d = rotate(g.r_inv, vsub(r, g.r_anchor))
+        local reach = g.r_start - d.Z -- OpenVR forward is -Z; height is ignored
+        g.lever_m = math.max(-(cfg.boat_throttle_reverse_enter_m + 0.05), math.min(cfg.boat_throttle_full_m + 0.05, reach))
+    end
+
+    local left_held = grip.is_held("L")
+    if left_held and g.l_anchor == nil then
+        g.l_anchor, g.l_inv, g.l_start = { X = l.X, Y = l.Y, Z = l.Z }, yaw_inv(), g.wheel_m
+        boat_feel.haptic("left", boat_feel.GRAB_PULSE)
+        log("boat wheel grabbed")
+    elseif not left_held and g.l_anchor ~= nil then
+        g.l_anchor, g.wheel_m = nil, 0
+        log("boat wheel released; centring")
+    end
+    if g.l_anchor ~= nil then
+        local d = rotate(g.l_inv, vsub(l, g.l_anchor))
+        g.wheel_m = math.max(-cfg.boat_steer_range_m, math.min(cfg.boat_steer_range_m, g.l_start + d.X))
+    end
+    return g.wheel_m, g.lever_m, g.l_anchor ~= nil
+end
+boat_feel.GRAB_PULSE = { { 0, 0.012, 120, 0.30 } }
+boat_feel.lever_m, boat_feel.wheel_m = 0, 0
+
 -- Drop every piece of helm calibration and hold both axes neutral. Shared by the tracking-loss,
 -- pose-jump and exception paths: a partial reset kept the old locked frame, so the next neutral
 -- was measured in that stale frame and then paired with a new one (steady drift at rest).
@@ -952,6 +1035,8 @@ local function reset_boat_calibration()
     boat_steer_filtered, boat_steer_last_update = 0, nil
     boat_steer_detent, boat_steer_arc_active = 0, false
     boat_feel.neutral_since, boat_feel.at_lock, boat_feel.steering = nil, false, false
+    boat_feel.lever_m, boat_feel.wheel_m, boat_feel.last_hands = 0, 0, nil
+    boat_feel.l_anchor, boat_feel.r_anchor = nil, nil
 end
 
 local function step_boat(pawn)
@@ -1036,7 +1121,12 @@ local function step_boat(pawn)
         boat_last_motion_sample = nil
     end
     local lx, ly, ry = lp.X, lp.Y, rp.Y
-    if boat_neutral_lx == nil then
+    local grab_steer, grab_travel, grab_wheel_held
+    if grip.seen then
+        grab_steer, grab_travel, grab_wheel_held = boat_feel.grab_inputs(vr, l, r, hq)
+        if grab_steer == nil then return end
+    end
+    if boat_neutral_lx == nil and not grip.seen then
         boat_axis_x, boat_axis_y, boat_throttle = 0, 0, 0
         -- Do not bless whatever pose the player happens to have when the helm activates.
         -- Require a recognizable driving home: left hand on the upper-left wheel arc (about
@@ -1105,12 +1195,15 @@ local function step_boat(pawn)
     log_boat_anchors(pawn)
     -- Model the wheel as a top-center neutral point with a shallow lower arc: the left hand
     -- must drop slightly before horizontal travel steers, so lateral noise at the top stays straight.
-    local steer = lx - boat_neutral_lx
-    local left_drop = boat_neutral_ly - ly
+    local steer = grab_steer or (lx - boat_neutral_lx)
+    local left_drop = grip.seen and 0 or (boat_neutral_ly - ly)
     local steer_magnitude = math.abs(steer)
     local steer_span = math.max(0.001, cfg.boat_steer_range_m - cfg.boat_steer_deadzone_m)
     local steer_amount = 0
-    if not boat_steer_arc_active and left_drop >= cfg.boat_steer_drop_enter_m then
+    if grip.seen then
+        -- Holding the grip is the explicit intent to steer; no wheel-top arc gate is needed.
+        boat_steer_arc_active = grab_wheel_held
+    elseif not boat_steer_arc_active and left_drop >= cfg.boat_steer_drop_enter_m then
         boat_steer_arc_active = true
     elseif boat_steer_arc_active and left_drop <= cfg.boat_steer_drop_exit_m then
         boat_steer_arc_active = false
@@ -1160,8 +1253,8 @@ local function step_boat(pawn)
     local throttle_delta = boat_throttle_neutral_hand and vsub(r, boat_throttle_neutral_hand)
         or { X = 0, Y = 0, Z = 0 }
     local throttle_delta_local = boat_reference_inv and rotate(boat_reference_inv, throttle_delta) or throttle_delta
-    local throttle_travel = -throttle_delta_local.Z -- OpenVR forward is -Z; vertical Y is intentionally ignored.
-    local throttle_drop = boat_neutral_ry - ry -- positive when the hand is below its hip-fire home height.
+    local throttle_travel = grab_travel or -throttle_delta_local.Z -- OpenVR forward is -Z; vertical Y is ignored.
+    local throttle_drop = grip.seen and 0 or (boat_neutral_ry - ry) -- positive when below hip-fire home height.
     -- Periodic neutral check-in: recognize wheel-top + hip-fire neutral after a steady hold,
     -- confirm the input is near zero, then report that references remain locked. Never learn a
     -- new neutral during play; gradual adaptation can migrate until looking/reaching selects reverse.
@@ -1246,11 +1339,12 @@ local function step_boat(pawn)
         local camera_rotation = ok_camera_component and boat_rotation_string(camera_component, "K2_GetComponentRotation")
             or "unavailable"
         local boat_rotation = boat_rotation_string(pawn, "K2_GetActorRotation")
-        log(string.format("boat view: uevr_controllers=%s poses_valid=L%s,R%s,H%s native_valid=%s hmd_q=(%.3f,%.3f,%.3f,%.3f) look_yaw_delta=%.1fdeg throttle_basis=yaw_locked_flat camera_rot=%s boat_rot=%s",
+        log(string.format("boat view: uevr_controllers=%s poses_valid=L%s,R%s,H%s native_valid=%s hmd_q=(%.3f,%.3f,%.3f,%.3f) look_yaw_delta=%.1fdeg throttle_basis=%s camera_rot=%s boat_rot=%s",
             tostring(ok_tracking and tracking), tostring(l ~= nil), tostring(r ~= nil), tostring(h ~= nil),
-            tostring(native_valid), hq.x, hq.y, hq.z, hq.w, math.deg(look_yaw_delta), camera_rotation, boat_rotation))
+            tostring(native_valid), hq.x, hq.y, hq.z, hq.w, math.deg(look_yaw_delta),
+            grip.seen and "grab_relative" or "yaw_locked_flat", camera_rotation, boat_rotation))
         log(string.format("boat gesture deltas: steer_x=%.3f wheel_drop=%.3f neutral_x=%.3f neutral_y=%.3f neutral_reach=%.3f throttle_hand_drop=%.3f",
-            steer, left_drop, boat_neutral_lx, boat_neutral_ly, throttle_travel, throttle_drop))
+            steer, left_drop, boat_neutral_lx or 0, boat_neutral_ly or 0, throttle_travel, throttle_drop))
     end
 end
 

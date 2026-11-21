@@ -337,12 +337,27 @@ private:
                 } else if (a.decl.type == "vector1" || a.decl.type == "vector2") {
                     vr::InputAnalogActionData_t d{};
                     auto err = m_input->GetAnalogActionData(a.handle, &d, sizeof(d), m_source[i]);
+                    const bool is_squeeze = a.short_name == "Squeeze";
                     if (err != vr::VRInputError_None || !d.bActive) {
                         std::string v = err != vr::VRInputError_None ? "err" + std::to_string((int)err) : "inactive";
                         if (auto line = m_analog_log.change(key, v)) log("t=%lld dev=%u %s", (long long)t, m_device[i], line->c_str());
+                        // Helm grab-to-engage: tell Lua the grip is unreadable so it releases the
+                        // control rather than holding a stale squeeze. 4 Hz is enough for a heartbeat.
+                        if (is_squeeze && t - m_last_squeeze_event_ms[i] >= 250) {
+                            m_last_squeeze_event_ms[i] = t;
+                            API::get()->dispatch_lua_event("dreadmoorvr_squeeze", std::string(hand_name(i)) + "|inactive");
+                        }
                         continue;
                     }
                     m_analog_log.change(key, "active");
+                    // Analogue grip (0 open .. 1 squeezed) for the helm's grab-to-engage controls.
+                    // 30 Hz keeps grab latency near one frame budget without flooding the Lua queue.
+                    if (is_squeeze && t - m_last_squeeze_event_ms[i] >= 33) {
+                        m_last_squeeze_event_ms[i] = t;
+                        char sample[32];
+                        snprintf(sample, sizeof(sample), "%s|%.3f", hand_name(i), d.x);
+                        API::get()->dispatch_lua_event("dreadmoorvr_squeeze", sample);
+                    }
                     analog(t, i, key + ".x", d.x);
                     if (a.decl.type == "vector2") analog(t, i, key + ".y", d.y);
                 } else if (a.decl.type == "skeleton") {
@@ -493,6 +508,7 @@ private:
     dvr::FingerCurls m_finger_curls[2]{};
     bool m_finger_valid[2]{};
     int64_t m_last_finger_event_ms[2]{};
+    int64_t m_last_squeeze_event_ms[2]{};
     bool m_pose_event_initialized[2]{};
     bool m_pose_event_valid[2]{};
     int64_t m_pose_event_ms[2]{};
