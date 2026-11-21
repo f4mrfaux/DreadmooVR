@@ -34,3 +34,19 @@ The useful next diagnostic is a matched headset-versus-capture comparison: recor
 
 No Lua camera code or camera offsets were changed. The UEVR profile now has a reversible base-view
 rotation smoothing preset; the reported judder is not claimed fixed until it is checked in-headset.
+
+## 2026-11-20 evening: avatar smoothing and camera fixes
+
+- **Rendered hands:** M2 now runs a One Euro filter (`lib/smooth.lua`; min 4 Hz, beta 4 per m/s,
+  tunable as `hand_smooth_min_hz` / `hand_smooth_beta`, 0 = off) on the hand targets after UObjectHook
+  writes the raw pose each frame, so it cannot drift. About 40 ms of smoothing at rest, under 20 ms at
+  1.5 m/s. Gestures (M3) and the HMD view still read raw poses. Walking only; the helm pins the hands.
+- **Helm body hop:** the body-to-camera follow had a 1 cm deadband, so the body sat still and then
+  jumped a centimetre. It now follows continuously.
+- **Helm camera trailing the boat:** `FirstPersonSpringArm` lag, rotation lag and collision probe are
+  switched off in first-person helm and restored on exit; the game's values are logged as
+  `boat helm spring arm (game values): ...`. Whether lag was actually enabled is confirmed by that line.
+- **Fishing headless torso:** `BP_FishingController` puts its camera on a spring arm at the fisherman
+  body's `head` socket and hides only `head` (`HideBoneByName('head')`, L224B). The walking eye offset
+  (-12 cm) put the eye behind the neck. Fishing now uses `fishing_camera_forward = 4` and M2 also hides
+  `neck_01` on `GG_FishermanMix`.

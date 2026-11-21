@@ -2,7 +2,7 @@
 -- for ~15 s of frames. Checks the whole bridge wires up without errors, pushes the tuning into
 -- UEVR, moves a hand-held item onto the VR arms and gives it back. Staged under build/smoke.
 local STAGE = "build/smoke/"
-local LIBS = { "gameapi", "modes", "armsloader", "m1flow", "armsflow", "armstats", "tuning", "wristfit", "ubik", "itemfollow", "gestures", "reticle", "boatcontrols" }
+local LIBS = { "gameapi", "modes", "armsloader", "m1flow", "armsflow", "armstats", "tuning", "wristfit", "smooth", "ubik", "itemfollow", "gestures", "reticle", "boatcontrols" }
 
 local function copy(src, dst)
     local i = assert(io.open(src, "rb")); local s = i:read("a"); i:close()
@@ -116,6 +116,8 @@ local function make_world()
         return { get_fname = function() return fname(chain[i]) end, get_super_struct = function() return class_at(i + 1) end }
     end
     W.boat_socket_shift = v(0, 0, 0)
+    W.boat_arm = { bEnableCameraLag = true, bEnableCameraRotationLag = true, bDoCollisionTest = true,
+        TargetArmLength = 0, CameraLagSpeed = 10 }
     W.boat_camera = {
         location = v(100, 0, 170),
         forward = v(1, 0, 0), up = v(0, 0, 1),
@@ -160,6 +162,7 @@ local function make_world()
         BP_ShipSteeringWheel = { ChildActor = { Small_Boat_Steerwheel = wheel_component } },
         Throttle_lever = throttle_component,
         FirstPersonCamera_GEN_VARIABLE = W.boat_camera,
+        FirstPersonSpringArm_GEN_VARIABLE = W.boat_arm,
         get_class = function() return class_at(1) end,
         RootComponent = obj({ name = "BoatRoot", AttachChildren = {} }),
         GetTransform = function() return {} end, K2_GetActorRotation = function() return { Pitch = 0, Yaw = 0, Roll = 0 } end })
@@ -168,6 +171,8 @@ local function make_world()
             or mode == "fishing" and { "BP_FishingController_C", "DrdFishingControllerBase", "Pawn" }
             or { "BP_PlayerCharacter_C", "DrdPlayerCharacter", "Character", "Pawn", "Actor", "Object" }
         W.pawn.bFirstPersonCameraEnabled = mode == "boat"
+        W.pawn.GG_FishermanMix = mode == "fishing" and {
+            HideBoneByName = function(_, bone) W.fishing_hidden_bone = bone end } or nil
     end
     -- A replacement pawn (respawn, level load): a fresh mesh with nothing attached.
     W.new_pawn = function()
@@ -240,7 +245,7 @@ local function make_world()
     end
 
     _G.Vector3f = { new = function(x, y, z) return { x = x, y = y, z = z } end }
-    _G.Vector3d = { new = function(x, y, z) return { x = x, y = y, z = z, Pitch = x, Yaw = y, Roll = z } end }
+    _G.Vector3d = { new = function(x, y, z) return { x = x, y = y, z = z, X = x, Y = y, Z = z, Pitch = x, Yaw = y, Roll = z } end }
     _G.UEVR_Vector3f = { new = function() return { x = 0, y = 0, z = 0 } end }
     _G.UEVR_Quaternionf = { new = function() return { x = 0, y = 0, z = 0, w = 1 } end }
     _G.UEVR_UObjectHook = { activate = function() end, get_or_add_motion_controller_state = function(o) return state(o) end }
@@ -324,6 +329,7 @@ local function run(W, seconds)
         W.anim.ControlRotaton.x = 35
         if W.anim_post then W.anim_post(nil, W.anim) end
         W.rig_pitch = W.anim.ControlRotaton.x
+        if W.hook_write then W.hook_write() end -- UObjectHook's raw controller write
         if W.callbacks.view then
             W.callbacks.view(nil, 0, 100, { x = 10, y = 0, z = 170 }, { x = 0, y = 0, z = 0 }, true)
             W.callbacks.view(nil, 1, 100, { x = 10, y = 0, z = 170 }, { x = 0, y = 0, z = 0 }, true)
@@ -359,7 +365,7 @@ local function failures(logs)
 end
 
 local TUNING_ON = [[
-return { grip_back = 8, shoulder_widen = 5, camera_forward = -12, boat_camera_forward = -30, camera_up = 0,
+return { grip_back = 8, shoulder_widen = 5, camera_forward = -12, boat_camera_forward = -30, fishing_camera_forward = 4, camera_up = 0,
          aim_method = 2, movement_orientation = 1, items_follow_hands = true, level_torso = true,
          item_rot = { y = 15 },
          left_rot = { p = -4, y = -3, r = 177 }, right_rot = { p = 4, y = -177, r = -3 } } -- shipped wrist fit
@@ -890,6 +896,49 @@ return {
         assert(W.mods.VR_RoomscaleMovement == "true")
         run(W, 2)
         assert(W.mods.VR_AimMethod == "3", "walking picks up tuning edited at helm")
+        assert(failures(W.logs) == "", failures(W.logs))
+    end,
+
+    test_walking_hand_jitter_is_smoothed_on_the_rendered_model = function()
+        local W = boot()
+        local flip = 1
+        W.hook_write = function()
+            flip = -flip -- 1 cm peak-to-peak tracking jitter, rewritten raw every frame
+            W.arms.LeftHandTarget.location = v(30 + 0.5 * flip, 0, 100)
+        end
+        run(W, 2)
+        local worst = 0
+        for _ = 1, 20 do
+            run(W, 0.05)
+            worst = math.max(worst, math.abs(W.arms.LeftHandTarget.location.X - 30))
+        end
+        assert(worst < 0.25, "rendered hand jitter is cut by more than half (got " .. worst .. " cm)")
+        W.hook_write = function() W.arms.LeftHandTarget.location = v(80, 0, 100) end
+        run(W, 0.6)
+        assert(math.abs(W.arms.LeftHandTarget.location.X - 80) < 0.5, "a real move still arrives promptly")
+        assert(failures(W.logs) == "", failures(W.logs))
+    end,
+
+    test_helm_spring_arm_lag_is_off_in_first_person_and_restored_after = function()
+        local W = boot()
+        W.set_mode("boat"); run(W, 0.3)
+        assert(W.boat_arm.bEnableCameraLag == false and W.boat_arm.bEnableCameraRotationLag == false
+            and W.boat_arm.bDoCollisionTest == false, "camera cannot trail or swing behind the boat at the helm")
+        assert(has(W.logs, "boat helm spring arm %(game values%): bEnableCameraLag=true"), "the game's values are logged")
+        W.set_mode("walking"); run(W, 0.3)
+        assert(W.boat_arm.bEnableCameraLag == true and W.boat_arm.bEnableCameraRotationLag == true
+            and W.boat_arm.bDoCollisionTest == true, "leaving the helm restores the game's spring arm")
+        assert(failures(W.logs) == "", failures(W.logs))
+    end,
+
+    test_fishing_view_stays_at_the_face_and_hides_the_neck_stump = function()
+        local W = boot()
+        W.set_mode("fishing"); run(W, 1.2)
+        assert(tonumber(W.mods.VR_CameraForwardOffset) == 4,
+            "fishing uses its own eye offset instead of the walking -12 cm (got " .. tostring(W.mods.VR_CameraForwardOffset) .. ")")
+        assert(W.fishing_hidden_bone == "neck_01", "the game's headless fisherman body also loses its neck stump")
+        W.set_mode("walking"); run(W, 1.2)
+        assert(tonumber(W.mods.VR_CameraForwardOffset) == -12, "walking restores its own eye offset")
         assert(failures(W.logs) == "", failures(W.logs))
     end,
 

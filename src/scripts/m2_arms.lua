@@ -38,6 +38,7 @@ local flow = load_module("armsflow").new(loaded)
 local armstats = load_module("armstats")
 local tuning = load_module("tuning")
 local wristfit = load_module("wristfit")
+local smooth = load_module("smooth")
 local ubik = load_module("ubik")
 local itemfollow = load_module("itemfollow")
 local boatcontrols = load_module("boatcontrols").new(
@@ -104,6 +105,7 @@ local function apply_tuning(now, mode)
     fit.items_follow_hands = merged.items_follow_hands
     fit.level_torso = merged.level_torso
     fit.shoulder_swing = merged.shoulder_swing
+    fit.hand_smooth_min_hz, fit.hand_smooth_beta = merged.hand_smooth_min_hz, merged.hand_smooth_beta
     fit.item_rot = merged.item_rot
     if merged.grip_back ~= fit.grip_back and hand_states.L ~= nil then
         -- MotionControllerState offset is in the controller's OpenVR frame (UObjectHook.cpp:925,
@@ -124,7 +126,14 @@ local function apply_tuning(now, mode)
     -- through the plugin API's set_mod_value (uevr/API.h; Lua binding ScriptContext.cpp:481).
     for key, mod in pairs({ camera_forward = "VR_CameraForwardOffset", camera_up = "VR_CameraUpOffset",
                              aim_method = "VR_AimMethod", movement_orientation = "VR_MovementOrientation" }) do
-        local v = key == "camera_forward" and mode == "boat" and merged.boat_camera_forward or merged[key]
+        local v = merged[key]
+        if key == "camera_forward" and mode == "boat" and merged.boat_camera_forward ~= nil then v = merged.boat_camera_forward end
+        -- The fishing camera hangs from the fisherman body's head socket (BP_FishingController
+        -- SpringArm -> head) and the game hides only the head bone. The walking offset pulls the
+        -- eye 12 cm behind the neck, so looking down at a fish showed the headless torso.
+        if key == "camera_forward" and mode == "fishing" and merged.fishing_camera_forward ~= nil then
+            v = merged.fishing_camera_forward
+        end
         -- Fishing's cast gesture moves the right hand from the ear to forward reach. Keep UEVR's
         -- aim/camera reference on the HMD during that gesture and through fishing QTEs; using the
         -- configured hand-aim mode makes the view follow that arm motion. Leaving fishing restores
@@ -173,7 +182,46 @@ local function vadd(a, b) return { X = a.X + b.X, Y = a.Y + b.Y, Z = a.Z + b.Z }
 local function vlen(a) return math.sqrt(a.X * a.X + a.Y * a.Y + a.Z * a.Z) end
 local function vdot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 
+-- BP_SmallBoat_V2's helm camera hangs on FirstPersonSpringArm. A spring arm's position lag lets
+-- the camera trail the boat when it accelerates (the view slides back over the headless body),
+-- rotation lag swings the view after hull rolls, and its collision probe can shove the camera when
+-- the cabin geometry intersects it. None of that belongs on a head-tracked VR eye. Turn them off
+-- at the first-person helm and restore the game's values on exit (USpringArmComponent fields,
+-- SpringArmComponent.h: bEnableCameraLag, bEnableCameraRotationLag, bDoCollisionTest).
+local SPRING_ARM_STEADY = { "bEnableCameraLag", "bEnableCameraRotationLag", "bDoCollisionTest" }
+local boat_arm_saved = nil -- { arm = component, values = { field = original } }
+local function steady_boat_camera(pawn)
+    if boat_arm_saved ~= nil then return end
+    local arm = pawn.FirstPersonSpringArm_GEN_VARIABLE
+    if arm == nil then arm = pawn.FirstPersonSpringArm end
+    if arm == nil then error("FirstPersonSpringArm unavailable") end
+    local values, report = {}, {}
+    for _, field in ipairs(SPRING_ARM_STEADY) do
+        local ok, v = pcall(function() return arm[field] end)
+        if ok and type(v) == "boolean" then
+            values[field] = v
+            if v then pcall(function() arm[field] = false end) end
+        end
+        report[#report + 1] = field .. "=" .. tostring(ok and v)
+    end
+    local ok_len, len = pcall(function() return arm.TargetArmLength end)
+    local ok_spd, spd = pcall(function() return arm.CameraLagSpeed end)
+    boat_arm_saved = { arm = arm, values = values }
+    log("boat helm spring arm (game values): " .. table.concat(report, " ")
+        .. " TargetArmLength=" .. tostring(ok_len and len) .. " CameraLagSpeed=" .. tostring(ok_spd and spd)
+        .. "; lag and collision probe disabled for VR")
+end
+
+local function restore_boat_camera()
+    if boat_arm_saved == nil then return end
+    local saved = boat_arm_saved
+    boat_arm_saved = nil
+    for field, v in pairs(saved.values) do pcall(function() saved.arm[field] = v end) end
+    log("boat helm spring arm restored")
+end
+
 local function restore_boat_body_alignment()
+    restore_boat_camera()
     if boat_body_saved_relative_transform == nil or actor == nil or actor.Body == nil then return end
     local saved = boat_body_saved_relative_transform
     boat_body_saved_relative_transform = nil
@@ -216,7 +264,9 @@ local function align_boat_body_to_camera(pawn)
     local delta = vsub(head_target, head)
     local distance = vlen(delta)
     if distance > 150 then error(string.format("camera/body separation %.1f cm exceeds safe helm correction", distance)) end
-    if distance > 1.0 then
+    -- Follow continuously: the old 1 cm deadband let the body sit still, then hop a whole
+    -- centimetre at once as the boat rocked, a visible stutter right under the player's view.
+    if distance > 0.05 then
         local root = actor.Body:K2_GetComponentLocation()
         root.X, root.Y, root.Z = root.X + delta.X, root.Y + delta.Y, root.Z + delta.Z
         actor.Body:K2_SetWorldLocation(root, false, {}, true)
@@ -278,11 +328,43 @@ end
 
 -- Rendered eye position (world), from UEVR's post stereo-view callback (ScriptContext.cpp:157,
 -- :1367; UE5 passes Vector3d). Averaged over both eyes. Read-only.
+local clock = 0            -- seconds since load; advanced by the pre-engine tick
 local place_items          -- defined with the held-item code below; called per frame from here
+-- Avatar hand smoothing (rendered model only; M3 gestures and the HMD view read raw poses).
+-- UObjectHook writes the raw controller transform into the hand targets before this callback, so
+-- every frame starts from the raw pose: the filter cannot drift or compound.
+local hand_filter = { cfg = { min_hz = 4, beta = 4, d_hz = 1 }, last = nil }
+hand_filter.L = { pos = smooth.euro_vec(hand_filter.cfg) }
+hand_filter.R = { pos = smooth.euro_vec(hand_filter.cfg) }
+local function smooth_hand_targets()
+    if actor == nil or arms_body_visible_mode ~= "walking" or boat_hand_anchor_direct then return end
+    hand_filter.cfg.min_hz = fit.hand_smooth_min_hz or 4
+    hand_filter.cfg.beta = fit.hand_smooth_beta or 4
+    local dt = hand_filter.last and (clock - hand_filter.last) or 0
+    hand_filter.last = clock
+    for _, h in ipairs({ { "L", actor.LeftHandTarget }, { "R", actor.RightHandTarget } }) do
+        local f, target = hand_filter[h[1]], h[2]
+        local raw, rot = target:K2_GetComponentLocation(), target:K2_GetComponentRotation()
+        if raw ~= nil and rot ~= nil and raw.X == raw.X and math.abs(raw.X) < 1e7 then
+            local p = f.pos.step(raw, dt)
+            local q = smooth.rot_to_quat(rot.Pitch, rot.Yaw, rot.Roll)
+            local reset = f.q == nil or dt <= 0 or dt > 0.25 or hand_filter.cfg.min_hz <= 0
+            f.q = reset and q or smooth.nlerp(f.q, q, f.pos.last_alpha or 1)
+            local pp, yy, rr = smooth.quat_to_rot(f.q)
+            target:K2_SetWorldLocation(Vector3d.new(p.X, p.Y, p.Z), false, {}, true)
+            target:K2_SetWorldRotation(Vector3d.new(pp, yy, rr), false, {}, true)
+        end
+    end
+end
 local pin_boat_hands_after_hook -- UObjectHook updates controller targets before this callback.
 local eye = { X = 0, Y = 0, Z = 0, n = 0 }
 uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(function(_, view_index, _, position)
     if view_index == 0 then
+        local ok_smooth, smooth_err = pcall(smooth_hand_targets)
+        if not ok_smooth and not hand_filter.err_logged then
+            hand_filter.err_logged = true
+            log("hand smoothing FAILED: " .. tostring(smooth_err))
+        end
         if place_items then place_items() end
         eye.X, eye.Y, eye.Z, eye.n = position.x, position.y, position.z, 1
     elseif eye.n == 1 then eye.X, eye.Y, eye.Z = (eye.X + position.x) / 2, (eye.Y + position.y) / 2, (eye.Z + position.z) / 2; eye.n = 2 end
@@ -504,9 +586,19 @@ local function install_torso_hook(pawn, now)
     log("torso levelling on (" .. name_str(cls:get_fname()) .. ".BlueprintUpdateAnimation post-hook)")
 end
 
-local clock = 0
-
 local hidden_on = nil  -- the game mesh whose bones we hid, so they can be restored
+
+-- BP_FishingController hides only 'head' on its own fisherman body (GG_FishermanMix,
+-- HideBoneByName at L224B). In VR the eye can sit near or behind the neck, which showed a neck
+-- stump on a headless torso. Hide neck_01 (and so the head) once per fishing actor; the game
+-- destroys that actor when fishing ends, so there is nothing to restore.
+local fishing_neck_hidden_for = nil
+local function hide_fishing_neck(pawn, id)
+    if fishing_neck_hidden_for == id then return end
+    fishing_neck_hidden_for = id
+    local ok, err = pcall(function() pawn.GG_FishermanMix:HideBoneByName("neck_01", PBO_NONE) end)
+    log(ok and "fishing body neck hidden" or ("fishing body neck hide FAILED: " .. tostring(err)))
+end
 
 local function restore_game_body()
     if hidden_on == nil then return end
@@ -799,6 +891,11 @@ local function update_boat_hand_anchors(pawn, now)
         restore_boat_body_alignment()
         return
     end
+    local ok_steady, steady_error = pcall(steady_boat_camera, pawn)
+    if not ok_steady and now - boat_alignment_error_last_log >= 2 then
+        boat_alignment_error_last_log = now
+        log("boat helm spring arm steady FAILED: " .. tostring(steady_error))
+    end
     if not arms_ready() then return end
     local ok, wheel, throttle = pcall(boat_hand_anchor_components, pawn)
     if not ok then
@@ -1015,6 +1112,8 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(_, delta)
             if not okb then log("boat arms visibility FAILED: " .. tostring(errb))
             else arms_body_visible_mode = visibility_mode end
         end
+    elseif mode == "fishing" and pawn ~= nil then
+        hide_fishing_neck(pawn, addr(pawn))
     elseif mode == "walking" then
         if actor ~= nil and arms_body_visible_mode == "boat_third_person" then
             local okv, errv = pcall(function() actor:SetActorHiddenInGame(false) end)

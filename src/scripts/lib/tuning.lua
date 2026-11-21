@@ -46,11 +46,14 @@ function tuning.merge(u)
         grip_back = num(u.grip_back, -20, 20, d.grip_back),
         camera_forward = num(u.camera_forward, -100, 100, nil),   -- UEVR VR_CameraForwardOffset (cm)
         boat_camera_forward = num(u.boat_camera_forward, -100, 100, nil), -- helm view offset (cm)
+        fishing_camera_forward = num(u.fishing_camera_forward, -100, 100, nil), -- fishing view offset (cm)
         camera_up = num(u.camera_up, -100, 100, nil),             -- UEVR VR_CameraUpOffset (cm)
         aim_method = int(u.aim_method, 0, 5),                     -- UEVR VR_AimMethod (VR.hpp:45)
         movement_orientation = int(u.movement_orientation, 0, 5), -- UEVR VR_MovementOrientation
         items_follow_hands = u.items_follow_hands == true,        -- held tools move onto the VR hands
         shoulder_swing = num(u.shoulder_swing, 0, 1, 1),          -- 0..1 of UBIK's forward clavicle turn
+        hand_smooth_min_hz = num(u.hand_smooth_min_hz, 0, 30, 4), -- avatar hand filter at rest (0 = off)
+        hand_smooth_beta = num(u.hand_smooth_beta, 0, 50, 4),     -- cutoff rise per m/s of hand speed
         item_rot = rot(u.item_rot, { p = 0, y = 0, r = 0 }),       -- held tools, turned in the hand's frame (deg)
         level_torso = u.level_torso == true,                      -- the game's torso ignores look pitch
     }

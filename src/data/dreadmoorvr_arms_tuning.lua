@@ -13,6 +13,9 @@ return {
     grip_back = 8,         -- cm from the controller grip back to your wrist
     camera_forward = -12,  -- cm, recent harness measured eye 2 cm behind shoulders; move 12 cm forward
     boat_camera_forward = -30, -- cm, pull helm view back from the forward-mounted game camera to clear the dash/compass
+    hand_smooth_min_hz = 4,  -- rendered hands only: One Euro filter cutoff at rest (Hz, 0 = off); ~40 ms
+    hand_smooth_beta = 4,    -- cutoff rises 4 Hz per m/s of hand speed, so fast moves stay crisp
+    fishing_camera_forward = 4, -- cm, fishing camera sits on the fisherman head bone; keep the eye at the face, never behind the neck
     item_rot = { p = 0, y = 15, r = 0 },    -- Claude's final live sweep (2026-11-17); turns the barrel toward the observed hook-shot line
     level_torso = true,          -- the game's torso and head ignore look pitch (keeps the view out of the face)
     items_follow_hands = true,   -- held tools ride on the VR hands (false = game's own hand position)
