@@ -5,6 +5,39 @@ Run this after injecting the current DreadmoorVR profile. Gesture thresholds liv
 Gesture smoke checks passed in the local fake UEVR/game harness, but physical tracking,
 Steam Frame input, and game feel still require a headset run.
 
+## 2026-11-22 hardware run (build `329b09b`)
+
+Nothing built since 2026-11-19 has been on hardware yet. Check in this order and note the log lines.
+
+1. **Grab mode.** Enter the first-person helm. `native grip squeeze stream connected; helm uses grab-to-engage`
+   should appear. If it is missing, the active SteamVR binding sends no squeeze readings, and the helm falls
+   back to home-pose calibration (left hand at the wheel's 120 o'clock, right hand at the hip, hold still).
+2. **Throttle.**
+   - Squeeze the right grip: a light grab pulse.
+   - Push forward about 5 cm from the grab point: a gear clunk. Forward starts at 25% and reaches 100% at 22 cm.
+   - Let go: the gear stays.
+   - Re-grab and pull back through neutral to about 15 cm of reverse. Expect a neutral clunk, then a 0.3 s rest,
+     then the reverse clunk.
+   - Grab while looking out of the window. "Forward" is the head's facing at the moment of the grab.
+3. **Wheel.** Squeeze the left grip and sweep. Expect a tick about every 1.8 cm, a bump at full lock, and a
+   centre notch on release (the wheel re-centres).
+4. **Hands.** The left hand is on the wheel rim with the thumb up. The right palm is on the throttle knob.
+   `boat hand direct socket fallback active: helm grips` every 2 s is normal.
+5. **Camera.** Accelerate: the view must not slide back over the body. Record the
+   `boat helm spring arm (game values): ...` line. `bEnableCameraLag=false` there means lag was not the cause.
+6. **Fishing.** Look down at the fish: no headless torso or neck stump. Fish a second time to confirm the
+   neck stays hidden. If the rod clips the view, lower `fishing_camera_forward` (4) toward 0.
+7. **Walking.** With the hands still, the model's hands are steady; fast swings do not lag. Tune with
+   `hand_smooth_min_hz` (4; 0 = off) and `hand_smooth_beta` (4). If the held gun trails the aim point,
+   test with `hand_smooth_min_hz = 0`.
+8. **Intro cutscene.** It shows in one eye (open issue). Note which eye and whether it looks like a video
+   or an in-engine scene. First fix to try: `VR_NativeStereoFix=true`. Fallback: `VR_RenderingMethod=1`
+   (costs frame time everywhere).
+
+Fail-safes to expect:
+- Losing tracking, opening the SteamVR dashboard, or a script error drops the throttle to neutral.
+- A pose jump faster than 4 m/s while holding releases the grab.
+
 ## 2026-11-18 candidate deployment
 
 The UE 5.6 cook completed after the editor MCP reported `/Temp/Untitled_1`, no open asset editors,
