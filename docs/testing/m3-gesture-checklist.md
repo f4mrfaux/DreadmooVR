@@ -32,7 +32,7 @@ Nothing built since 2026-11-19 has been on hardware yet. Check in this order and
    test with `hand_smooth_min_hz = 0`.
 8. **Intro cutscene.** It shows in one eye (open issue). Note which eye and whether it looks like a video
    or an in-engine scene. First fix to try: `VR_NativeStereoFix=true`. Fallback: `VR_RenderingMethod=1`
-   (costs frame time everywhere).
+   (costs frame time everywhere). **`VR_NativeStereoFix=true` is already set in the deployed config (2026-11-22 00:57; backup `config.txt.bak-nsfix`); not yet in `profile/config.txt`.**
 
 Fail-safes to expect:
 - Losing tracking, opening the SteamVR dashboard, or a script error drops the throttle to neutral.
