@@ -248,7 +248,8 @@ local function make_world()
     _G.Vector3d = { new = function(x, y, z) return { x = x, y = y, z = z, X = x, Y = y, Z = z, Pitch = x, Yaw = y, Roll = z } end }
     _G.UEVR_Vector3f = { new = function() return { x = 0, y = 0, z = 0 } end }
     _G.UEVR_Quaternionf = { new = function() return { x = 0, y = 0, z = 0, w = 1 } end }
-    _G.UEVR_UObjectHook = { activate = function() end, get_or_add_motion_controller_state = function(o) return state(o) end }
+    _G.UEVR_UObjectHook = { activate = function() end, get_or_add_motion_controller_state = function(o) return state(o) end,
+        exists = function() return true end }
     -- UEVR calls every script's callback, so registrations chain.
     local function reg(name) return function(fn)
         local prev = W.callbacks[name]
@@ -939,6 +940,21 @@ return {
         assert(W.fishing_hidden_bone == "neck_01", "the game's headless fisherman body also loses its neck stump")
         W.set_mode("walking"); run(W, 1.2)
         assert(tonumber(W.mods.VR_CameraForwardOffset) == -12, "walking restores its own eye offset")
+        -- UE reuses freed addresses: the next fishing actor can have the old one's address.
+        W.fishing_hidden_bone = nil
+        W.set_mode("fishing"); run(W, 0.3)
+        assert(W.fishing_hidden_bone == "neck_01", "a second fishing session hides the neck again")
+        assert(failures(W.logs) == "", failures(W.logs))
+    end,
+
+    test_helm_spring_arm_restore_skips_a_destroyed_boat = function()
+        local W = boot()
+        W.set_mode("boat"); run(W, 0.3)
+        local arm = W.boat_arm
+        UEVR_UObjectHook.exists = function(o) return o ~= arm end -- boat unloaded with the level
+        W.set_mode("walking"); run(W, 0.3)
+        assert(arm.bEnableCameraLag == false, "no property write lands on a freed spring arm")
+        assert(has(W.logs, "boat helm spring arm gone"), "the skipped restore is logged")
         assert(failures(W.logs) == "", failures(W.logs))
     end,
 

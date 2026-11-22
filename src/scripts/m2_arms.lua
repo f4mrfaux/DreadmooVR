@@ -216,6 +216,14 @@ local function restore_boat_camera()
     if boat_arm_saved == nil then return end
     local saved = boat_arm_saved
     boat_arm_saved = nil
+    -- Leaving the boat by a level load or save reload frees it. pcall cannot catch a native write
+    -- through a dangling UObject, so confirm the arm is still live (UObjectHook::exists,
+    -- ScriptContext.cpp:992) and skip the restore if it is gone (a new boat has fresh defaults).
+    local ok_live, live = pcall(UEVR_UObjectHook.exists, saved.arm)
+    if not (ok_live and live) then
+        log("boat helm spring arm gone (boat unloaded); nothing to restore")
+        return
+    end
     for field, v in pairs(saved.values) do pcall(function() saved.arm[field] = v end) end
     log("boat helm spring arm restored")
 end
@@ -1099,6 +1107,8 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(_, delta)
             flow:lost()
         end
     end
+    -- UE reuses freed addresses, so the next fishing actor can carry the last one's address.
+    if mode ~= "fishing" then fishing_neck_hidden_for = nil end
     if actor ~= nil and mode == "boat" then
         local ok_fp, first_person = pcall(function() return pawn.bFirstPersonCameraEnabled end)
         local visibility_mode = ok_fp and first_person == true and "boat_first_person" or "boat_third_person"

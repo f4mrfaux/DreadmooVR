@@ -92,8 +92,13 @@ uevr.sdk.callbacks.on_lua_event(function(name, data)
     if name ~= "dreadmoorvr_squeeze" or type(data) ~= "string" then return end
     local side, value = data:match("^([LR])|(.+)$")
     if side == nil then return end
-    if not grip.seen then grip.seen = true; log("native grip squeeze stream connected; helm uses grab-to-engage") end
     grip.value[side], grip.at[side] = tonumber(value), clock -- "inactive" -> nil (released)
+    -- Switch modes only on a real reading: a binding without the squeeze action reports it
+    -- inactive forever, and grab mode would then leave a helm nothing can ever grab.
+    if not grip.seen and grip.value[side] ~= nil then
+        grip.seen = true
+        log("native grip squeeze stream connected; helm uses grab-to-engage")
+    end
 end)
 -- Hysteresis: grab at boat_grab_enter, let go below boat_grab_release. A stale (>0.5 s) or
 -- inactive grip counts as released so a dead stream can never hold a control.

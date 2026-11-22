@@ -1038,6 +1038,18 @@ return {
         no_failures(W)
     end,
 
+    test_boat_unbound_grip_keeps_home_pose_calibration = function()
+        -- A SteamVR binding without the squeeze action reports it inactive forever. That must not
+        -- switch the helm to grab mode, where nothing could ever be grabbed.
+        local W = world("None", false)
+        W.set_mode("boat")
+        W.squeeze = { L = "inactive", R = "inactive" }
+        run(W, 1.5)
+        assert(not has(W, "helm uses grab%-to%-engage"), "an inactive-only grip stream leaves grab mode off")
+        assert(has(W, "boat gestures calibrated from recognized home"), "home-pose calibration still drives the helm")
+        no_failures(W)
+    end,
+
     test_boat_direction_change_rests_in_neutral_first = function()
         local W = world("None", false)
         W.set_mode("boat")
