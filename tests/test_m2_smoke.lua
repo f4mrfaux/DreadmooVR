@@ -319,10 +319,6 @@ end
 local function run(W, seconds)
     for _ = 1, math.floor(seconds / 0.05) do
         if W.pending_reply then local r = W.pending_reply; W.pending_reply = nil; W.callbacks.lua_event("dreadmoorvr_class_loaded", r) end
-        -- UObjectHook reapplies its saved controller-local offset through the *current* basis
-        -- before the post-stereo Lua callback. Simulate that engine step so direct socket anchors
-        -- must win after UObjectHook, matching the verified UEVR callback order.
-        if W.apply_controller_offsets and W.is_using_controllers ~= false then W.apply_controller_offsets() end
         W.t = (W.t or 0) + 0.05
         W.callbacks.tick(nil, 0.05)
         -- The game's anim update: ABP_V03 copies control rotation (pitch 35 = hand raised), then
@@ -330,11 +326,15 @@ local function run(W, seconds)
         W.anim.ControlRotaton.x = 35
         if W.anim_post then W.anim_post(nil, W.anim) end
         W.rig_pitch = W.anim.ControlRotaton.x
+        -- UEVR's per-frame view order: pre/post stereo for view 0, then pre/post for view 1.
+        -- UObjectHook writes controller-bound components only in the pre-stereo callback of
+        -- view 1 (UEVR-frame UObjectHook.cpp:614, `(view_index + 1) % 2 == 0`), so the raw write
+        -- lands between the two post-stereo Lua callbacks. Anything that must override it has to
+        -- run in post of view 1.
+        if W.callbacks.view then W.callbacks.view(nil, 0, 100, { x = 10, y = 0, z = 170 }, { x = 0, y = 0, z = 0 }, true) end
+        if W.apply_controller_offsets and W.is_using_controllers ~= false then W.apply_controller_offsets() end
         if W.hook_write then W.hook_write() end -- UObjectHook's raw controller write
-        if W.callbacks.view then
-            W.callbacks.view(nil, 0, 100, { x = 10, y = 0, z = 170 }, { x = 0, y = 0, z = 0 }, true)
-            W.callbacks.view(nil, 1, 100, { x = 10, y = 0, z = 170 }, { x = 0, y = 0, z = 0 }, true)
-        end
+        if W.callbacks.view then W.callbacks.view(nil, 1, 100, { x = 10, y = 0, z = 170 }, { x = 0, y = 0, z = 0 }, true) end
         if W.callbacks.xinput then
             local st = { Gamepad = { bRightTrigger = 0 } }
             W.callbacks.xinput(nil, 0, st)

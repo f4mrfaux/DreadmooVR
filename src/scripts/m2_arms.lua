@@ -339,8 +339,9 @@ end
 local clock = 0            -- seconds since load; advanced by the pre-engine tick
 local place_items          -- defined with the held-item code below; called per frame from here
 -- Avatar hand smoothing (rendered model only; M3 gestures and the HMD view read raw poses).
--- UObjectHook writes the raw controller transform into the hand targets before this callback, so
--- every frame starts from the raw pose: the filter cannot drift or compound.
+-- UObjectHook writes the raw controller transform into the hand targets in the pre-stereo callback
+-- of view 1, and this runs in post of view 1, so every frame starts from the raw pose: the filter
+-- cannot drift or compound.
 local hand_filter = { cfg = { min_hz = 4, beta = 4, d_hz = 1 }, last = nil }
 hand_filter.L = { pos = smooth.euro_vec(hand_filter.cfg) }
 hand_filter.R = { pos = smooth.euro_vec(hand_filter.cfg) }
@@ -368,17 +369,21 @@ local pin_boat_hands_after_hook -- UObjectHook updates controller targets before
 local eye = { X = 0, Y = 0, Z = 0, n = 0 }
 uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(function(_, view_index, _, position)
     if view_index == 0 then
+        eye.X, eye.Y, eye.Z, eye.n = position.x, position.y, position.z, 1
+    elseif eye.n == 1 then eye.X, eye.Y, eye.Z = (eye.X + position.x) / 2, (eye.Y + position.y) / 2, (eye.Z + position.z) / 2; eye.n = 2 end
+    -- UObjectHook moves motion-controller components only in the pre-stereo callback of view 1
+    -- (UEVR-frame UObjectHook.cpp:614, `(view_index + 1) % 2 == 0`). Anything that overrides
+    -- the hand targets must run after that, here in post of the same view; in post of view 0
+    -- the raw write lands on top of it before the frame renders.
+    if (view_index + 1) % 2 == 0 then
         local ok_smooth, smooth_err = pcall(smooth_hand_targets)
         if not ok_smooth and not hand_filter.err_logged then
             hand_filter.err_logged = true
             log("hand smoothing FAILED: " .. tostring(smooth_err))
         end
         if place_items then place_items() end
-        eye.X, eye.Y, eye.Z, eye.n = position.x, position.y, position.z, 1
-    elseif eye.n == 1 then eye.X, eye.Y, eye.Z = (eye.X + position.x) / 2, (eye.Y + position.y) / 2, (eye.Z + position.z) / 2; eye.n = 2 end
-    -- UObjectHook writes motion-controller component transforms during its pre-stereo callback.
-    -- Pin socket-fallback targets after that update, so the rendered hands stay on the controls.
-    if view_index == 0 and pin_boat_hands_after_hook then pin_boat_hands_after_hook() end
+        if pin_boat_hands_after_hook then pin_boat_hands_after_hook() end
+    end
 end)
 
 -- Raw SteamVR device position in metres (tracking space), uevr.params.vr.get_pose

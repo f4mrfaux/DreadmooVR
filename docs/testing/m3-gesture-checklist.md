@@ -5,6 +5,37 @@ Run this after injecting the current DreadmoorVR profile. Gesture thresholds liv
 Gesture smoke checks passed in the local fake UEVR/game harness, but physical tracking,
 Steam Frame input, and game feel still require a headset run.
 
+## 2026-11-23 00:52 run results (build `329b09b`, `VR_NativeStereoFix=true`)
+
+Logs: `build/run_1123_0052/`. Bob: the right eye showed no game world in gameplay (in the intro it showed
+only the subtitles), and arm tracking was "totally broken" while walking.
+
+- **Arms:** both hand targets stayed at one world point (`62564,19309,400`, rotation `0,-145,0`) for the
+  whole run, the same point for both hands, while the body walked 25 m away. The raw SteamVR poses
+  (`raw_span`, `raw_hand*_below_eye`) kept changing, so tracking reached UEVR but never the targets.
+- **Cause:** UEVR's UObjectHook moves motion-controller components only in the pre-stereo callback of the
+  second view (`(view_index + 1) % 2 == 0`, `UEVR-frame/src/mods/UObjectHook.cpp:614`, commit `4ee5c6b`,
+  the one running). NativeStereoFix renders the right eye in a separate scene-capture pass, and the
+  missing right-eye world plus the frozen targets fit view 1 never reaching that callback. It is the
+  only config difference from the previous run.
+- **Action:** `config.txt` restored from `config.txt.bak-nsfix` (2026-11-23 08:40). The failed config is kept as
+  `config.txt.nsfix-failed-20261123`. The intro one-eye issue is open again; NativeStereoFix is ruled out.
+- **Second bug found in the source:** `smooth_hand_targets` and `pin_boat_hands_after_hook` run in the
+  post-stereo callback of view 0. That is before UObjectHook writes the raw pose (pre-stereo of view 1),
+  so the raw pose overwrites them. The rendered hands get no smoothing, and the helm hand pin is overwritten
+  whenever the motion-controller states are active. **Fixed 2026-11-23:** smoothing, held-item placement and
+  the helm pin now run in post of view 1. The smoke harness now fakes UEVR's real order (post view 0, then
+  UObjectHook's write, then post view 1); four tests failed under it before the fix. 185/185 pass, deployed.
+
+**Next run** (config is back to `VR_NativeStereoFix=false`):
+1. Both eyes show the world in gameplay. Note which eye the intro shows in.
+2. Walk around: both hands follow the controllers. In the log, the `arm L target=` and `arm R target=`
+   values differ and change as you move.
+3. Hands held still: steady. If walking feels off, set `hand_smooth_min_hz = 0` in the tuning file (live
+   reload) to tell smoothing apart from the rest.
+4. Helm: the hands stay on the wheel rim and the throttle knob.
+5. A held gun or tool stays in the hand while you swing it (its placement moved later in the frame).
+
 ## 2026-11-22 hardware run (build `329b09b`)
 
 Nothing built since 2026-11-19 has been on hardware yet. Check in this order and note the log lines.
