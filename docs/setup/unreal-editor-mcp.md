@@ -1,6 +1,6 @@
 # Unreal editor + MCP setup (2026-11-15)
 
-How the mod's authoring editor is set up so Claude Code can drive it.
+How the mod's authoring editor is set up for Claude Code and Codex.
 
 ## Pieces
 
@@ -10,6 +10,7 @@ How the mod's authoring editor is set up so Claude Code can drive it.
 | Mod project | `unreal/Dreadmoor/Dreadmoor.uproject` | C++ project, `EngineAssociation` 5.6. Named **Dreadmoor** to match the game's project, so cooked content mounts at the same `/Game/...` paths (`Dreadmoor/Content/...` in the pak). |
 | EngineWire 0.6.0 | `unreal/Dreadmoor/Plugins/EngineWire` | MCP plugin from [ChiR24/Unreal_mcp](https://github.com/ChiR24/Unreal_mcp), MIT. Source release from `Downloads\EngineWire-0.6.0`. Editor-only modules, so it is not cooked into the mod. |
 | MCP client config | `.mcp.json` (repo root) | Runs `npx unreal-engine-mcp-server@0.6.0` (stdio proxy, Node 20.19+). `UE_PROJECT_PATH` lets it read the token itself, so no token is stored in config. |
+| Codex MCP config | `%USERPROFILE%\.codex\config.toml` | Registers the same stdio proxy as `[mcp_servers.unreal-engine]`. It passes `UE_PROJECT_PATH`; the proxy reads the capability token from the project at startup. The token itself is not copied into Codex config. |
 
 Why EngineWire: it supports UE 5.0–5.8, is active and MIT-licensed, and edits Blueprint event
 graphs, Animation Blueprints, skeletons, Control Rig/IK, and runs PIE with screenshots. Epic's
@@ -30,14 +31,15 @@ Call `Build.bat` from PowerShell. Calling it through `cmd //c` from Git Bash bre
 2. Within about 15 s the plugin listens on `127.0.0.1:3000/mcp` and writes
    `unreal/Dreadmoor/Saved/MCP/capability-token`. Treat the token as a password. Clients send it
    in the `X-MCP-Capability-Token` header. Delete the file and restart the editor to rotate it.
-3. Claude Code loads `.mcp.json` at startup and asks you to approve the `unreal-engine` server.
-   The editor must already be running.
+3. Claude Code loads `.mcp.json` at startup. Codex reads `%USERPROFILE%\.codex\config.toml` and
+   starts the same stdio proxy. The editor must already be running; start a new Codex session after
+   changing its MCP config.
 
 The server exposes one tool, `unreal`, with four operations: search, describe, execute and configure.
 
 ## Status
 
-- Verified: the UE 5.6 editor loads EngineWire; hand-sent MCP `initialize`, `search`, `describe`, and read-only `execute` calls work over HTTP.
+- Verified: the UE 5.6 editor loads EngineWire; hand-sent MCP `initialize`, `search`, `describe`, and read-only `execute` calls work over HTTP. On 2026-11-24, the cached 0.6.0 stdio proxy connected from Codex's host config and completed a live read-only search.
 - Not yet verified: Claude Code's stdio proxy attachment and EngineWire Blueprint graph writes in UE 5.6.
 - The mod's cooking and pak packaging workflow is in `tools/cook.ps1`; this MCP setup note does not validate a fresh cook.
 
@@ -68,3 +70,7 @@ the asset registry confirmed that the two boat Blueprint paths were absent. Use 
 `tools/re` IoStore/Kismet pipeline for shipped game Blueprint bytecode; use EngineWire for the
 mod project's editable assets. Record which source was used in research notes so cooked-code
 findings are not described as live editor-graph reads.
+
+The 2026-11-24 Codex MCP verification found the editor open on `/Temp/Untitled_1` (146 actors,
+transient). MCP was live, but it could inspect only the authoring project and temporary editor world;
+it cannot reveal or change the shipped game's cooked intro sequence.

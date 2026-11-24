@@ -366,8 +366,52 @@ local function smooth_hand_targets()
     end
 end
 local pin_boat_hands_after_hook -- UObjectHook updates controller targets before this callback.
-local eye = { X = 0, Y = 0, Z = 0, n = 0 }
-uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(function(_, view_index, _, position)
+local eye = {
+    X = 0, Y = 0, Z = 0, n = 0,
+    diag_at = 0, diag_view0 = 0, diag_view1 = 0, diag_other = 0, diag_override = 0,
+    diag_unpaired_view1 = 0, diag_saw_view0 = false,
+    diag_rot0 = nil, diag_rot1 = nil,
+}
+local function rot_text(rot)
+    if not rot then return "unavailable" end
+    return string.format("%.2f,%.2f,%.2f", rot.x, rot.y, rot.z)
+end
+local function rot_delta_text(a, b)
+    if not a or not b then return "unavailable" end
+    local function angle_delta(x, y) return (x - y + 180) % 360 - 180 end
+    return string.format("%.3f,%.3f,%.3f", angle_delta(a.x, b.x), angle_delta(a.y, b.y), angle_delta(a.z, b.z))
+end
+uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(function(_, view_index, _, position, rotation, is_double)
+    -- Low-rate, read-only trace for stereo regressions. This records callback counts/order,
+    -- eye position, and the final per-eye view rotation. It does not infer that callbacks equal
+    -- rendered/presented frames.
+    if rotation then
+        local ok_rot, rx, ry, rz = pcall(function() return rotation.x, rotation.y, rotation.z end)
+        if ok_rot and type(rx) == "number" and type(ry) == "number" and type(rz) == "number" then
+            local sample = { x = rx, y = ry, z = rz }
+            if view_index == 0 then eye.diag_rot0 = sample
+            elseif view_index == 1 then eye.diag_rot1 = sample end
+        end
+    end
+    if view_index == 0 then
+        eye.diag_view0 = eye.diag_view0 + 1
+        eye.diag_saw_view0 = true
+    elseif view_index == 1 then
+        eye.diag_view1 = eye.diag_view1 + 1
+        if not eye.diag_saw_view0 then eye.diag_unpaired_view1 = eye.diag_unpaired_view1 + 1 end
+        eye.diag_saw_view0 = false
+    else
+        eye.diag_other = eye.diag_other + 1
+    end
+    if clock - eye.diag_at >= 1 then
+        eye.diag_at = clock
+        log(string.format("stereo callback diag: view0=%d view1=%d other=%d post_view1_override=%d view1_without_prior_view0=%d last_view=%s is_double=%s eye_n=%d eye=(%.1f,%.1f,%.1f) rot0=(%s) rot1=(%s) rot01_delta=(%s)",
+            eye.diag_view0, eye.diag_view1, eye.diag_other, eye.diag_override, eye.diag_unpaired_view1,
+            tostring(view_index), tostring(is_double), eye.n,
+            position and position.x or 0, position and position.y or 0, position and position.z or 0,
+            rot_text(eye.diag_rot0), rot_text(eye.diag_rot1), rot_delta_text(eye.diag_rot0, eye.diag_rot1)))
+        eye.diag_view0, eye.diag_view1, eye.diag_other, eye.diag_override, eye.diag_unpaired_view1 = 0, 0, 0, 0, 0
+    end
     if view_index == 0 then
         eye.X, eye.Y, eye.Z, eye.n = position.x, position.y, position.z, 1
     elseif eye.n == 1 then eye.X, eye.Y, eye.Z = (eye.X + position.x) / 2, (eye.Y + position.y) / 2, (eye.Z + position.z) / 2; eye.n = 2 end
@@ -376,6 +420,7 @@ uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(function(_, view_index, 
     -- the hand targets must run after that, here in post of the same view; in post of view 0
     -- the raw write lands on top of it before the frame renders.
     if (view_index + 1) % 2 == 0 then
+        eye.diag_override = eye.diag_override + 1
         local ok_smooth, smooth_err = pcall(smooth_hand_targets)
         if not ok_smooth and not hand_filter.err_logged then
             hand_filter.err_logged = true
