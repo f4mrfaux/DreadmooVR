@@ -41,6 +41,7 @@ local wristfit = load_module("wristfit")
 local smooth = load_module("smooth")
 local ubik = load_module("ubik")
 local itemfollow = load_module("itemfollow")
+local timing = load_module("perf").new(log)   -- read-only section timing
 local boatcontrols = load_module("boatcontrols").new(
     -- Colon call: UEVR binds get_mod_value as a lambda taking the VR object
     -- (lua-api ScriptContext.cpp:482). The old dot call threw on every read, so the helm
@@ -381,7 +382,7 @@ local function rot_delta_text(a, b)
     local function angle_delta(x, y) return (x - y + 180) % 360 - 180 end
     return string.format("%.3f,%.3f,%.3f", angle_delta(a.x, b.x), angle_delta(a.y, b.y), angle_delta(a.z, b.z))
 end
-uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(function(_, view_index, _, position, rotation, is_double)
+uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(timing:wrap("stereo", function(_, view_index, _, position, rotation, is_double)
     -- Low-rate, read-only trace for stereo regressions. This records callback counts/order,
     -- eye position, and the final per-eye view rotation. It does not infer that callbacks equal
     -- rendered/presented frames.
@@ -429,7 +430,7 @@ uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(function(_, view_index, 
         if place_items then place_items() end
         if pin_boat_hands_after_hook then pin_boat_hands_after_hook() end
     end
-end)
+end))
 
 -- Raw SteamVR device position in metres (tracking space), uevr.params.vr.get_pose
 -- (ScriptContext.cpp:456, PluginLoader get_pose = VR::get_transform).
@@ -1120,7 +1121,10 @@ local function update_finger_animation(delta)
 end
 
 local controls_err_logged = false
-uevr.sdk.callbacks.on_pre_engine_tick(function(_, delta)
+follow_items = timing:wrap("follow_items", follow_items)
+solve_arms = timing:wrap("solve_arms", solve_arms)
+sample_arms = timing:wrap("sample_arms", sample_arms)
+uevr.sdk.callbacks.on_pre_engine_tick(timing:wrap("tick", function(_, delta)
     clock = clock + (delta or 0)
     local pawn = gameapi.local_pawn()
     local mode = pawn and modes.classify(gameapi.class_chain(pawn)) or nil
@@ -1224,7 +1228,7 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(_, delta)
     if flow.status ~= before and (flow.status == "fail" or flow.status == "no_reply" or flow.status == "spawn_failed") then
         log("stopped: " .. flow.status .. (flow.reason and (" - " .. flow.reason) or ""))
     end
-end)
+end))
 
 uevr.sdk.callbacks.on_script_reset(function()
     local ok, err = pcall(boatcontrols.update, boatcontrols, nil)

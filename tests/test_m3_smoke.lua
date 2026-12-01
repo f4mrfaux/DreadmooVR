@@ -2,7 +2,7 @@
 -- the real one) and a fake game. Real names: tools sit at HookSimple / KnifeSocket, and the hook
 -- gun's Hook mesh is hidden while the hook is out (docs/research/2026-11-17-remaining-hooks.md).
 local STAGE = "build/smoke3/"
-local LIBS = { "gameapi", "modes", "gestures", "reticle", "armsloader" }
+local LIBS = { "gameapi", "modes", "gestures", "reticle", "armsloader", "perf" }
 local DT = 1 / 60
 local LOCKPICK_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/Lockpicking/WBP_QTE_Lockpicking.WBP_QTE_Lockpicking_C"
 local WATER_PUMP_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/WaterPump/WBP_QTE_WaterPump.WBP_QTE_WaterPump_C"

@@ -22,6 +22,7 @@
 #include "openvr.h"
 #include "uevr/Plugin.hpp"
 #include "core.hpp"
+#include "frame_log.hpp"
 
 using namespace uevr;
 
@@ -66,6 +67,7 @@ public:
     }
 
     void on_pre_engine_tick(API::UGameEngine*, float) override {
+        m_frame_log.begin_tick();
         ping_lua();
         std::vector<std::string> ui_results;
         {
@@ -97,6 +99,10 @@ public:
             m_last_report_ms = now_ms();
             write_report();
         }
+    }
+
+    void on_post_engine_tick(API::UGameEngine*, float) override {
+        if (auto status = m_frame_log.end_tick(); !status.empty()) log("%s", status.c_str());
     }
 
     // Observe only: the gamepad the game receives (runs after UEVR's VR mapping).
@@ -268,6 +274,10 @@ private:
         m_system = static_cast<vr::IVRSystem*>(get(vr::IVRSystem_Version, &e2));
         log("IVRInput %s (err %d), IVRSystem %s (err %d)", m_input ? "ok" : "MISSING", (int)e1,
             m_system ? "ok" : "MISSING", (int)e2);
+        vr::EVRInitError e3 = vr::VRInitError_None;
+        auto* compositor = static_cast<vr::IVRCompositor*>(get(vr::IVRCompositor_Version, &e3));
+        const bool logging = m_frame_log.open(API::get()->get_persistent_dir(), compositor);
+        log("perf log %s, IVRCompositor %s (err %d)", logging ? "open" : "FAILED to open", compositor ? "ok" : "MISSING", (int)e3);
         if (m_input == nullptr) return;
 
         const char* hands[2] = {"/user/hand/left", "/user/hand/right"};
@@ -491,6 +501,7 @@ private:
 
     std::mutex m_mtx;  // guards telemetry state shared with on_xinput_get_state
     std::string m_pending_class;  // M1: class path requested by Lua, loaded on the game thread
+    dvr::FrameLog m_frame_log;  // game thread only
     dvr::TelemetryConfig m_cfg{};
     vr::IVRInput* m_input{nullptr};
     vr::IVRSystem* m_system{nullptr};

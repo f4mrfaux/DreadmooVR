@@ -107,6 +107,40 @@ private:
     std::unordered_map<std::string, std::string> m_last;
 };
 
+// Picks which compositor frames to write from overlapping GetFrameTimings polls: each index once,
+// and only once it is `settle` frames old (the newest entries are still being filled in).
+class FrameCursor {
+public:
+    explicit FrameCursor(uint32_t settle) : m_settle(settle) {}
+    bool take(uint32_t index, uint32_t newest) {
+        if (m_any && newest < m_last) m_any = false;  // SteamVR restarted its counter
+        if (index > newest || newest - index < m_settle) return false;
+        if (m_any && index <= m_last) return false;
+        m_any = true;
+        m_last = index;
+        return true;
+    }
+
+private:
+    uint32_t m_settle;
+    uint32_t m_last{0};
+    bool m_any{false};
+};
+
+// Stops a growing file at a fixed size.
+class ByteBudget {
+public:
+    explicit ByteBudget(size_t cap) : m_left(cap) {}
+    bool allow(size_t n) {
+        if (n > m_left) { m_left = 0; return false; }
+        m_left -= n;
+        return true;
+    }
+
+private:
+    size_t m_left;
+};
+
 // Phase 2 telemetry settings, read from <profile>\dreadmoorvr_telemetry.txt (optional).
 struct TelemetryConfig {
     float analog_step = 0.25f;   // analog values are quantised to this step

@@ -84,6 +84,23 @@ static void budgets_separate() {
     assert(digital.change("X@R", "1"));          // digital still logs
 }
 
+static void frame_cursor() {
+    dvr::FrameCursor c(3);
+    assert(!c.take(98, 100));                     // newest 3 may still be filling in
+    assert(c.take(90, 100) && c.take(91, 100));
+    assert(!c.take(90, 100) && !c.take(91, 100)); // already written
+    assert(c.take(97, 100) && !c.take(98, 100));
+    assert(c.take(98, 101));
+    assert(!c.take(5, 7));                        // counter restarted, not settled yet
+    assert(c.take(4, 7) && !c.take(4, 7));
+    assert(!dvr::FrameCursor(3).take(0, 2));      // no underflow
+}
+
+static void byte_budget() {
+    dvr::ByteBudget b(10);
+    assert(b.allow(6) && b.allow(4) && !b.allow(1));
+}
+
 int main(int argc, char** argv) {
     parse_manifest_finds_actions();
     parse_manifest_bad_input();
@@ -94,6 +111,8 @@ int main(int argc, char** argv) {
     analog_step();
     mapping_multi();
     budgets_separate();
+    frame_cursor();
+    byte_budget();
     if (argc > 1) {  // optional: parse a real actions.json and list it
         std::ifstream f(argv[1]); std::stringstream ss; ss << f.rdbuf();
         auto v = dvr::parse_manifest(ss.str());
@@ -101,6 +120,6 @@ int main(int argc, char** argv) {
         for (auto& a : v) std::printf("%s %s\n", a.type.c_str(), a.name.c_str());
         std::printf("parsed %zu actions\n", v.size());
     }
-    std::puts("test_core: 9 passed");
+    std::puts("test_core: 11 passed");
     return 0;
 }

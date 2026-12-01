@@ -288,6 +288,13 @@ local ui_poke_armed = true
 local ui_click_serial, ui_click_pending = 0, nil
 local dam_qte_active, ship_upgrade_ui_active = false, false
 local ui_scan = { dam_at = -math.huge, dam_ok = false, ship_at = -math.huge, ship_ok = false }
+-- Read-only timing (lib/perf.lua). It lives in ui_scan because this file is near Lua's local limit.
+ui_scan.perf = load_module("perf").new(log)
+ui_scan.find_class = ui_scan.perf:wrap("find_class", function(name) return uevr.api:find_uobject(name) end)
+ui_scan.find_wbl = ui_scan.perf:wrap("find_wbl", function() return uevr.api:find_uobject("Class /Script/UMG.WidgetBlueprintLibrary") end)
+ui_scan.get_widgets = ui_scan.perf:wrap("get_widgets", function(wbl, pawn, found, cls)
+    wbl:get_class_default_object():GetAllWidgetsOfClass(pawn, found, cls, false)
+end)
 local water_pump_ui_active, lockpick_ui_active, interact_qte_ui_active = false, false, false
 local ui_gesture_active = false
 local ui_camera_aim_active = false
@@ -597,13 +604,13 @@ local function is_extra_ui_widget_open(name, force_scan)
     if not force_scan and clock - entry.scan_at < 0.25 then return entry.active, entry.scan_ok end
     entry.scan_at, entry.active, entry.scan_ok = clock, false, false
     local ok = pcall(function()
-        local cls = uevr.api:find_uobject(EXTRA_UI_WIDGETS[name])
-        local wbl = uevr.api:find_uobject("Class /Script/UMG.WidgetBlueprintLibrary")
+        local cls = ui_scan.find_class(EXTRA_UI_WIDGETS[name])
+        local wbl = ui_scan.find_wbl()
         local pawn = uevr.api:get_local_pawn(0)
         if wbl == nil or pawn == nil then return end
         if cls == nil then entry.scan_ok = true; return end
         local found = {}
-        wbl:get_class_default_object():GetAllWidgetsOfClass(pawn, found, cls, false)
+        ui_scan.get_widgets(wbl, pawn, found, cls)
         entry.scan_ok = true
         for _, widget in ipairs(found) do
             local visible_ok, visible = pcall(function() return widget:IsVisible() end)
@@ -619,13 +626,13 @@ local function is_dam_qte_open(force_scan)
     ui_scan.dam_at = clock
     dam_qte_active, ui_scan.dam_ok = false, false
     local ok = pcall(function()
-        local cls = uevr.api:find_uobject(DAM_QTE_WIDGET)
-        local wbl = uevr.api:find_uobject("Class /Script/UMG.WidgetBlueprintLibrary")
+        local cls = ui_scan.find_class(DAM_QTE_WIDGET)
+        local wbl = ui_scan.find_wbl()
         local pawn = uevr.api:get_local_pawn(0)
         if wbl == nil or pawn == nil then return end
         if cls == nil then ui_scan.dam_ok = true; return end
         local found = {}
-        wbl:get_class_default_object():GetAllWidgetsOfClass(pawn, found, cls, false)
+        ui_scan.get_widgets(wbl, pawn, found, cls)
         ui_scan.dam_ok = true
         for _, widget in ipairs(found) do
             local visible_ok, visible = pcall(function() return widget:IsVisible() end)
@@ -642,13 +649,13 @@ local function is_ship_upgrade_ui_open(force_scan)
     ui_scan.ship_at = clock
     ship_upgrade_ui_active, ui_scan.ship_ok = false, false
     local ok = pcall(function()
-        local cls = uevr.api:find_uobject(SHIP_UPGRADE_WIDGET)
-        local wbl = uevr.api:find_uobject("Class /Script/UMG.WidgetBlueprintLibrary")
+        local cls = ui_scan.find_class(SHIP_UPGRADE_WIDGET)
+        local wbl = ui_scan.find_wbl()
         local pawn = uevr.api:get_local_pawn(0)
         if wbl == nil or pawn == nil then return end
         if cls == nil then ui_scan.ship_ok = true; return end
         local found = {}
-        wbl:get_class_default_object():GetAllWidgetsOfClass(pawn, found, cls, false)
+        ui_scan.get_widgets(wbl, pawn, found, cls)
         ui_scan.ship_ok = true
         for _, widget in ipairs(found) do
             local visible_ok, visible = pcall(function() return widget:IsVisible() end)
@@ -1871,7 +1878,7 @@ local function step(pawn)
     end
 end
 
-uevr.sdk.callbacks.on_pre_engine_tick(function(_, delta)
+uevr.sdk.callbacks.on_pre_engine_tick(ui_scan.perf:wrap("tick", function(_, delta)
     clock = clock + (delta or 0)
     if ui_click_pending ~= nil and clock - ui_click_pending.time > 0.75 then
         log("UI mouse click confirmation timed out: id=" .. tostring(ui_click_pending.id)
@@ -1999,16 +2006,16 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(_, delta)
             log("guard gesture FAILED: " .. tostring(blocked))
         end
     end
-end)
+end))
 
 -- Copy the steering-wheel actor's post-game rotation to its separately spawned cosmetic,
 -- matching BP_ShipSteeringWheel.ReceiveTick.
 -- Run after the boat Blueprint tick so its cosmetic tick cannot leave the overlay behind.
-uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(function(_, view_index)
+uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(ui_scan.perf:wrap("stereo", function(_, view_index)
     if view_index ~= 0 or active_mode ~= "boat" then return end
     local pawn = gameapi.local_pawn()
     if pawn ~= nil and supports_wheel_boat(pawn) then sync_cosmetic_wheel(pawn) end
-end)
+end))
 
 -- The virtual press: while a tap is down the right trigger reads fully pressed; during the gap
 -- between taps it reads released, so taps stay distinct even over a held trigger. Otherwise the
