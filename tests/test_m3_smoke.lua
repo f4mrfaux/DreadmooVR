@@ -167,6 +167,7 @@ local function world(tool_socket, on_body)
             vr = {
                 is_using_controllers = function() return W.controllers_active end,
                 set_mod_value = function(key, value) W.mods[key] = value end,
+                get_mod_value = function(_, key) return W.mods[key] end, -- colon call in UEVR
                 get_left_controller_index = function() return 1 end, get_right_controller_index = function() return 2 end,
                 get_hmd_index = function() return 0 end,
                 get_left_joystick_source = function() return 1 end,
@@ -1435,7 +1436,7 @@ return {
         W.right = function() return v(0.2, 1.2, 0.2) end -- behind the HMD/body plane
         run(W, 0.3)
         assert(has(W, "guard released"), "moving behind the body should release guard")
-        assert(W.mods.VR_AimMethod == "2", "walking right-hand aim is restored after guard release")
+        assert(W.mods.VR_AimMethod == "1", "a melee tool never hands the view to the controller, even after guard release")
         no_failures(W)
     end,
 
@@ -1531,5 +1532,26 @@ return {
         assert(state.Gamepad.bRightTrigger == 17)
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.bRightTrigger == 255)
+    end,
+    -- 2026-12-01 run B: right-hand aim in walking mode let wrist curls and twists turn the view.
+    test_hmd_owns_aim_in_walking_without_an_aimed_tool = function()
+        local W = world("KnifeSocket", false)
+        run(W, 0.2)
+        assert(W.mods.VR_AimMethod == "1", "melee/empty hands: aim stays on the HMD, got " .. tostring(W.mods.VR_AimMethod))
+        W.mods.VR_AimMethod = "2" -- M2 writes the tuning value on a mode transition
+        run(W, 0.05)
+        assert(W.mods.VR_AimMethod == "1", "an outside write of hand aim is corrected on the next tick")
+        assert(has(W, "aim method: head"), "the switch is logged")
+        no_failures(W)
+    end,
+
+    test_hand_aim_only_while_the_hook_gun_is_held = function()
+        local W = world("HookSimple", false)
+        run(W, 0.2)
+        assert(W.mods.VR_AimMethod == "2", "hook gun: the right hand aims, got " .. tostring(W.mods.VR_AimMethod))
+        W.mesh.AttachChildren = {} -- holstered
+        run(W, 0.1)
+        assert(W.mods.VR_AimMethod == "1", "putting the gun away gives the view back to the HMD")
+        no_failures(W)
     end,
 }

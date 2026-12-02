@@ -19,7 +19,7 @@ return {
     item_rot = { p = 0, y = 15, r = 0 },    -- Claude's final live sweep (2026-11-17); turns the barrel toward the observed hook-shot line
     level_torso = true,          -- the game's torso and head ignore look pitch (keeps the view out of the face)
     items_follow_hands = true,   -- held tools ride on the VR hands (false = game's own hand position)
-    aim_method = 2,              -- UEVR: 1 = head, 2 = right controller (aim + hook gun follow the hand)
+    aim_method = 2,              -- UEVR aim while the hook gun or harpoon is out (2 = right hand); head otherwise
     movement_orientation = 1,    -- UEVR: 0 = game aim, 1 = head (walking follows where you look)
     camera_up = 0,         -- cm, UEVR camera up offset (profile had 34: view + hands sat ~32 cm above the body)
     -- M3 gestures (m3_gestures.lua). Distances in metres, SteamVR space, gun hand's frame

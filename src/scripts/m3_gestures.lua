@@ -317,8 +317,6 @@ ui_scan.get_widgets = ui_scan.perf:wrap("get_widgets", function(wbl, pawn, found
 end)
 local water_pump_ui_active, lockpick_ui_active, interact_qte_ui_active = false, false, false
 local ui_gesture_active = false
-local ui_camera_aim_active = false
-local ui_camera_aim_error_state = nil
 local ui_scan_error_last_log = -math.huge
 local ui_qte_interact_until = 0
 local world_interact_target, world_interact_target_since = nil, nil
@@ -335,21 +333,40 @@ local function reset_ui_poke()
     ui_poke_armed = true
 end
 
-local function set_ui_camera_aim(active)
-    if active == ui_camera_aim_active then return end
-    local aim = active and 1 or math.floor(cfg.aim_method)
-    local ok, err = pcall(function() uevr.params.vr.set_mod_value("VR_AimMethod", string.format("%d", aim)) end)
-    if ok then
-        ui_camera_aim_active = active
-        ui_camera_aim_error_state = nil
-        log(active and "gesture UI camera aim: HMD owns view; hand cursor stays independent"
-            or "gesture UI camera aim restored: " .. tostring(aim))
-    elseif ui_camera_aim_error_state ~= active then
-        ui_camera_aim_error_state = active
-        log("gesture UI camera aim FAILED: " .. tostring(err))
+local guarding, guard_since, guard_release_until = false, nil, -math.huge
+
+-- One owner for UEVR's aim method while M3 runs walking mode and the gesture UIs. The HMD owns
+-- the view (1). Right-hand aim (cfg.aim_method) only while an aimed tool is out and no UI or
+-- guard needs the hand: UEVR's controller aim turns the whole view by the controller's flattened
+-- yaw (UEVR IXRTrackingSystemHook.cpp:1965), so wrist curls and twists moved the camera.
+-- Reads the live value each tick because M2's mode transitions also write it.
+-- docs/research/2026-12-01-camera-vs-hand-aim.md
+local AIMED_TOOLS = { hookgun = true, harpoon = true }
+local aim_error_logged, aim_written = false, nil
+local function wanted_aim(ui_active)
+    if ui_active or guarding or not AIMED_TOOLS[tool] then return 1 end
+    return math.floor(cfg.aim_method)
+end
+local function apply_aim(want)
+    local vr = uevr.params.vr
+    local ok, wrote = pcall(function()
+        -- An unreadable value falls back to our last write, so it cannot rewrite every tick.
+        local current = tonumber(vr:get_mod_value("VR_AimMethod")) or aim_written
+        if current == want then return false end
+        vr.set_mod_value("VR_AimMethod", string.format("%d", want))
+        aim_written = want
+        return true
+    end)
+    if not ok then
+        if not aim_error_logged then aim_error_logged = true; log("aim method FAILED: " .. tostring(wrote)) end
+        return
+    end
+    aim_error_logged = false
+    if wrote then
+        log(want == 1 and "aim method: head (HMD owns the view)"
+            or string.format("aim method: %d for %s (hand aims the tool)", want, tostring(tool)))
     end
 end
-local guarding, guard_since, guard_release_until = false, nil, -math.huge
 local fishing_reeling = false
 local fishing_cast_held, fishing_cast_armed, fishing_cast_load_since = false, true, nil
 local fishing_bite_qte_active, fishing_bite_start_y, fishing_bite_start_time = false, nil, nil
@@ -525,7 +542,6 @@ local function dot_show(on)
 end
 
 local function deactivate()
-    if ui_camera_aim_active then set_ui_camera_aim(false) end
     reset_ui_poke()
     ui_gesture_active = false
     input_active = false
@@ -565,10 +581,7 @@ local function deactivate()
     boat_feel.neutral_since, boat_feel.at_lock, boat_feel.steering = nil, false, false
     boat_feel.lever_m, boat_feel.wheel_m, boat_feel.last_hands = 0, 0, nil
     boat_feel.l_anchor, boat_feel.r_anchor = nil, nil
-    if guarding then
-        guard_release_until = clock + 0.1
-        pcall(function() uevr.params.vr.set_mod_value("VR_AimMethod", string.format("%d", math.floor(cfg.aim_method))) end)
-    end
+    if guarding then guard_release_until = clock + 0.1 end
     guarding, guard_since = false, nil
     rebuild()
     tool, tool_comp, tool_id, hook_out = nil, nil, nil, false
@@ -1953,7 +1966,7 @@ uevr.sdk.callbacks.on_pre_engine_tick(ui_scan.perf:wrap("tick", function(_, delt
         or not lockpick_scan_ok or not interact_scan_ok
     local ui_active = mode == "crafting" or dam_ui or ship_upgrade_ui or water_pump_ui_active
         or lockpick_ui_active or interact_qte_ui_active or ui_scan_unknown
-    set_ui_camera_aim(ui_active)
+    if ui_active then apply_aim(1) end
     if ui_active ~= ui_gesture_active then
         ui_gesture_active = ui_active
         log(ui_active and string.format("UI gesture active (mode=%s, dam=%s, ship=%s, water_pump=%s, lockpick=%s, interact=%s, scan_unknown=%s)",
@@ -2011,11 +2024,6 @@ uevr.sdk.callbacks.on_pre_engine_tick(ui_scan.perf:wrap("tick", function(_, delt
             local was_guarding = guarding
             if blocked ~= was_guarding then
                 log(blocked and "guard held" or "guard released")
-                pcall(function()
-                    local aim = blocked and 1 or math.floor(cfg.aim_method)
-                    uevr.params.vr.set_mod_value("VR_AimMethod", string.format("%d", aim))
-                    log("guard aim method: " .. (blocked and "head" or tostring(aim)))
-                end)
                 rebuild()
                 if was_guarding then guard_release_until = clock + 0.1 end
             end
@@ -2026,6 +2034,7 @@ uevr.sdk.callbacks.on_pre_engine_tick(ui_scan.perf:wrap("tick", function(_, delt
             log("guard gesture FAILED: " .. tostring(blocked))
         end
     end
+    apply_aim(wanted_aim(false))
 end))
 
 -- Copy the steering-wheel actor's post-game rotation to its separately spawned cosmetic,
