@@ -30,4 +30,9 @@ Beyond that, I found no other behaviour regression in the code. The "slop" is du
 - **A. Stereo callback diagnostics (M2).** A read-only trace logs one line per second for the whole session. It is useful while chasing jitter, but otherwise it is log noise. Options: keep it, or put it behind a tuning flag.
 - **B. Fishing QTE aim write (M3 `step_fishing`).** It writes `VR_AimMethod=1` directly, outside `apply_aim`. M2 already writes 1 for fishing, so the write is redundant but harmless. Routing it through `apply_aim` would make `apply_aim` the only aim writer in M3.
 - **C. `step_guard` reads `raw_pose`, not `validated_pose`.** The guard can trigger from a stale or lost-tracking pose. Switching to the validated pose matches every other gesture, but it changes when the guard fires.
-- **D. Wrist moving the view while the hook gun is out.** This is how UEVR controller aim works (`IXRTrackingSystemHook.cpp:1956/1965`). It is not a bug in the mod. Run C is meant to confirm that the view only follows the wrist with the gun drawn.
+- **D. Wrist moving the view.** Bob: beta.2 had hand aim for the gun and head aim for the camera. Compared with beta.2-era runs (run_1123_0052, run_1123_1912) and Run A:
+  - Same UEVR build (4ee5c6b, 1.05+195), same Frame binding (unchanged since 11-16, aim pose = `pose/tip`), and `VR_AimMethod=2` in walking then too.
+  - The UEVR config of run_1123_1912 and Run A is byte-identical apart from the frontend runtime line.
+  - The only UEVR difference in Run B, where the wrist complaint was logged: `VR_LerpCameraPitch/Yaw` went from true to false (855a5dd). That commit called this "the beta.2 setting", which was wrong.
+  - The `hook aim` telemetry can't settle it: it reads the game view point, which follows the controller under aim 2 in both eras (166 of 183 samples within 5 degrees on 11-23). It doesn't show what the headset rendered.
+  - Next test: one change, lerp pitch/yaw back on, with the game closed.
