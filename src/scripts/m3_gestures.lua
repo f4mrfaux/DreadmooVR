@@ -341,27 +341,27 @@ local guarding, guard_since, guard_release_until = false, nil, -math.huge
 -- yaw (UEVR IXRTrackingSystemHook.cpp:1965), so wrist curls and twists moved the camera.
 -- Reads the live value each tick because M2's mode transitions also write it.
 -- docs/research/2026-12-01-camera-vs-hand-aim.md
-local AIMED_TOOLS = { hookgun = true, harpoon = true }
-local aim_error_logged, aim_written = false, nil
+-- State lives in ui_scan: this file is at Lua's 200-local limit.
+ui_scan.AIMED_TOOLS, ui_scan.aim_error_logged, ui_scan.aim_written = { hookgun = true, harpoon = true }, false, nil
 local function wanted_aim(ui_active)
-    if ui_active or guarding or not AIMED_TOOLS[tool] then return 1 end
+    if ui_active or guarding or not ui_scan.AIMED_TOOLS[tool] then return 1 end
     return math.floor(cfg.aim_method)
 end
 local function apply_aim(want)
     local vr = uevr.params.vr
     local ok, wrote = pcall(function()
         -- An unreadable value falls back to our last write, so it cannot rewrite every tick.
-        local current = tonumber(vr:get_mod_value("VR_AimMethod")) or aim_written
+        local current = tonumber(vr:get_mod_value("VR_AimMethod")) or ui_scan.aim_written
         if current == want then return false end
         vr.set_mod_value("VR_AimMethod", string.format("%d", want))
-        aim_written = want
+        ui_scan.aim_written = want
         return true
     end)
     if not ok then
-        if not aim_error_logged then aim_error_logged = true; log("aim method FAILED: " .. tostring(wrote)) end
+        if not ui_scan.aim_error_logged then ui_scan.aim_error_logged = true; log("aim method FAILED: " .. tostring(wrote)) end
         return
     end
-    aim_error_logged = false
+    ui_scan.aim_error_logged = false
     if wrote then
         log(want == 1 and "aim method: head (HMD owns the view)"
             or string.format("aim method: %d for %s (hand aims the tool)", want, tostring(tool)))
