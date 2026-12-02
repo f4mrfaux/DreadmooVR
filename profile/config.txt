@@ -11,8 +11,8 @@ VR_CameraForwardOffset=-12.000000
 VR_RoomscaleMovement=true
 VR_DPadShifting=false
 VR_AimModifyPlayerControlRotation=true
-# Camera lerp off since Run B (855a5dd) to even out the per-eye split. NOT the beta.2 value: beta.2-era runs (11-23) and Run A had LerpCameraPitch/Yaw=true.
-VR_LerpCameraPitch=false
-VR_LerpCameraYaw=false
+# Camera lerp pitch/yaw on, as in the beta.2-era runs (11-23) and Run A. Run B (855a5dd) had it off and the wrist moved the view; if the per-eye split returns, that is the trade-off.
+VR_LerpCameraPitch=true
+VR_LerpCameraYaw=true
 VR_LerpCameraRoll=false
 VR_LerpCameraSpeed=8.000000
