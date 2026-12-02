@@ -83,7 +83,6 @@ local finger_anim_error_logged, finger_anim_probe_logged, finger_anim_nil_logged
 local finger_anim_class, last_finger_anim_log = "unknown", -math.huge
 local boat_hand_anchor_active, boat_hand_anchor_last_log = false, -math.huge
 local boat_hand_anchor_degraded = false
-local boat_hand_anchor_offsets = {}
 local boat_hand_anchor_direct = false
 local boat_hand_anchor_saved_transforms = {}
 local boat_solver_hand_targets = {}
@@ -699,7 +698,7 @@ end
 -- IA_BoatMove from raw SteamVR pose in M3. The socket transforms themselves rotate with the game
 -- controls, giving visual feedback without feeding the rebased pose back into gesture input.
 local function restore_boat_hand_anchors()
-    if not boat_hand_anchor_active and next(boat_hand_anchor_offsets) == nil
+    if not boat_hand_anchor_active
         and next(boat_hand_anchor_saved_transforms) == nil and next(boat_solver_hand_targets) == nil then return end
     -- Reset UObjectHook first, then restore the pre-anchor transforms. With a stale controller
     -- hint the hook may not update these targets, so both operations are required.
@@ -721,7 +720,6 @@ local function restore_boat_hand_anchors()
             end
         end
     end
-    boat_hand_anchor_offsets = {}
     boat_hand_anchor_saved_transforms = {}
     boat_hand_anchor_active = false
     boat_hand_anchor_degraded = false
@@ -912,7 +910,6 @@ local function activate_direct_boat_hand_anchors(wheel, throttle, now, reason)
                 state:set_location_offset(Vector3f.new(0, 0, fit.grip_back))
             end) end
         end
-        boat_hand_anchor_offsets = {}
     end
 
     -- Do not write targets here: UObjectHook runs later in the frame and overwrites these
@@ -989,7 +986,7 @@ local function spawn(pawn)
         shift = { L = { X = 0, Y = 0, Z = 0 }, R = { X = 0, Y = 0, Z = 0 } }
         calib, last_calib_logged = ubik.calibration.new(), nil
         boat_hand_anchor_active, boat_hand_anchor_last_log = false, -math.huge
-        boat_hand_anchor_degraded, boat_hand_anchor_offsets = false, {}
+        boat_hand_anchor_degraded = false
         boat_hand_anchor_direct = false
         boat_hand_anchor_saved_transforms = {}
         boat_solver_hand_targets = {}
