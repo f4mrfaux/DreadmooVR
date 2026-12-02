@@ -1561,31 +1561,8 @@ local function step_fishing_hook_set(pawn, qte)
     end
 end
 
+-- Config reload and the disabled check happen in the tick before this is called.
 local function step_fishing(pawn)
-    if clock - last_cfg >= 1.0 then
-        last_cfg = clock
-        local ok, c = pcall(read_cfg)
-        if ok then
-            local changed = false
-            for k, v in pairs(c) do if type(v) ~= "table" and cfg[k] ~= v then changed = true end end
-            cfg = c
-            if changed then rebuild() end
-        end
-    end
-    if not cfg.enabled then
-        if fishing_reeling then log("fishing crank: released (no fish or QTE active)") end
-        fishing_reeling = false
-        fishing_cast_held, fishing_cast_armed, fishing_cast_load_since = false, true, nil
-        input_active = false
-        fishing_fish_id, fishing_neutral_x, fishing_neutral_y = nil, nil, nil
-        fishing_reference_pos, fishing_reference_inv = nil, nil
-        fishing_qte_tag, fishing_qte_neutral_x, fishing_qte_neutral_y = nil, nil, nil
-        fishing_axis_x, fishing_axis_y = 0, 0
-        fishing_last_pose_sample = nil
-        crank:reset()
-        return
-    end
-
     local qte = fishing_qte(pawn)
     if qte ~= fishing_camera_qte_tag then
         local previous_qte = fishing_camera_qte_tag
@@ -1859,18 +1836,8 @@ local function log_gun_aim(pawn)
     end
 end
 
+-- Config reload and the disabled check happen in the tick before this is called.
 local function step(pawn)
-    if clock - last_cfg >= 1.0 then
-        last_cfg = clock
-        local ok, c = pcall(read_cfg)
-        if ok then
-            local changed = false
-            for k, v in pairs(c) do if type(v) ~= "table" and cfg[k] ~= v then changed = true end end
-            cfg = c
-            if changed then rebuild() end
-        end
-    end
-    if not cfg.enabled then deactivate(); return end
     -- Scan each engine tick: a queued press must not transfer to a newly equipped tool.
     local kind, comp = find_tool(pawn.Mesh)
     local id = identity(comp)
