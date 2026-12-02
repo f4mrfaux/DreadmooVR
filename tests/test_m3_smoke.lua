@@ -150,6 +150,9 @@ local function world(tool_socket, on_body)
     W.right_q = { x = 0, y = 0, z = 0, w = 1 }
     _G.UEVR_Vector3f = { new = function() return { x = 0, y = 0, z = 0 } end }
     _G.UEVR_Quaternionf = { new = function() return { x = 0, y = 0, z = 0, w = 1 } end }
+    -- UObjectHook::exists: a class object stays live until a test marks it unloaded.
+    W.unloaded = {}
+    _G.UEVR_UObjectHook = { exists = function(o) return o ~= nil and not W.unloaded[o] end }
     local function reg(n) return function(fn)
         if n == "lua_event" and W.callbacks[n] ~= nil then
             local previous = W.callbacks[n]
@@ -405,6 +408,31 @@ return {
         no_failures(W)
     end,
 
+    test_ui_class_lookups_are_cached = function()
+        -- Run A (2026-12-01): find_uobject on unloaded widget classes cost 23 ms a call, ~19/s.
+        local W = world("None", false)
+        local api = _G.uevr.api
+        local plain, calls = api.find_uobject, {}
+        api.find_uobject = function(self, n) calls[n] = (calls[n] or 0) + 1; return plain(self, n) end
+        W.objs[LOCKPICK_WIDGET] = {}
+        run(W, 5)
+        assert(calls[LOCKPICK_WIDGET] == 1, "a loaded class is looked up once: " .. tostring(calls[LOCKPICK_WIDGET]))
+        local misses = calls[WATER_PUMP_WIDGET] or 0
+        assert(misses >= 1 and misses <= 3, "a missing class is retried at most every 2 s: " .. misses)
+        -- A missing class that loads later is found on its next retry.
+        W.objs[WATER_PUMP_WIDGET] = {}
+        W.ui_widgets[WATER_PUMP_WIDGET] = { { IsVisible = function() return true end } }
+        run(W, 2.5)
+        assert(W.mouse ~= nil, "water-pump widget found after its class loads")
+        -- An unloaded class (level change) is looked up again rather than used stale.
+        W.unloaded[W.objs[LOCKPICK_WIDGET]] = true
+        W.objs[LOCKPICK_WIDGET] = {}
+        local before = calls[LOCKPICK_WIDGET]
+        run(W, 0.5)
+        assert(calls[LOCKPICK_WIDGET] == before + 1, "unloaded class is looked up again")
+        no_failures(W)
+    end,
+
     test_loaded_but_closed_qte_widget_does_not_block_world_poke = function()
         -- Once a QTE widget class has loaded (after the player's first water pump), the scan must
         -- still classify it as closed. Calling GetAllWidgetsOfClass on the wrong library failed
@@ -462,9 +490,10 @@ return {
             function() W.interaction_calls = W.interaction_calls + 1; return true end)
         W.left = function() return v(0, 1.2, -0.20) end
         W.finger_curls = "L|0,0,1,1,1"
-        run(W, 0.25)
-        -- The scan only reaches GetAllWidgetsOfClass once a QTE widget class is loaded.
+        -- The scan only reaches GetAllWidgetsOfClass once a QTE widget class is loaded; load it
+        -- before the first scan (a missing class is only looked up again every 2 s).
         W.objs[WATER_PUMP_WIDGET] = {}
+        run(W, 0.25)
         W.ui_scan_fails = true
         local start_time = W.t
         W.left = function(t)

@@ -290,7 +290,27 @@ local dam_qte_active, ship_upgrade_ui_active = false, false
 local ui_scan = { dam_at = -math.huge, dam_ok = false, ship_at = -math.huge, ship_ok = false }
 -- Read-only timing (lib/perf.lua). It lives in ui_scan because this file is near Lua's local limit.
 ui_scan.perf = load_module("perf").new(log)
-ui_scan.find_class = ui_scan.perf:wrap("find_class", function(name) return uevr.api:find_uobject(name) end)
+-- find_uobject on a widget class that is not loaded walks the whole object table: Run A
+-- (2026-12-01) measured 23 ms per call, ~19 calls/s, 44% of run time, 250 ms hitches.
+-- A found class is kept while UObjectHook::exists says it is still live (ScriptContext.cpp:992).
+-- A missing class is retried no sooner than CLASS_RETRY_S, and retries take turns (one miss
+-- per tick) so they do not stack in one frame.
+ui_scan.lookup = ui_scan.perf:wrap("find_class", function(name) return uevr.api:find_uobject(name) end)
+ui_scan.classes, ui_scan.miss_clock, ui_scan.CLASS_RETRY_S = {}, nil, 2.0
+ui_scan.find_class = function(name)
+    local c = ui_scan.classes[name]
+    if c == nil then c = { retry_at = -math.huge }; ui_scan.classes[name] = c end
+    if c.cls ~= nil then
+        local ok, live = pcall(UEVR_UObjectHook.exists, c.cls)
+        if ok and live then return c.cls end
+        c.cls, c.retry_at = nil, -math.huge -- unloaded (level change): look it up again
+    end
+    -- A retry waits its turn behind another miss this tick; a first lookup never waits.
+    if clock < c.retry_at or (c.retry_at ~= -math.huge and ui_scan.miss_clock == clock) then return nil end
+    c.cls = ui_scan.lookup(name)
+    if c.cls == nil then c.retry_at, ui_scan.miss_clock = clock + ui_scan.CLASS_RETRY_S, clock end
+    return c.cls
+end
 ui_scan.find_wbl = ui_scan.perf:wrap("find_wbl", function() return uevr.api:find_uobject("Class /Script/UMG.WidgetBlueprintLibrary") end)
 ui_scan.get_widgets = ui_scan.perf:wrap("get_widgets", function(wbl, pawn, found, cls)
     wbl:get_class_default_object():GetAllWidgetsOfClass(pawn, found, cls, false)
