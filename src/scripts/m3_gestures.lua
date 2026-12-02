@@ -286,8 +286,7 @@ local ui_finger_curls, ui_finger_received_at = {}, {}
 local ui_poke_start_hand, ui_poke_start_time, ui_poke_start_forward, ui_poke_origin, ui_poke_forward
 local ui_poke_armed = true
 local ui_click_serial, ui_click_pending = 0, nil
-local dam_qte_active, ship_upgrade_ui_active = false, false
-local ui_scan = { dam_at = -math.huge, dam_ok = false, ship_at = -math.huge, ship_ok = false }
+local ui_scan = {}
 -- Read-only timing (lib/perf.lua). It lives in ui_scan because this file is near Lua's local limit.
 ui_scan.perf = load_module("perf").new(log)
 -- find_uobject on a widget class that is not loaded walks the whole object table: Run A
@@ -643,10 +642,11 @@ local EXTRA_UI_WIDGETS = {
     water_pump = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/WaterPump/WBP_QTE_WaterPump.WBP_QTE_WaterPump_C",
     lockpick = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/Lockpicking/WBP_QTE_Lockpicking.WBP_QTE_Lockpicking_C",
     interact = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/Interact/WBP_QTE_Interact.WBP_QTE_Interact_C",
+    dam = DAM_QTE_WIDGET,
+    ship = SHIP_UPGRADE_WIDGET,
 }
 -- Register every wanted class up front so one widget listing can learn them all at once.
 for _, path in pairs(EXTRA_UI_WIDGETS) do ui_scan.classes[path] = {} end
-ui_scan.classes[DAM_QTE_WIDGET], ui_scan.classes[SHIP_UPGRADE_WIDGET] = {}, {}
 local extra_ui_widget_cache = {}
 local function is_extra_ui_widget_open(name, force_scan)
     local entry = extra_ui_widget_cache[name]
@@ -671,51 +671,8 @@ local function is_extra_ui_widget_open(name, force_scan)
     if not ok then entry.active, entry.scan_ok = false, false end
     return entry.active, entry.scan_ok
 end
-local function is_dam_qte_open(force_scan)
-    if not force_scan and clock - ui_scan.dam_at < 0.25 then return dam_qte_active, ui_scan.dam_ok end
-    ui_scan.dam_at = clock
-    dam_qte_active, ui_scan.dam_ok = false, false
-    local ok = pcall(function()
-        local cls = ui_scan.find_class(DAM_QTE_WIDGET)
-        local wbl = ui_scan.find_wbl()
-        local pawn = uevr.api:get_local_pawn(0)
-        if wbl == nil or pawn == nil then return end
-        if cls == nil then ui_scan.dam_ok = true; return end
-        local found = {}
-        ui_scan.get_widgets(wbl, pawn, found, cls)
-        ui_scan.dam_ok = true
-        for _, widget in ipairs(found) do
-            local visible_ok, visible = pcall(function() return widget:IsVisible() end)
-            if not visible_ok then ui_scan.dam_ok = false
-            elseif visible then dam_qte_active = true; return end
-        end
-    end)
-    if not ok then dam_qte_active, ui_scan.dam_ok = false, false end
-    return dam_qte_active, ui_scan.dam_ok
-end
-
-local function is_ship_upgrade_ui_open(force_scan)
-    if not force_scan and clock - ui_scan.ship_at < 0.25 then return ship_upgrade_ui_active, ui_scan.ship_ok end
-    ui_scan.ship_at = clock
-    ship_upgrade_ui_active, ui_scan.ship_ok = false, false
-    local ok = pcall(function()
-        local cls = ui_scan.find_class(SHIP_UPGRADE_WIDGET)
-        local wbl = ui_scan.find_wbl()
-        local pawn = uevr.api:get_local_pawn(0)
-        if wbl == nil or pawn == nil then return end
-        if cls == nil then ui_scan.ship_ok = true; return end
-        local found = {}
-        ui_scan.get_widgets(wbl, pawn, found, cls)
-        ui_scan.ship_ok = true
-        for _, widget in ipairs(found) do
-            local visible_ok, visible = pcall(function() return widget:IsVisible() end)
-            if not visible_ok then ui_scan.ship_ok = false
-            elseif visible then ship_upgrade_ui_active = true; return end
-        end
-    end)
-    if not ok then ship_upgrade_ui_active, ui_scan.ship_ok = false, false end
-    return ship_upgrade_ui_active, ui_scan.ship_ok
-end
+local function is_dam_qte_open(force_scan) return is_extra_ui_widget_open("dam", force_scan) end
+local function is_ship_upgrade_ui_open(force_scan) return is_extra_ui_widget_open("ship", force_scan) end
 
 local function is_world_ui_open_now()
     local scans = {
