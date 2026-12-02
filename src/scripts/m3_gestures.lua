@@ -2029,6 +2029,9 @@ uevr.sdk.callbacks.on_pre_engine_tick(ui_scan.perf:wrap("tick", function(_, delt
         reset_ui_poke()
         if tool ~= nil then log("tool in hand: nil (left walking mode)") end
         deactivate()
+        -- Diving, unknown pawns and no pawn: nothing aims with the hand, but M2's transition
+        -- write is the hand-aim tuning value. Fishing and boat returned above (M2/boatcontrols own them).
+        apply_aim(1)
         return
     end
     local world_poke_ok, world_poke_err = pcall(step_ui_poke, "world_interact")

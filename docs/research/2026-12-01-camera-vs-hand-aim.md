@@ -78,6 +78,7 @@ The HMD owns the view by default. One function in `m3_gestures.lua` (`apply_aim`
 | Guard held | 1 head |
 | Walking, no tool / melee / other item | 1 head |
 | Walking, hook gun or harpoon in hand, no UI, no guard | `cfg.aim_method` (2, right hand) |
+| Diving, unknown pawn, no pawn (menus, loading) | 1 head (added after the hostile review: M2's transition write had left these at 2) |
 | Fishing, boat | not M3's: M2 (fishing 1) and boatcontrols (helm 0) own it |
 
 The function reads the live value every tick (`vr:get_mod_value`, colon call) and writes only when it differs. A transition write

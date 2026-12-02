@@ -90,6 +90,8 @@ local function world(tool_socket, on_body)
             chain = { "BP_PaddleBoat_C", "DrdShipBase", "Pawn" }
         elseif mode == "crafting" then
             chain = { "BP_CraftController_C", "PlayerController", "Pawn" }
+        elseif mode == "diving" then
+            chain = { "BP_DiverCharacter_C", "Character", "Pawn" }
         else
             chain = { "BP_PlayerCharacter_C", "DrdPlayerCharacter", "Character", "Pawn" }
             W.pawn.StrugglingFish, W.pawn.CurrentQTE = nil, nil
@@ -1570,6 +1572,20 @@ return {
         W.mesh.AttachChildren = {} -- holstered
         run(W, 0.1)
         assert(W.mods.VR_AimMethod == "1", "putting the gun away gives the view back to the HMD")
+        no_failures(W)
+    end,
+
+    -- Diving and unknown pawns are stock UEVR, but M2's transition write is the hand-aim tuning value.
+    test_hmd_owns_aim_outside_walking_fishing_and_boat = function()
+        local W = world("HookSimple", false)
+        run(W, 0.2)
+        assert(W.mods.VR_AimMethod == "2", "hook gun: the right hand aims")
+        W.set_mode("diving")
+        run(W, 0.1)
+        assert(W.mods.VR_AimMethod == "1", "diving: the view goes back to the HMD, got " .. tostring(W.mods.VR_AimMethod))
+        W.mods.VR_AimMethod = "2" -- M2 writes the tuning value on the transition
+        run(W, 0.05)
+        assert(W.mods.VR_AimMethod == "1", "an outside write of hand aim is corrected while diving")
         no_failures(W)
     end,
 }

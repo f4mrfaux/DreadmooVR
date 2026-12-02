@@ -756,19 +756,6 @@ local function anchor_world_pos_string(obj, getter)
     return "unavailable"
 end
 
-local function boat_anchor_origins(pawn)
-    local pawn_pos = anchor_world_pos_string(pawn, "K2_GetActorLocation")
-    local camera_pos = "unavailable"
-    local ok, p = pcall(function()
-        local camera = pawn.CameraComp
-        if camera == nil then camera = pawn.FirstPersonSpringArm end
-        if camera == nil then error("boat camera component unavailable") end
-        return camera:K2_GetComponentLocation()
-    end)
-    if ok and anchor_finite(p) then camera_pos = string.format("(%.1f,%.1f,%.1f)", p.X, p.Y, p.Z) end
-    return " pawn=" .. pawn_pos .. " camera=" .. camera_pos
-end
-
 local boat_spatial_last_log = -math.huge
 local function log_boat_spatial_alignment(pawn, wheel, throttle, now)
     if now - boat_spatial_last_log < 1.0 or actor == nil or actor.Body == nil then return end
