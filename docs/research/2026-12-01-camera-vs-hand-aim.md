@@ -84,9 +84,8 @@ The HMD owns the view by default. One function in `m3_gestures.lua` (`apply_aim`
 The function reads the live value every tick (`vr:get_mod_value`, colon call) and writes only when it differs. A transition write
 from M2 is corrected on the next tick.
 
-Remaining trade-off: while the hook gun or harpoon is out, the right wrist still steers the view, because UEVR controller aim works that way.
-If that is unwanted too, set head aim for the hook gun (`aim_method = 1` in the tuning file). The hook then goes where you look.
-Pointing it with the hand would need the reticle and trace redirected from the hand pose, which is a separate change.
+Correction (2026-12-02): the wrist steering the view was not how UEVR controller aim works. 855a5dd had turned camera
+lerp pitch/yaw off; the beta.2-era runs (11-23) had it on. With lerp back on (fc06ab8), the right hand no longer moves the view.
 
 ## Not changed in this run (one change per headset test)
 
@@ -96,3 +95,15 @@ Fixed after Run C was set up (same day): M3 no longer looks widget classes up by
 registered at load. While any is unknown, one `GetAllWidgetsOfClass(UserWidget)` runs at most every 0.5 s, and each live
 widget's class full name is matched against them. A widget can only be open while an instance of its class is live,
 so nothing is missed. The cost now shows up as the `discover` perf section in the run report instead of `find_class`.
+
+## Accepted in-world targeting (run_20261202_lerp_on, 2026-12-02)
+
+Bob tested with lerp on and accepted this as working:
+
+- No item in hand: the game's white targeting dot follows the HMD. It selects in-world buttons (checked on the drydock buttons by
+  targeting only, not pressing).
+- Hook gun out: aim method 2, so right-hand movement moves the dot instead of the head.
+- Camera look stays on the head in both cases.
+
+No M3 gesture UI was involved: the log shows no ship-upgrade widget, only the crafting bench (`BP_CraftController_C`,
+09:56:58-09:57:51). The crafting bench needs work later. Button presses at the drydock and sluice are still to be refined.
