@@ -1527,7 +1527,7 @@ local function step_fishing(pawn)
         if qte ~= "None" and qte ~= "Unknown" then
             -- M2 also selects HMD aim for fishing mode. Reassert on QTE entry so any game-side
             -- aim-mode transition cannot make the casting/reeling hand steer the view.
-            pcall(function() uevr.params.vr.set_mod_value("VR_AimMethod", "1") end)
+            apply_aim(1)
             log("fishing QTE camera: HMD aim retained for " .. tostring(qte) .. "; hand gestures affect input only")
         elseif previous_qte ~= nil and previous_qte ~= "None" then
             log("fishing QTE ended: HMD look remains active until fishing mode exits")
