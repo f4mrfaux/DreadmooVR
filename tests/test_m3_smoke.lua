@@ -2,7 +2,7 @@
 -- the real one) and a fake game. Real names: tools sit at HookSimple / KnifeSocket, and the hook
 -- gun's Hook mesh is hidden while the hook is out (docs/research/2026-11-17-remaining-hooks.md).
 local STAGE = "build/smoke3/"
-local LIBS = { "gameapi", "modes", "gestures", "reticle", "armsloader", "perf" }
+local LIBS = { "gameapi", "modes", "gestures", "reticle", "armsloader", "perf", "fingeraim" }
 local DT = 1 / 60
 local LOCKPICK_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/Lockpicking/WBP_QTE_Lockpicking.WBP_QTE_Lockpicking_C"
 local WATER_PUMP_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/WaterPump/WBP_QTE_WaterPump.WBP_QTE_WaterPump_C"
@@ -211,7 +211,7 @@ local function world(tool_socket, on_body)
         },
         sdk = { callbacks = { on_pre_engine_tick = reg("tick"), on_xinput_get_state = reg("xinput"),
             on_lua_event = reg("lua_event"),
-            on_script_reset = reg("reset"), on_post_calculate_stereo_view_offset = reg("post_view") } },
+            on_script_reset = reg("reset"), on_post_engine_tick = reg("post_tick"), on_post_calculate_stereo_view_offset = reg("post_view") } },
         api = { get_local_pawn = function() return W.pawn end,
                 get_player_controller = function() return { SetMouseLocation = function(_, x, y) W.mouse = { x = x, y = y } end } end,
                 find_uobject = function(_, n)
@@ -257,6 +257,7 @@ local function run(W, seconds)
             end
         end
         W.callbacks.tick(nil, DT)
+        if W.callbacks.post_tick ~= nil then W.callbacks.post_tick(nil, DT) end
         local state = { Gamepad = { bRightTrigger = 0 } }
         W.callbacks.xinput(nil, 0, state)
         local down = state.Gamepad.bRightTrigger > 128
@@ -364,6 +365,33 @@ return {
             if line:find("World index poke: native TryToStartInteraction accepted", 1, true) then pokes = pokes + 1 end
         end
         assert(pokes == 1 and W.interaction_calls == 1, "one physical poke cannot retrigger until retracted")
+        no_failures(W)
+    end,
+
+    -- Finger targeting: camera (0,0,170) looks along +X, HMD (0,1.65,0) identity, left hand
+    -- (0,1.2,-0.3) identity, so the left index ray starts at (30,0,125) and runs along +X.
+    test_finger_pick_writes_current_target = function()
+        local W = world("None", false)
+        local function at(x, y, z, name) return { get_full_name = function() return name end,
+            K2_GetComponentLocation = function() return { x = x, y = y, z = z } end } end
+        local near = at(130, 100 * math.tan(math.rad(2)), 125, "DrdInteractableComponent /Test/Near")
+        local far = at(130, 100 * math.tan(math.rad(20)), 125, "DrdInteractableComponent /Test/Far")
+        W.interaction.InteractablesInRange, W.interaction.SearchRange = { far, near }, 300
+        W.finger_curls = "L|0,0,1,1,1"
+        run(W, 0.1)
+        assert(W.interaction.CurrentInteractableTarget == near, "the 2-degree interactable becomes the game's target")
+        assert(has(W, "finger pick L DrdInteractableComponent /Test/Near"), "the pick is logged")
+        no_failures(W)
+    end,
+
+    test_no_pointing_leaves_game_target = function()
+        local W = world("None", false)
+        local near = { K2_GetComponentLocation = function() return { x = 130, y = 0, z = 125 } end }
+        W.interaction.InteractablesInRange, W.interaction.SearchRange = { near }, 300
+        W.interaction.CurrentInteractableTarget = "game's own pick"
+        W.finger_curls = "L|0,0,0,0,0"
+        run(W, 0.1)
+        assert(W.interaction.CurrentInteractableTarget == "game's own pick", "an open hand writes nothing")
         no_failures(W)
     end,
 

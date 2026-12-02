@@ -65,6 +65,7 @@ local DEFAULTS = {
     boat_throttle_reverse_enter_m = 0.15,
     boat_throttle_full_m = 0.22,
     aim_method = 2,
+    finger_cone_deg = 10,   -- fingertip targeting cone (lib/fingeraim.lua pick)
 }
 local cfg = DEFAULTS
 local clock, last_cfg = 0, -1
@@ -289,6 +290,9 @@ local ui_click_serial, ui_click_pending = 0, nil
 local ui_scan = {}
 -- Read-only timing (lib/perf.lua). It lives in ui_scan because this file is near Lua's local limit.
 ui_scan.perf = load_module("perf").new(log)
+-- Fingertip targeting (lib/fingeraim.lua); in ui_scan for the same local-limit reason.
+ui_scan.fingeraim = load_module("fingeraim")
+ui_scan.finger = { comp = nil, side = nil }
 -- find_uobject on a widget class that is not loaded walks the whole object table: Run A
 -- (2026-12-01) measured 23 ms per miss, Run B 117 ms (98% of its 263 stalls). A widget can only
 -- be open while an instance of its class is live, so classes are never looked up by name: they
@@ -764,7 +768,7 @@ local function step_ui_poke(action)
     end
     local world_target_key = nil
     if action == "world_interact" then
-        local target = gameapi.current_interactable(gameapi.local_pawn())
+        local target = ui_scan.finger.comp or gameapi.current_interactable(gameapi.local_pawn())
         world_target_key = gameapi.object_key(target)
         if world_target_key == nil then
             world_interact_target, world_interact_target_since = nil, nil
@@ -798,7 +802,7 @@ local function step_ui_poke(action)
                         local ui_open = target_stable and is_world_ui_open_now()
                         if target_stable and not ui_open then
                             local pawn = gameapi.local_pawn()
-                            local current_target = gameapi.current_interactable(pawn)
+                            local current_target = ui_scan.finger.comp or gameapi.current_interactable(pawn)
                             if gameapi.object_key(current_target) == world_target_key then
                                 ok, err = gameapi.try_start_interaction(current_target, pawn)
                             else
@@ -1988,6 +1992,60 @@ end))
 -- Copy the steering-wheel actor's post-game rotation to its separately spawned cosmetic,
 -- matching BP_ShipSteeringWheel.ReceiveTick.
 -- Run after the boat Blueprint tick so its cosmetic tick cannot leave the overlay behind.
+-- Fingertip targeting. Runs after the game's tick so its own trace (TraceInterval) can't
+-- overwrite our pick before the next pre-tick reads it. Walking mode, no aimed tool only.
+ui_scan.step_finger = function(pawn)
+    local fa, finger = ui_scan.fingeraim, ui_scan.finger
+    local vr = uevr.params.vr
+    local picked, side_picked
+    for _, side in ipairs({ "L", "R" }) do
+        local curls, received = ui_finger_curls[side], ui_finger_received_at[side]
+        if picked == nil and received ~= nil and clock - received <= 0.20 and fa.pointing(curls) then
+            local hand_p, hand_q = validated_pose(side == "L" and vr.get_left_controller_index
+                or vr.get_right_controller_index)
+            local hmd_p, hmd_q = validated_hmd_pose()
+            local pcm = pawn.Controller.PlayerCameraManager
+            local l, r = pcm:GetCameraLocation(), pcm:GetCameraRotation()
+            if hand_p ~= nil and hmd_p ~= nil and l ~= nil and r ~= nil then
+                local origin, dir = fa.to_world({ X = l.x, Y = l.y, Z = l.z },
+                    { Pitch = r.x, Yaw = r.y, Roll = r.z }, hmd_p, hmd_q, hand_p, hand_q)
+                if origin ~= nil then
+                    local list, locs = gameapi.interactables_in_range(pawn), {}
+                    for i, e in ipairs(list) do locs[i] = e.loc end
+                    local i = fa.pick(origin, dir, locs, cfg.finger_cone_deg or 10,
+                        gameapi.search_range(pawn) or 300)
+                    if i ~= nil then picked, side_picked = list[i].comp, side end
+                end
+            end
+        end
+    end
+    if picked ~= nil and gameapi.set_current_interactable(pawn, picked) then
+        if picked ~= finger.comp or side_picked ~= finger.side then
+            local ok, name = pcall(function() return picked:get_full_name() end)
+            log("finger pick " .. side_picked .. " " .. (ok and tostring(name) or "?"))
+        end
+        finger.comp, finger.side = picked, side_picked
+    else
+        finger.comp, finger.side = nil, nil
+    end
+end
+uevr.sdk.callbacks.on_post_engine_tick(ui_scan.perf:wrap("finger", function()
+    if not cfg.enabled or active_mode ~= "walking" or ui_scan.AIMED_TOOLS[tool] then
+        ui_scan.finger.comp, ui_scan.finger.side = nil, nil
+        return
+    end
+    local pawn = gameapi.local_pawn()
+    if pawn == nil then ui_scan.finger.comp = nil; return end
+    local ok, err = pcall(ui_scan.step_finger, pawn)
+    if not ok then
+        ui_scan.finger.comp, ui_scan.finger.side = nil, nil
+        if clock - (ui_scan.finger_err_at or -math.huge) >= 1 then
+            ui_scan.finger_err_at = clock
+            log("finger pick FAILED: " .. tostring(err))
+        end
+    end
+end))
+
 uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(ui_scan.perf:wrap("stereo", function(_, view_index)
     if view_index ~= 0 or active_mode ~= "boat" then return end
     local pawn = gameapi.local_pawn()

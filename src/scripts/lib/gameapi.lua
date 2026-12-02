@@ -77,6 +77,54 @@ function gameapi.current_interactable(pawn)
     return nil
 end
 
+local function interaction_component(pawn)
+    if pawn == nil or not uevr or not uevr.api then return nil end
+    local ok, component = pcall(function()
+        local cls = uevr.api:find_uobject("Class /Script/Dreadmoor.DrdPlayerInteractionComponent")
+        if cls == nil then return nil end
+        return pawn:GetComponentByClass(cls)
+    end)
+    return ok and component or nil
+end
+
+-- The game's own candidate list (UDrdPlayerInteractionComponent.InteractablesInRange) with each
+-- entry's world location (K2_GetComponentLocation, SceneComponent.h:644). Unreadable entries are
+-- skipped; any other failure gives an empty list, so finger aim fails closed to head aim.
+function gameapi.interactables_in_range(pawn)
+    local component = interaction_component(pawn)
+    if component == nil then return {} end
+    local ok_list, list = pcall(function() return component.InteractablesInRange end)
+    if not ok_list or type(list) ~= "table" and type(list) ~= "userdata" then return {} end
+    local out = {}
+    pcall(function()
+        for _, entry in ipairs(list) do
+            local ok, loc = pcall(function()
+                local l = entry:K2_GetComponentLocation()
+                return { X = l.X or l.x, Y = l.Y or l.y, Z = l.Z or l.z }
+            end)
+            if ok and loc ~= nil and type(loc.X) == "number" and type(loc.Y) == "number" and type(loc.Z) == "number" then
+                out[#out + 1] = { comp = entry, loc = loc }
+            end
+        end
+    end)
+    return out
+end
+
+-- Write the game's selected target (CurrentInteractableTarget), which drives its highlight/glyph.
+function gameapi.set_current_interactable(pawn, comp)
+    local component = interaction_component(pawn)
+    if component == nil or comp == nil then return false end
+    return (pcall(function() component.CurrentInteractableTarget = comp end))
+end
+
+function gameapi.search_range(pawn)
+    local component = interaction_component(pawn)
+    if component == nil then return nil end
+    local ok, range = pcall(function() return component.SearchRange end)
+    if ok and type(range) == "number" and range > 0 then return range end
+    return nil
+end
+
 function gameapi.object_key(obj)
     if obj == nil then return nil end
     local ok_address, address = pcall(function() return obj:get_address() end)

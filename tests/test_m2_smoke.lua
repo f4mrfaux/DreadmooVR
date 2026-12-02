@@ -2,7 +2,7 @@
 -- for ~15 s of frames. Checks the whole bridge wires up without errors, pushes the tuning into
 -- UEVR, moves a hand-held item onto the VR arms and gives it back. Staged under build/smoke.
 local STAGE = "build/smoke/"
-local LIBS = { "gameapi", "modes", "armsloader", "m1flow", "armsflow", "armstats", "tuning", "wristfit", "smooth", "ubik", "itemfollow", "gestures", "reticle", "boatcontrols", "perf" }
+local LIBS = { "gameapi", "modes", "armsloader", "m1flow", "armsflow", "armstats", "tuning", "wristfit", "smooth", "ubik", "itemfollow", "gestures", "reticle", "boatcontrols", "perf", "fingeraim" }
 
 local function copy(src, dst)
     local i = assert(io.open(src, "rb")); local s = i:read("a"); i:close()
@@ -279,7 +279,7 @@ local function make_world()
             },
         },
         sdk = { callbacks = {
-            on_lua_event = reg("lua_event"), on_pre_engine_tick = reg("tick"), on_script_reset = reg("reset"),
+            on_lua_event = reg("lua_event"), on_pre_engine_tick = reg("tick"), on_post_engine_tick = reg("post_tick"), on_script_reset = reg("reset"),
             on_post_calculate_stereo_view_offset = reg("view"), on_xinput_get_state = reg("xinput"),
         } },
         api = {

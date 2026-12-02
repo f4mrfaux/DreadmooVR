@@ -29,4 +29,23 @@ return {
     test_class_chain_nil_object = function()
         assert(#gameapi.class_chain(nil) == 0)
     end,
+    test_interactables_in_range_reads_property_and_skips_bad = function()
+        local good = { K2_GetComponentLocation = function() return { x = 1, y = 2, z = 3 } end }
+        local bad = { K2_GetComponentLocation = function() error("stale component") end }
+        local comp = { InteractablesInRange = { good, bad }, SearchRange = 250 }
+        local cls = {}
+        local saved = _G.uevr
+        _G.uevr = { api = { find_uobject = function(_, n)
+            if n == "Class /Script/Dreadmoor.DrdPlayerInteractionComponent" then return cls end end } }
+        local pawn = { GetComponentByClass = function(_, c) if c == cls then return comp end end }
+        local got = gameapi.interactables_in_range(pawn)
+        local range = gameapi.search_range(pawn)
+        local wrote = gameapi.set_current_interactable(pawn, good)
+        _G.uevr = saved
+        assert(#got == 1 and got[1].comp == good, "only the readable entry is kept")
+        assert(got[1].loc.X == 1 and got[1].loc.Y == 2 and got[1].loc.Z == 3, "location normalised to X/Y/Z")
+        assert(range == 250, "SearchRange read")
+        assert(wrote == true and comp.CurrentInteractableTarget == good, "target written")
+        assert(#gameapi.interactables_in_range(nil) == 0, "no pawn gives an empty list")
+    end,
 }
