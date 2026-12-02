@@ -133,6 +133,20 @@ local function world(tool_socket, on_body)
         GetAllWidgetsOfClass = function(_, ctx, out, cls, top)
             if W.ui_scan_fails then error("simulated widget scan failure") end
             if cls == cross_class then out[1] = W.cross; return end
+            if cls == objs["Class /Script/UMG.UserWidget"] then
+                -- Every live widget; each reports its class, whose full name is its path.
+                for path, list in pairs(W.ui_widgets) do
+                    local c = objs[path]
+                    if c ~= nil then
+                        c.get_full_name = c.get_full_name or function() return path end
+                        for _, w in ipairs(list) do
+                            w.get_class = function() return objs[path] end
+                            out[#out + 1] = w
+                        end
+                    end
+                end
+                return
+            end
             for path, c in pairs(objs) do
                 if c == cls then
                     for _, w in ipairs(W.ui_widgets[path] or {}) do out[#out + 1] = w end
@@ -140,6 +154,7 @@ local function world(tool_socket, on_body)
             end
         end,
         GetViewportSize = function() return { X = 1000, Y = 800 } end } end }
+    objs["Class /Script/UMG.UserWidget"] = {}
     objs["Class /Script/UMG.WidgetLayoutLibrary"] = { get_class_default_object = function() return {
         GetViewportSize = function() return { X = 1000, Y = 800 } end } end }
     _G.StructObject = { new = function() return {} end }
@@ -409,28 +424,30 @@ return {
         no_failures(W)
     end,
 
-    test_ui_class_lookups_are_cached = function()
-        -- Run A (2026-12-01): find_uobject on unloaded widget classes cost 23 ms a call, ~19/s.
+    test_ui_classes_are_learned_from_live_widgets = function()
+        -- Run A/B (2026-12-01): find_uobject misses on unloaded widget classes cost 23-117 ms each.
         local W = world("None", false)
         local api = _G.uevr.api
         local plain, calls = api.find_uobject, {}
         api.find_uobject = function(self, n) calls[n] = (calls[n] or 0) + 1; return plain(self, n) end
         W.objs[LOCKPICK_WIDGET] = {}
         run(W, 5)
-        assert(calls[LOCKPICK_WIDGET] == 1, "a loaded class is looked up once: " .. tostring(calls[LOCKPICK_WIDGET]))
-        local misses = calls[WATER_PUMP_WIDGET] or 0
-        assert(misses >= 1 and misses <= 3, "a missing class is retried at most every 2 s: " .. misses)
-        -- A missing class that loads later is found on its next retry.
+        for _, path in ipairs({ LOCKPICK_WIDGET, WATER_PUMP_WIDGET }) do
+            assert(calls[path] == nil, "widget classes are never looked up by name: " .. path)
+        end
+        local scans = calls["Class /Script/UMG.UserWidget"] or 0
+        assert(scans >= 5 and scans <= 11, "live widgets are listed at most every 0.5 s: " .. scans)
+        -- A class whose widget opens later is learned on the next listing.
         W.objs[WATER_PUMP_WIDGET] = {}
         W.ui_widgets[WATER_PUMP_WIDGET] = { { IsVisible = function() return true end } }
-        run(W, 2.5)
-        assert(W.mouse ~= nil, "water-pump widget found after its class loads")
-        -- An unloaded class (level change) is looked up again rather than used stale.
-        W.unloaded[W.objs[LOCKPICK_WIDGET]] = true
-        W.objs[LOCKPICK_WIDGET] = {}
-        local before = calls[LOCKPICK_WIDGET]
-        run(W, 0.5)
-        assert(calls[LOCKPICK_WIDGET] == before + 1, "unloaded class is looked up again")
+        run(W, 1.0)
+        assert(W.mouse ~= nil, "water-pump widget found once an instance is live")
+        -- A learned class that unloads (level change) is learned again, not used stale.
+        W.mouse = nil
+        W.unloaded[W.objs[WATER_PUMP_WIDGET]] = true
+        W.objs[WATER_PUMP_WIDGET] = {}
+        run(W, 1.0)
+        assert(W.mouse ~= nil, "reloaded water-pump class is learned again")
         no_failures(W)
     end,
 
@@ -491,9 +508,10 @@ return {
             function() W.interaction_calls = W.interaction_calls + 1; return true end)
         W.left = function() return v(0, 1.2, -0.20) end
         W.finger_curls = "L|0,0,1,1,1"
-        -- The scan only reaches GetAllWidgetsOfClass once a QTE widget class is loaded; load it
-        -- before the first scan (a missing class is only looked up again every 2 s).
+        -- The scan only reaches GetAllWidgetsOfClass once a QTE widget class is learned from a
+        -- live instance; give it a hidden one before the first scan.
         W.objs[WATER_PUMP_WIDGET] = {}
+        W.ui_widgets[WATER_PUMP_WIDGET] = { { IsVisible = function() return false end } }
         run(W, 0.25)
         W.ui_scan_fails = true
         local start_time = W.t

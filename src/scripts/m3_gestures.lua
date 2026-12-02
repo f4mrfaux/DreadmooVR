@@ -291,24 +291,38 @@ local ui_scan = { dam_at = -math.huge, dam_ok = false, ship_at = -math.huge, shi
 -- Read-only timing (lib/perf.lua). It lives in ui_scan because this file is near Lua's local limit.
 ui_scan.perf = load_module("perf").new(log)
 -- find_uobject on a widget class that is not loaded walks the whole object table: Run A
--- (2026-12-01) measured 23 ms per call, ~19 calls/s, 44% of run time, 250 ms hitches.
--- A found class is kept while UObjectHook::exists says it is still live (ScriptContext.cpp:992).
--- A missing class is retried no sooner than CLASS_RETRY_S, and retries take turns (one miss
--- per tick) so they do not stack in one frame.
-ui_scan.lookup = ui_scan.perf:wrap("find_class", function(name) return uevr.api:find_uobject(name) end)
-ui_scan.classes, ui_scan.miss_clock, ui_scan.CLASS_RETRY_S = {}, nil, 2.0
+-- (2026-12-01) measured 23 ms per miss, Run B 117 ms (98% of its 263 stalls). A widget can only
+-- be open while an instance of its class is live, so classes are never looked up by name: they
+-- are learned from live widgets. While a wanted class is unknown, one
+-- GetAllWidgetsOfClass(UserWidget) runs at most every DISCOVER_S and each instance's class full
+-- name is matched against the wanted names. A learned class is kept while UObjectHook::exists
+-- says it is still live (ScriptContext.cpp:992); an unloaded one is learned again.
+ui_scan.classes, ui_scan.discover_at, ui_scan.DISCOVER_S = {}, -math.huge, 0.5
+ui_scan.discover = ui_scan.perf:wrap("discover", function(wbl, pawn)
+    local base = uevr.api:find_uobject("Class /Script/UMG.UserWidget")
+    if base == nil then return end
+    local found = {}
+    wbl:get_class_default_object():GetAllWidgetsOfClass(pawn, found, base, false)
+    for _, widget in ipairs(found) do
+        local ok, cls = pcall(function() return widget:get_class() end)
+        local ok_name, full = false, nil
+        if ok and cls ~= nil then ok_name, full = pcall(function() return cls:get_full_name() end) end
+        local c = ok_name and ui_scan.classes[full] or nil
+        if c ~= nil and c.cls == nil then c.cls = cls end
+    end
+end)
 ui_scan.find_class = function(name)
     local c = ui_scan.classes[name]
-    if c == nil then c = { retry_at = -math.huge }; ui_scan.classes[name] = c end
+    if c == nil then c = {}; ui_scan.classes[name] = c end
     if c.cls ~= nil then
         local ok, live = pcall(UEVR_UObjectHook.exists, c.cls)
         if ok and live then return c.cls end
-        c.cls, c.retry_at = nil, -math.huge -- unloaded (level change): look it up again
+        c.cls = nil -- unloaded (level change): learn it again from live widgets
     end
-    -- A retry waits its turn behind another miss this tick; a first lookup never waits.
-    if clock < c.retry_at or (c.retry_at ~= -math.huge and ui_scan.miss_clock == clock) then return nil end
-    c.cls = ui_scan.lookup(name)
-    if c.cls == nil then c.retry_at, ui_scan.miss_clock = clock + ui_scan.CLASS_RETRY_S, clock end
+    if clock - ui_scan.discover_at < ui_scan.DISCOVER_S then return nil end
+    ui_scan.discover_at = clock
+    local wbl, pawn = ui_scan.find_wbl(), uevr.api:get_local_pawn(0)
+    if wbl ~= nil and pawn ~= nil then ui_scan.discover(wbl, pawn) end
     return c.cls
 end
 ui_scan.find_wbl = ui_scan.perf:wrap("find_wbl", function() return uevr.api:find_uobject("Class /Script/UMG.WidgetBlueprintLibrary") end)
@@ -630,6 +644,9 @@ local EXTRA_UI_WIDGETS = {
     lockpick = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/Lockpicking/WBP_QTE_Lockpicking.WBP_QTE_Lockpicking_C",
     interact = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/Interact/WBP_QTE_Interact.WBP_QTE_Interact_C",
 }
+-- Register every wanted class up front so one widget listing can learn them all at once.
+for _, path in pairs(EXTRA_UI_WIDGETS) do ui_scan.classes[path] = {} end
+ui_scan.classes[DAM_QTE_WIDGET], ui_scan.classes[SHIP_UPGRADE_WIDGET] = {}, {}
 local extra_ui_widget_cache = {}
 local function is_extra_ui_widget_open(name, force_scan)
     local entry = extra_ui_widget_cache[name]

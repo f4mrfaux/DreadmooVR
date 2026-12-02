@@ -91,4 +91,7 @@ Pointing it with the hand would need the reticle and trace redirected from the h
 
 Run B stalls: 263 stalls over 70 ms, 7% of the run. 98% of them were M3 `find_class` retries for widget classes that are not loaded, at
 about 117 ms each. Each retry is one `find_uobject` miss, which walks the object table and has grown slower since Run A's 23 ms.
-Proposed next: discover these classes from live widgets (`GetAllWidgetsOfClass(UserWidget)` plus class full name) and drop the by-name retries.
+Fixed after Run C was set up (same day): M3 no longer looks widget classes up by name. All wanted class names are
+registered at load. While any is unknown, one `GetAllWidgetsOfClass(UserWidget)` runs at most every 0.5 s, and each live
+widget's class full name is matched against them. A widget can only be open while an instance of its class is live,
+so nothing is missed. The cost now shows up as the `discover` perf section in the run report instead of `find_class`.
