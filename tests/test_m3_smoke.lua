@@ -1460,6 +1460,24 @@ return {
         no_failures(W)
     end,
 
+    test_guard_ignores_an_invalid_controller_pose = function()
+        local W = world("KnifeSocket", false)
+        W.tool_full_name = "StaticMeshComponent /Test/BP_Sickle_Equipment_C_1.StaticMesh"
+        run(W, 0.6)
+        -- Thumb-down pose scaled 2x: not a unit quaternion, so tracking is not trusted.
+        local h = 2 * math.sqrt(0.5)
+        W.right_q = { x = -h, y = 0, z = 0, w = h }
+        for _ = 1, 24 do
+            W.t = W.t + DT
+            W.callbacks.tick(nil, DT)
+            local state = { Gamepad = { bRightTrigger = 41, bLeftTrigger = 0 } }
+            W.callbacks.xinput(nil, 0, state)
+            assert(state.Gamepad.bLeftTrigger == 0, "guard must not hold SecondaryUse from an invalid pose")
+        end
+        assert(not has(W, "guard held"), "an invalid controller pose must not enter guard")
+        no_failures(W)
+    end,
+
     test_guard_can_be_disabled_live = function()
         local W = world("KnifeSocket", false)
         W.tool_full_name = "StaticMeshComponent /Test/BP_Sickle_Equipment_C_1.StaticMesh"

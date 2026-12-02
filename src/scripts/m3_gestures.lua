@@ -1675,9 +1675,13 @@ local function step_guard(pawn)
         guard_since = nil
         return false
     end
-    local vr = uevr.params.vr
-    local hand, hand_q = raw_pose(vr.get_right_controller_index())
-    local head = raw_pose(vr.get_hmd_index())
+    local hand, hand_q = validated_pose(uevr.params.vr.get_right_controller_index)
+    local head = validated_hmd_pose()
+    if not hand or not head then
+        -- Lost or stale tracking: never hold the block on a frozen pose.
+        guard_since = nil
+        return false
+    end
     local forward = rotate(hand_q, { X = 0, Y = 0, Z = -1 })
     local dx, dy, dz = hand.X - head.X, hand.Y - head.Y, hand.Z - head.Z
     local positioned = dz < cfg.guard_front_z and dy >= cfg.guard_min_y and dy <= cfg.guard_max_y
