@@ -295,6 +295,7 @@ ui_scan.fingeraim = load_module("fingeraim")
 ui_scan.finger = { comp = nil, side = nil }
 -- Sluice panel head aim (lib/panelaim.lua): eye pose from the stereo callback, X edge from xinput.
 ui_scan.panelaim = load_module("panelaim")
+ui_scan.poke = load_module("poke")
 ui_scan.panel = { edge = ui_scan.panelaim.edge(), pick = nil, x_down = false, eye_pos = nil, eye_rot = nil,
     finger_pick = nil, finger_side = nil, shown = nil }
 -- Click a panel part through its own *_Clicked behind IA_PanelElementClick's guard. how = "X" or
@@ -424,6 +425,7 @@ function ui_scan.step_panel(vt)
     local pick = nil
     local fpick, fside = nil, nil
     if vt ~= nil then fpick, fside = ui_scan.panel_finger(parts) end
+    if fpick ~= nil then st.last_finger_pick, st.last_finger_pick_at = fpick, clock end
     if fpick ~= st.finger_pick or fside ~= st.finger_side then
         log("sluice finger aim: " .. tostring(fpick) .. (fside and (" " .. fside) or ""))
         st.finger_pick, st.finger_side = fpick, fside
@@ -909,14 +911,26 @@ local function step_ui_poke(action)
         else
             local dt = clock - ui_poke_start_time
             if dt > 0.005 and dt <= 0.40 then
-                local travel = vdot(vsub(hand, ui_poke_start_hand), ui_poke_start_forward)
-                if travel >= 0.04 and travel / dt >= 0.10 then
+                local jab, travel, sideways, speed = ui_scan.poke.measure(ui_poke_start_hand, hand, ui_poke_start_forward, dt)
+                if jab then
                     local ok, err
                     if action == "qte_interact" then
                         ui_qte_interact_until = clock + 0.085
                         ok = true
                     elseif action == "panel" then
-                        ok, err = ui_scan.panel_click(ui_scan.panel.actor, ui_scan.panel.finger_pick, "poke")
+                        -- The jab swings the ray off the part (12-03 log: aim went nil 0.2-0.4 s
+                        -- after landing on the lever), so take the part aimed just before it.
+                        local pst = ui_scan.panel
+                        local part = pst.finger_pick
+                        if part == nil and pst.last_finger_pick_at ~= nil and clock - pst.last_finger_pick_at <= 0.5 then
+                            part = pst.last_finger_pick
+                        end
+                        log(string.format("sluice poke %s: travel=%.1fcm side=%.1fcm speed=%.2fm/s dt=%.2fs part=%s",
+                            side, travel * 100, sideways * 100, speed, dt, tostring(part)))
+                        ok, err = ui_scan.panel_click(ui_scan.panel.actor, part, "poke")
+                        -- A missed poke still uses up the gesture: before 12-03 it re-fired every
+                        -- frame while the hand moved (six "no part aimed" in 0.7 s at 13:01:08).
+                        if not ok then ui_poke_armed, ui_poke_origin, ui_poke_forward = false, hand, forward end
                     elseif action == "world_interact" then
                         local target_stable = world_target_key ~= nil and world_interact_target == world_target_key
                             and world_interact_target_since ~= nil and clock - world_interact_target_since >= 0.18
