@@ -13,8 +13,8 @@ Requests from headset testing that aren't planned yet. Move an item into a spec 
 
 ## Open from earlier sessions
 
-- Make the intro cutscene fix permanent (zero the CineCamera PostProcessBlendWeight); it only lives
-  in the diag script now.
+- The intro cutscene fix (zero the CineCamera PostProcessBlendWeight) is headset-verified. Move it out
+  of `diag_intro_pickup.lua` into the main scripts so it survives removing the diag script.
 - World glyphs and finger aim: headset check of task 2, then tasks 3-5
   (docs/superpowers/plans/2026-12-02-world-glyphs-and-finger-aim.md).
 - Check whether gameapi.interactables_in_range is always empty (InteractablesInRange read empty even

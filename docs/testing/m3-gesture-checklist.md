@@ -29,12 +29,21 @@ only the subtitles), and arm tracking was "totally broken" while walking.
 
 **Next run** (config is back to `VR_NativeStereoFix=false`):
 1. Both eyes show the world in gameplay. Note which eye the intro shows in.
-2. Walk around: both hands follow the controllers. In the log, the `arm L target=` and `arm R target=`
-   values differ and change as you move.
-3. Hands held still: steady. If walking feels off, set `hand_smooth_min_hz = 0` in the tuning file (live
+2. Check for `stereo callback diag` about once a second. It reports callback counts by view, the last
+   view and `is_double`; the view counts should include both 0 and 1 during normal gameplay. Treat
+   `view1_without_prior_view0` as an ordering clue, not a rendered-frame count.
+3. Walk around: both hands follow the controllers. In the log, the `arm L target=` and `arm R target=`
+   values differ and change as you move. Compare these with the `native SteamVR pose` samples.
+4. Hands held still: steady. If walking feels off, set `hand_smooth_min_hz = 0` in the tuning file (live
    reload) to tell smoothing apart from the rest.
-4. Helm: the hands stay on the wheel rim and the throttle knob.
-5. A held gun or tool stays in the hand while you swing it (its placement moved later in the frame).
+5. Helm: the hands stay on the wheel rim and the throttle knob. The once-per-second `boat pose`,
+   `boat view`, and `boat gesture deltas` lines capture raw poses, camera orientation, and inputs.
+6. A held gun or tool stays in the hand while you swing it (its placement moved later in the frame).
+
+After the run, copy the current UEVR `log.txt` and `dreadmoorvr_input_report.txt` from
+`%APPDATA%\\UnrealVRMod\\Dreadmoor-Win64-Shipping\\` into a timestamped `build/run_*` folder before
+the next launch replaces them. Keep the OBS clip timestamped to match. Disk logging is enabled in the
+current installed UEVR config.
 
 ## 2026-11-22 hardware run (build `329b09b`)
 
@@ -61,9 +70,10 @@ Nothing built since 2026-11-19 has been on hardware yet. Check in this order and
 7. **Walking.** With the hands still, the model's hands are steady; fast swings do not lag. Tune with
    `hand_smooth_min_hz` (4; 0 = off) and `hand_smooth_beta` (4). If the held gun trails the aim point,
    test with `hand_smooth_min_hz = 0`.
-8. **Intro cutscene.** It shows in one eye (open issue). Note which eye and whether it looks like a video
-   or an in-engine scene. First fix to try: `VR_NativeStereoFix=true`. Fallback: `VR_RenderingMethod=1`
-   (costs frame time everywhere). **`VR_NativeStereoFix=true` is already set in the deployed config (2026-11-22 00:57; backup `config.txt.bak-nsfix`); not yet in `profile/config.txt`.**
+8. **Intro cutscene.** Fixed and verified in the headset (2026-12-02): `diag_intro_pickup.lua` zeroes the
+   intro CineCamera's `PostProcessBlendWeight` while it is the view target. Check both eyes show the
+   New Game intro scene. Keep `VR_NativeStereoFix=false`; the 2026-11-23 trial with it on broke the
+   right eye in gameplay and froze the arm targets.
 
 Fail-safes to expect:
 - Losing tracking, opening the SteamVR dashboard, or a script error drops the throttle to neutral.

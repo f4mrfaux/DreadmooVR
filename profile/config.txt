@@ -1,4 +1,4 @@
-Frontend_RequestedRuntime=openxr_loader.dll
+Frontend_RequestedRuntime=openvr_api.dll
 LuaLoader_LogToDisk=true
 VR_SnapTurn=false
 VR_SnapturnJoystickDeadzone=0.200000
