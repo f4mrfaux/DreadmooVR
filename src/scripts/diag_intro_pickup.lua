@@ -132,7 +132,7 @@ end
 -- plus the can's own state, whenever it changes.
 local CANE_CLASS = "BlueprintGeneratedClass /Game/Dreadmoor/Core/Features/FuelStation/BP_Fuel_Cane.BP_Fuel_Cane_C"
 local cane_class, last_cane = nil, {}
-local ACTIVATE_CM = 300 -- nil disables the one-shot SetActive(true) on the can
+local ACTIVATE_CM = nil -- off: the can was inactive because of a quest gate, not a bug; never bypass it
 local activated = false
 local function scalar_props(obj)
     local parts = {}
