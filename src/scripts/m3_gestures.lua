@@ -387,16 +387,41 @@ function ui_scan.step_panel(vt)
     local st, pa = ui_scan.panel, ui_scan.panelaim
     local parts = {}
     if vt ~= nil then
+        -- The 12-03 log never head-picked ArrowForward: its pivot may sit far from the visible
+        -- arrow. Aim at the bounds centre instead (KismetSystemLibrary.h:1730 GetComponentBounds,
+        -- BlueprintPure; UEVR fills out-params passed as tables into t.result, ScriptUtility.cpp:744).
+        if st.ksl == nil then
+            pcall(function()
+                st.ksl = uevr.api:find_uobject("Class /Script/Engine.KismetSystemLibrary"):get_class_default_object()
+            end)
+        end
+        local log_now = st.bounds_logged_for ~= vt
+        st.bounds_logged_for = vt
         for _, name in ipairs(pa.PARTS) do
             local ok, loc = pcall(function()
                 local l = vt[name]:K2_GetComponentLocation()
                 return { X = l.X or l.x, Y = l.Y or l.y, Z = l.Z or l.z }
             end)
+            local okb, centre = pcall(function()
+                local o, e, r = {}, {}, {}
+                st.ksl:GetComponentBounds(vt[name], o, e, r)
+                local c = o.result
+                return { X = c.X or c.x, Y = c.Y or c.y, Z = c.Z or c.z }
+            end)
+            if log_now then
+                log(string.format("sluice part %s pivot=%s bounds=%s%s", name,
+                    ok and string.format("(%.0f,%.0f,%.0f)", loc.X, loc.Y, loc.Z) or "?",
+                    okb and string.format("(%.0f,%.0f,%.0f)", centre.X, centre.Y, centre.Z) or ("err " .. tostring(centre)),
+                    (ok and okb) and string.format(" apart=%.1fcm", math.sqrt((loc.X - centre.X) ^ 2
+                        + (loc.Y - centre.Y) ^ 2 + (loc.Z - centre.Z) ^ 2)) or ""))
+            end
+            if okb then loc, ok = centre, true end
             parts[#parts + 1] = { name = name, loc = ok and loc or nil }
         end
     end
-    local pick = vt ~= nil and pa.pick(st.eye_pos, st.eye_rot, parts, st.pick) or nil
-    if pick ~= st.pick then log("sluice head aim: " .. tostring(pick)); st.pick = pick end
+    -- Head (HMD) selection is off (Bob 12-03): the finger alone picks, so the two do not fight.
+    -- pa.pick stays in panelaim for a later toggle.
+    local pick = nil
     local fpick, fside = nil, nil
     if vt ~= nil then fpick, fside = ui_scan.panel_finger(parts) end
     if fpick ~= st.finger_pick or fside ~= st.finger_side then
