@@ -3,6 +3,24 @@
 User-visible changes are recorded here. Dates are local development dates; an entry marked
 pending has not passed headset acceptance.
 
+## 1.0.0-beta.3 test build — 2026-12-03
+
+Test build for headset testers. Same plugin DLL and pak as the current development rig; the Lua
+scripts carry extra diagnostic logging. Tested against Dreadmoor Early Access Update #12.
+
+- Helm grab-to-engage: squeeze a grip to take the throttle or the wheel. Hands sit on the
+  authored wheel and knob grips; neutral rest before a direction change, gear clunks, wheel
+  ticks, and a 25% forward minimum. Steadier helm camera and smoother avatar hands.
+- Point with the index finger to pick the interaction target; gesture clicks on UI, QTE camera
+  aim, and a poke detector that ignores sideways sweeps.
+- The HMD stays on the view; hand aim only with the hook gun or harpoon. The hook-gun reel gate
+  finds the hook by its runtime name.
+- Sluice puzzle panel: game aim inside the panel view, and head-aim highlight with X to click.
+- Fixed pitch leaking into head yaw in the lockpick, water-pump and boat frames; the sickle guard
+  holds only on valid hand and head poses.
+- Known issues: after Update #12 finger pointing does not highlight sluice panel parts (being
+  diagnosed); the sluice lever will become grab-and-pull (not built yet). Not headset-accepted.
+
 ## 1.0.0-beta.2 — 2026-11-19
 
 - Corrected the boat throttle gesture frame: neutral hand position is anchored in tracking space,
