@@ -48,4 +48,20 @@ return {
         assert(wrote == true and comp.CurrentInteractableTarget == good, "target written")
         assert(#gameapi.interactables_in_range(nil) == 0, "no pawn gives an empty list")
     end,
+    hook_component_found_by_runtime_name = function()
+        -- At runtime the SCS template "Hook_GEN_VARIABLE" is instanced as "Hook"; the gun has
+        -- no reflected .Hook field and HookUpdate_1 must not match.
+        local function comp(full) return { get_full_name = function() return full end, AttachChildren = {} } end
+        local decoy = comp("StaticMeshComponent /Game/Map.Map:PersistentLevel.BP_HookGunEquipment_C_1.HookUpdate_1")
+        local hook = comp("StaticMeshComponent /Game/Map.Map:PersistentLevel.BP_HookGunEquipment_C_1.Hook")
+        local root = comp("SceneComponent /Game/Map.Map:PersistentLevel.BP_HookGunEquipment_C_1.Root")
+        root.AttachChildren = { decoy, hook }
+        local gun = { RootComponent = root }
+        assert(gameapi.hook_component(gun) == hook, "runtime-named Hook found, decoy skipped")
+        local direct = {}
+        assert(gameapi.hook_component({ Hook = direct }) == direct, "reflected field wins")
+        local old = comp("X /Game/M.M:L.BP_HookGunEquipment_C_1.Hook_GEN_VARIABLE")
+        assert(gameapi.hook_component({ RootComponent = { AttachChildren = { old } } }) == old, "template name still accepted")
+        assert(gameapi.hook_component(nil) == nil)
+    end,
 }

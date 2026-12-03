@@ -153,4 +153,45 @@ function gameapi.try_start_interaction(target, pawn)
     return true
 end
 
+-- The hook gun's visible Hook static mesh (hidden while the hook is out). The Blueprint's SCS
+-- template is "Hook_GEN_VARIABLE", but the runtime instance is named "Hook"; match the exact
+-- last path segment so HookUpdate_1/_2 never match. Searches attach children, then all
+-- StaticMeshComponents (K2_GetComponentsByClass, Actor.h).
+local HOOK_NAMES = { Hook = true, Hook_GEN_VARIABLE = true }
+local function is_hook(child)
+    local ok, full = pcall(function() return child:get_full_name() end)
+    return ok and type(full) == "string" and HOOK_NAMES[full:match("[%.:]([%w_]+)$") or ""] == true
+end
+
+function gameapi.hook_component(gun)
+    if gun == nil then return nil end
+    local ok_direct, direct = pcall(function() return gun.Hook end)
+    if ok_direct and direct ~= nil then return direct end
+    local function scan(parent, depth)
+        if parent == nil or depth > 4 then return nil end
+        local ok, children = pcall(function() return parent.AttachChildren end)
+        for _, child in ipairs(ok and children or {}) do
+            if is_hook(child) then return child end
+            local found = scan(child, depth + 1)
+            if found ~= nil then return found end
+        end
+        return nil
+    end
+    local ok_root, root = pcall(function() return gun.RootComponent end)
+    local found = ok_root and scan(root, 1) or nil
+    if found ~= nil then return found end
+    if not uevr or not uevr.api then return nil end
+    local ok, components = pcall(function()
+        local cls = uevr.api:find_uobject("Class /Script/Engine.StaticMeshComponent")
+        if cls == nil then return nil end
+        return gun:K2_GetComponentsByClass(cls)
+    end)
+    if ok and components ~= nil then
+        for _, child in ipairs(components) do
+            if is_hook(child) then return child end
+        end
+    end
+    return nil
+end
+
 return gameapi

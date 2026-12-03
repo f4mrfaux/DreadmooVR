@@ -437,42 +437,7 @@ end
 -- BP_HookGunEquipment's dump names the static mesh component Hook_GEN_VARIABLE, but neither its
 -- short name nor generated property is reflected on the live actor. Find the named component under
 -- the actor root instead of depending on a Blueprint field alias.
-local function hook_mesh(gun)
-    if gun == nil then return nil end
-    -- Some actor instances do expose the generated property; keep it as the cheapest path.
-    local direct = gun.Hook
-    if direct ~= nil then return direct end
-    local root = gun.RootComponent
-    local function scan(parent, depth)
-        if parent == nil then return nil end
-        if depth > 4 then return nil end
-        for _, child in ipairs(parent.AttachChildren or {}) do
-            local ok, full = pcall(function() return child:get_full_name() end)
-            if ok and type(full) == "string" and full:match("%.Hook_GEN_VARIABLE$") then return child end
-            local found = scan(child, depth + 1)
-            if found ~= nil then return found end
-        end
-        return nil
-    end
-    local found = scan(root, 1)
-    if found ~= nil then return found end
-
-    -- The Blueprint SCS component can be present on the actor without appearing under the
-    -- reflected RootComponent.AttachChildren tree. Actor.h exposes K2_GetComponentsByClass.
-    local ok, components = pcall(function()
-        local cls = uevr.api:find_uobject("Class /Script/Engine.StaticMeshComponent")
-        if cls == nil then return nil end
-        return gun:K2_GetComponentsByClass(cls)
-    end)
-    if ok and type(components) == "table" then
-        for _, child in ipairs(components) do
-            local full_ok, full = pcall(function() return child:get_full_name() end)
-            if full_ok and type(full) == "string" and full:match("%.Hook_GEN_VARIABLE$") then return child end
-        end
-    end
-    return nil
-end
-
+local function hook_mesh(gun) return gameapi.hook_component(gun) end
 local function hook_is_out()
     if tool ~= "hookgun" or tool_comp == nil then return false, "hook gun unavailable" end
     local ok_owner, gun = pcall(function() return tool_comp:GetOwner() end)
