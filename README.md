@@ -80,8 +80,9 @@ headset check still to do; **Planned** = not built yet.
 
 ## Known issues
 
-- **Intro cutscene shows in one eye only.** The fix exists in a diagnostic script and is not yet
-  part of the main scripts.
+- **Intro cutscene shows in one eye only.** beta.3 ships a candidate fix: `diag_intro_pickup.lua`
+  zeroes the intro cine camera's post-process weight while it is the view. It has not yet been
+  seen working in a headset, because no test run has reached the New Game intro with it on.
 - **Sluice panel:** after Update #12, pointing a finger does not highlight panel parts. The game's
   panel Blueprint did not change, so the fault is on our side. Head-aim plus X still works.
 - **Right eye** shows slightly different ray-traced shadows/occlusion than the left. Minor.
