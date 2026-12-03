@@ -58,6 +58,22 @@ function panelaim.pick_ray(origin, dir, parts, prev)
     return closest(origin, dir, parts, prev, panelaim.FINGER_CONE_DEG, panelaim.FINGER_KEEP_DEG)
 end
 
+-- Diagnostic text for a finger ray: its yaw/pitch, the origin's offset from the eye, and the
+-- angle to each part. "yaw=20.0 pitch=-5.0 from_eye=12cm ArrowBack=3.1 ..." (degrees).
+function panelaim.describe_ray(origin, dir, parts, eye_pos)
+    if origin == nil or dir == nil then return "no ray" end
+    local out = { string.format("yaw=%.1f pitch=%.1f", math.deg(math.atan(dir.Y, dir.X)),
+        math.deg(math.asin(math.max(-1, math.min(1, dir.Z))))) }
+    if eye_pos ~= nil then
+        local dx, dy, dz = origin.X - eye_pos.X, origin.Y - eye_pos.Y, origin.Z - eye_pos.Z
+        out[#out + 1] = string.format("from_eye=%.0fcm(%.0f,%.0f,%.0f)", math.sqrt(dx * dx + dy * dy + dz * dz), dx, dy, dz)
+    end
+    for _, p in ipairs(parts or {}) do
+        local a = p.loc and angle_to(origin, dir, p.loc)
+        out[#out + 1] = p.name .. "=" .. (a and string.format("%.1f", a) or "?")
+    end
+    return table.concat(out, " ")
+end
 function panelaim.click_function(name) return CLICK[name] end
 
 -- IA_PanelElementClick's own guard (ubergraph 755). Unreadable flags fail closed.

@@ -57,6 +57,15 @@ return {
         assert(panelaim.pick_ray(EYE, up, PARTS, "ArrowBack") == "ArrowBack")
         assert(panelaim.pick_ray(nil, up, PARTS, nil) == nil)
     end,
+    describe_ray_reports_angles = function()
+        local d = { X = math.cos(math.rad(20)), Y = math.sin(math.rad(20)), Z = 0 }
+        local s = panelaim.describe_ray(EYE, d, PARTS, { X = 0, Y = 0, Z = 10 })
+        assert(s:find("yaw=20.0 pitch=0.0", 1, true), s)
+        assert(s:find("from_eye=10cm", 1, true), s)
+        assert(s:find("ArrowForward=0.0", 1, true), s)
+        assert(s:find("ArrowBack=19.0", 1, true), s)
+        assert(panelaim.describe_ray(nil, d, PARTS, nil) == "no ray")
+    end,
     click_function_per_part = function()
         assert(panelaim.click_function("ArrowBack") == "ArrowBack_Clicked")
         assert(panelaim.click_function("ArrowForward") == "ArrowForward_Clicked")
