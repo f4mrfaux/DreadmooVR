@@ -6,6 +6,8 @@ local LIBS = { "gameapi", "modes", "gestures", "reticle", "armsloader", "perf", 
 local DT = 1 / 60
 local LOCKPICK_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/Lockpicking/WBP_QTE_Lockpicking.WBP_QTE_Lockpicking_C"
 local WATER_PUMP_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/WaterPump/WBP_QTE_WaterPump.WBP_QTE_WaterPump_C"
+local DAM_QTE_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/Core/Features/QTE/QuickTap/WBP_QTE_QuickTap_Damb.WBP_QTE_QuickTap_Damb_C"
+local SHIP_UPGRADE_WIDGET = "WidgetBlueprintGeneratedClass /Game/Dreadmoor/UI/Crafting/Ship/WBP_ShipUpgradesTable.WBP_ShipUpgradesTable_C"
 
 local function copy(src, dst)
     local i = assert(io.open(src, "rb")); local s = i:read("a"); i:close()
@@ -77,6 +79,7 @@ local function world(tool_socket, on_body)
     end
     W.wheel, W.wheel_cosmetic, W.wheel_cosmetic_actor, W.wheel_child = wheel, cosmetic, cosmetic_actor, wheel_child
     W.mouse = nil
+    W.dispatched_events = {}
     W.set_mode = function(mode, first_person)
         if mode == "fishing" then
             chain = { "BP_FishingController_C", "DrdFishingControllerBase", "Pawn" }
@@ -214,6 +217,9 @@ local function world(tool_socket, on_body)
             on_script_reset = reg("reset"), on_post_engine_tick = reg("post_tick"), on_post_calculate_stereo_view_offset = reg("post_view") } },
         api = { get_local_pawn = function() return W.pawn end,
                 get_player_controller = function() return { SetMouseLocation = function(_, x, y) W.mouse = { x = x, y = y } end } end,
+                dispatch_custom_event = function(_, name, data)
+                    W.dispatched_events[#W.dispatched_events + 1] = { name = name, data = data }
+                end,
                 find_uobject = function(_, n)
                     if W.ui_scan_fails and n == "Class /Script/UMG.WidgetLayoutLibrary" then
                         error("simulated missing widget library")
@@ -326,6 +332,25 @@ local function config(text)
     f:write(text); f:close()
 end
 
+local function ui_poke_world(path)
+    local W = world("None", false)
+    local cls = {}
+    local visible = true
+    W.objs[path] = cls
+    W.ui_widgets[path] = { { IsVisible = function() return visible end } }
+    W.close_ui = function() visible = false end
+    run(W, 0.1) -- enter the UI route with the widget visibly open
+    W.finger_curls = "L|0,0,1,1,1" -- index extended, other fingers curled
+    run(W, 0.1) -- arm a stable poke origin
+    local start = W.t
+    W.left = function(t)
+        local push = math.min(0.08, math.max(0, t - start) * 0.4)
+        return v(0, 1.2, -0.3 - push) -- hand forward is -Z in the harness
+    end
+    run(W, 0.3)
+    return W
+end
+
 -- Queue real crank events without polling XInput, so the transition has work to cancel.
 local function queued_crank()
     local W = world("HookSimple", false)
@@ -365,6 +390,79 @@ return {
             if line:find("World index poke: native TryToStartInteraction accepted", 1, true) then pokes = pokes + 1 end
         end
         assert(pokes == 1 and W.interaction_calls == 1, "one physical poke cannot retrigger until retracted")
+        no_failures(W)
+    end,
+
+    test_drydock_index_poke_queues_one_click_and_haptics_only_after_native_ack = function()
+        local W = ui_poke_world(SHIP_UPGRADE_WIDGET)
+        assert(W.mods.VR_AimMethod == "1", "detected drydock UI moves aiming to the HMD")
+        assert(W.mouse ~= nil, "drydock widget uses the hand cursor")
+        assert(#W.dispatched_events == 1, "one poke dispatches one native click request")
+        local request = W.dispatched_events[1]
+        assert(request.name == "dreadmoorvr_ui_poke" and request.data == "1",
+            "drydock click request carries the expected event and serial")
+        assert(has(W, "UI index poke"),
+            "drydock poke is logged: " .. table.concat(W.logs, " | "))
+        assert((W.haptics or 0) == 0, "queued mouse click has no premature success haptic")
+        W.callbacks.lua_event("dreadmoorvr_ui_poke_result", "1|foreground|2")
+        assert(W.haptics == 1, "fully delivered foreground click confirms exactly one haptic")
+        assert(has(W, "UI mouse click confirmed by native SendInput"), "native acknowledgement is logged")
+        W.close_ui()
+        run(W, 0.35) -- let the bounded widget scan observe the closed menu
+        assert(W.mods.VR_AimMethod == "1", "closing the UI keeps the HMD owning the view when no aimed tool is held")
+        no_failures(W)
+    end,
+
+    test_dam_index_poke_partial_native_click_fails_without_success_haptic = function()
+        local W = ui_poke_world(DAM_QTE_WIDGET)
+        assert(#W.dispatched_events == 1, "dam quick-tap poke queues one native click")
+        W.callbacks.lua_event("dreadmoorvr_ui_poke_result", "1|foreground|1")
+        assert((W.haptics or 0) == 0, "partial mouse click must not give success feedback")
+        assert(has(W, "UI mouse click not delivered"), "partial delivery is recorded")
+        no_failures(W)
+    end,
+
+    test_ui_classes_are_learned_from_live_widgets = function()
+        -- Run A/B (2026-12-01): find_uobject misses on unloaded widget classes cost 23-117 ms each.
+        local W = world("None", false)
+        local api = _G.uevr.api
+        local plain, calls = api.find_uobject, {}
+        api.find_uobject = function(self, n) calls[n] = (calls[n] or 0) + 1; return plain(self, n) end
+        W.objs[LOCKPICK_WIDGET] = {}
+        run(W, 5)
+        for _, path in ipairs({ LOCKPICK_WIDGET, WATER_PUMP_WIDGET }) do
+            assert(calls[path] == nil, "widget classes are never looked up by name: " .. path)
+        end
+        local scans = calls["Class /Script/UMG.UserWidget"] or 0
+        assert(scans >= 5 and scans <= 11, "live widgets are listed at most every 0.5 s: " .. scans)
+        -- A class whose widget opens later is learned on the next listing.
+        W.objs[WATER_PUMP_WIDGET] = {}
+        W.ui_widgets[WATER_PUMP_WIDGET] = { { IsVisible = function() return true end } }
+        run(W, 1.0)
+        assert(W.mouse ~= nil, "water-pump widget found once an instance is live")
+        -- A learned class that unloads (level change) is learned again, not used stale.
+        W.mouse = nil
+        W.unloaded[W.objs[WATER_PUMP_WIDGET]] = true
+        W.objs[WATER_PUMP_WIDGET] = {}
+        run(W, 1.0)
+        assert(W.mouse ~= nil, "reloaded water-pump class is learned again")
+        no_failures(W)
+    end,
+
+    test_water_pump_hand_cursor_uses_vertical_hand_travel = function()
+        local W = world("None", false)
+        local cls = {}
+        W.objs[WATER_PUMP_WIDGET] = cls
+        W.ui_widgets[WATER_PUMP_WIDGET] = { { IsVisible = function() return true end } }
+        W.left = function() return v(0, 1.55, -0.3) end
+        run(W, 0.1) -- capture the head-yaw tracking frame and initial hand position
+        local initial_y = W.mouse and W.mouse.y
+        assert(initial_y ~= nil, "water-pump widget enables the tracked cursor")
+        local start = W.t
+        W.left = function(t) return v(0, 1.55 + math.min(0.08, math.max(0, t - start) * 0.4), -0.3) end
+        run(W, 0.25)
+        assert(W.mouse.y < initial_y, "raising the hand moves the cursor upward for the pump pull")
+        assert(has(W, "cursor frame locked"), "pump cursor calibration is logged")
         no_failures(W)
     end,
 
@@ -451,33 +549,6 @@ return {
         assert(W.interaction_calls == 0, "tap gesture cannot leave a hold interaction active")
         assert(W.haptics == nil, "unsupported held interaction does not get success feedback")
         assert(has(W, "hold interaction needs a paired release"), "hold limitation is logged")
-        no_failures(W)
-    end,
-
-    test_ui_classes_are_learned_from_live_widgets = function()
-        -- Run A/B (2026-12-01): find_uobject misses on unloaded widget classes cost 23-117 ms each.
-        local W = world("None", false)
-        local api = _G.uevr.api
-        local plain, calls = api.find_uobject, {}
-        api.find_uobject = function(self, n) calls[n] = (calls[n] or 0) + 1; return plain(self, n) end
-        W.objs[LOCKPICK_WIDGET] = {}
-        run(W, 5)
-        for _, path in ipairs({ LOCKPICK_WIDGET, WATER_PUMP_WIDGET }) do
-            assert(calls[path] == nil, "widget classes are never looked up by name: " .. path)
-        end
-        local scans = calls["Class /Script/UMG.UserWidget"] or 0
-        assert(scans >= 5 and scans <= 11, "live widgets are listed at most every 0.5 s: " .. scans)
-        -- A class whose widget opens later is learned on the next listing.
-        W.objs[WATER_PUMP_WIDGET] = {}
-        W.ui_widgets[WATER_PUMP_WIDGET] = { { IsVisible = function() return true end } }
-        run(W, 1.0)
-        assert(W.mouse ~= nil, "water-pump widget found once an instance is live")
-        -- A learned class that unloads (level change) is learned again, not used stale.
-        W.mouse = nil
-        W.unloaded[W.objs[WATER_PUMP_WIDGET]] = true
-        W.objs[WATER_PUMP_WIDGET] = {}
-        run(W, 1.0)
-        assert(W.mouse ~= nil, "reloaded water-pump class is learned again")
         no_failures(W)
     end,
 
@@ -1599,6 +1670,7 @@ return {
         W.callbacks.xinput(nil, 0, state)
         assert(state.Gamepad.bRightTrigger == 255)
     end,
+
     -- 2026-12-01 run B: right-hand aim in walking mode let wrist curls and twists turn the view.
     test_hmd_owns_aim_in_walking_without_an_aimed_tool = function()
         local W = world("KnifeSocket", false)
