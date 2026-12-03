@@ -62,7 +62,7 @@ return {
         local s = panelaim.describe_ray(EYE, d, PARTS, { X = 0, Y = 0, Z = 10 })
         assert(s:find("yaw=20.0 pitch=0.0", 1, true), s)
         assert(s:find("from_eye=10cm", 1, true), s)
-        assert(s:find("ArrowForward=0.0", 1, true), s)
+        assert(s:find("ArrowForward=0.0(y20,p0)", 1, true), s)
         assert(s:find("ArrowBack=19.0", 1, true), s)
         assert(panelaim.describe_ray(nil, d, PARTS, nil) == "no ray")
     end,

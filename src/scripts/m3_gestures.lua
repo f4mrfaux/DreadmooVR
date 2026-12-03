@@ -318,6 +318,9 @@ end
 -- rotation in panel view, so the rendered eye pose stands in for the HMD in fingeraim.to_world.
 function ui_scan.panel_finger(parts)
     local st, fa, vr = ui_scan.panel, ui_scan.fingeraim, uevr.params.vr
+    local log_now = clock - (st.ray_logged_at or -1) >= 0.5
+    if log_now then st.ray_logged_at = clock end
+    local best, best_side
     for _, side in ipairs({ "L", "R" }) do
         local curls, received = ui_finger_curls[side], ui_finger_received_at[side]
         if received ~= nil and clock - received <= 0.20 and fa.pointing(curls) then
@@ -326,17 +329,19 @@ function ui_scan.panel_finger(parts)
             local hmd_p, hmd_q = validated_hmd_pose()
             local origin, dir = fa.to_world(st.eye_pos, st.eye_rot, hmd_p, hmd_q, hand_p, hand_q)
             if origin ~= nil then
-                -- Diag (2026-12-03): the finger ray rarely lands inside the cone; log why, 2 Hz.
-                if clock - (st.ray_logged_at or -1) >= 0.5 then
-                    st.ray_logged_at = clock
+                -- Diag (2026-12-03): the finger ray rarely lands inside the cone; log both hands, 2 Hz.
+                if log_now then
                     log("sluice finger ray " .. side .. ": " .. ui_scan.panelaim.describe_ray(origin, dir, parts, st.eye_pos)
                         .. string.format(" eye_rot=%.1f,%.1f", st.eye_rot.Pitch, st.eye_rot.Yaw))
                 end
-                return ui_scan.panelaim.pick_ray(origin, dir, parts, st.finger_side == side and st.finger_pick or nil), side
+                if best_side == nil then
+                    best = ui_scan.panelaim.pick_ray(origin, dir, parts, st.finger_side == side and st.finger_pick or nil)
+                    best_side = side
+                end
             end
         end
     end
-    return nil, nil
+    return best, best_side
 end
 -- Each tick in panel view: highlight the looked-at part (SetRenderCustomDepth, PrimitiveComponent.h
 -- :2008, which PP_Outliner draws) and, on X's rising edge, call the panel's own ArrowBack_Clicked /

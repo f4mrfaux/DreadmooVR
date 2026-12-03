@@ -70,7 +70,13 @@ function panelaim.describe_ray(origin, dir, parts, eye_pos)
     end
     for _, p in ipairs(parts or {}) do
         local a = p.loc and angle_to(origin, dir, p.loc)
-        out[#out + 1] = p.name .. "=" .. (a and string.format("%.1f", a) or "?")
+        local b = ""
+        if p.loc then -- the part's own bearing from the ray origin, to read an offset straight off
+            local vx, vy, vz = p.loc.X - origin.X, p.loc.Y - origin.Y, p.loc.Z - origin.Z
+            b = string.format("(y%.0f,p%.0f)", math.deg(math.atan(vy, vx)),
+                math.deg(math.atan(vz, math.sqrt(vx * vx + vy * vy))))
+        end
+        out[#out + 1] = p.name .. "=" .. (a and string.format("%.1f", a) or "?") .. b
     end
     return table.concat(out, " ")
 end
