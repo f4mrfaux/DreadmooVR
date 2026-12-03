@@ -64,4 +64,14 @@ return {
         assert(gameapi.hook_component({ RootComponent = { AttachChildren = { old } } }) == old, "template name still accepted")
         assert(gameapi.hook_component(nil) == nil)
     end,
+    test_puzzle_panel_view_by_view_target_class = function()
+        local panel = fake_class({ "BP_WaterPuzzle_RemoteController_FirstPuzzle_C", "BP_WaterPuzzle_RemoteController_C", "Actor" }, "get_super")
+        local pawn = fake_class({ "BP_PlayerCharacter_C", "DrdPlayerCharacter", "Pawn" }, "get_super")
+        local function pc(vt) return { GetViewTarget = function() return vt end } end
+        assert(gameapi.puzzle_panel_view(pc(panel)) == panel)
+        assert(gameapi.puzzle_panel_view(pc(pawn)) == nil)
+        assert(gameapi.puzzle_panel_view(pc(nil)) == nil)
+        assert(gameapi.puzzle_panel_view(nil) == nil)
+        assert(gameapi.puzzle_panel_view({ GetViewTarget = function() error("gone") end }) == nil)
+    end,
 }

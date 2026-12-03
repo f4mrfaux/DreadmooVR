@@ -361,6 +361,9 @@ local guarding, guard_since, guard_release_until = false, nil, -math.huge
 -- State lives in ui_scan: this file is at Lua's 200-local limit.
 ui_scan.AIMED_TOOLS, ui_scan.aim_error_logged, ui_scan.aim_written = { hookgun = true, harpoon = true }, false, nil
 local function wanted_aim(ui_active)
+    -- Sluice panel: its camera ignores control rotation, so head aim's control-rotation
+    -- compensation cancelled head yaw there (diag_sluice 2026-12-03). Game aim (0) in that view only.
+    if ui_scan.panel_view then return 0 end
     if ui_active or guarding or not ui_scan.AIMED_TOOLS[tool] then return 1 end
     return math.floor(cfg.aim_method)
 end
@@ -1950,6 +1953,13 @@ uevr.sdk.callbacks.on_pre_engine_tick(ui_scan.perf:wrap("tick", function(_, delt
             guarding = false
             log("guard gesture FAILED: " .. tostring(blocked))
         end
+    end
+    if clock - (ui_scan.panel_checked or -math.huge) >= 0.25 then
+        ui_scan.panel_checked = clock
+        local okpc, pc = pcall(function() return uevr.api:get_player_controller(0) end)
+        local panel = okpc and gameapi.puzzle_panel_view(pc) ~= nil
+        if panel ~= (ui_scan.panel_view or false) then log(panel and "sluice panel view: game aim" or "sluice panel view left") end
+        ui_scan.panel_view = panel
     end
     apply_aim(wanted_aim(false))
 end))

@@ -42,6 +42,18 @@ function gameapi.class_chain(obj)
     return out
 end
 
+-- The sluice (water puzzle) panel actor when the player controller is viewing through it
+-- (AController::GetViewTarget, Controller.h:250), else nil. Its camera ignores control rotation.
+function gameapi.puzzle_panel_view(pc)
+    if pc == nil then return nil end
+    local ok, vt = pcall(function() return pc:GetViewTarget() end)
+    if not ok or vt == nil then return nil end
+    for _, name in ipairs(gameapi.class_chain(vt)) do
+        if name == "BP_WaterPuzzle_RemoteController_C" then return vt end
+    end
+    return nil
+end
+
 function gameapi.local_pawn()
     if not uevr then return nil end
     local ok, p = pcall(function() return uevr.api:get_local_pawn(0) end)
