@@ -371,6 +371,25 @@ function ui_scan.panel_finger(parts)
     local log_now = clock - (st.ray_logged_at or -1) >= 0.5
     if log_now then st.ray_logged_at = clock end
     local best, best_side
+    -- Diag (2026-12-03): the lever is to be grabbed and pulled, not poked. Log where each hand
+    -- target sits relative to each part (cm, world), pointing or not, to size the grab reach and
+    -- see the pull direction.
+    if log_now then
+        for _, side in ipairs({ "L", "R" }) do
+            local to = ui_scan.target_axes(side)
+            if to ~= nil then
+                local s = "sluice hand " .. side .. ":"
+                for _, p in ipairs(parts) do
+                    if p.loc ~= nil then
+                        local dx, dy, dz = to.X - p.loc.X, to.Y - p.loc.Y, to.Z - p.loc.Z
+                        s = s .. string.format(" %s=%.0fcm(%.0f,%.0f,%.0f)", p.name,
+                            math.sqrt(dx * dx + dy * dy + dz * dz), dx, dy, dz)
+                    end
+                end
+                log(s)
+            end
+        end
+    end
     for _, side in ipairs({ "L", "R" }) do
         local curls, received = ui_finger_curls[side], ui_finger_received_at[side]
         if received ~= nil and clock - received <= 0.20 and fa.pointing(curls) then
