@@ -132,6 +132,8 @@ end
 -- plus the can's own state, whenever it changes.
 local CANE_CLASS = "BlueprintGeneratedClass /Game/Dreadmoor/Core/Features/FuelStation/BP_Fuel_Cane.BP_Fuel_Cane_C"
 local cane_class, last_cane = nil, {}
+local TRY_PICKUP_CM = 150 -- nil disables the one-shot pickup test
+local tried_pickup = false
 local function scalar_props(obj)
     local parts = {}
     pcall(function()
@@ -171,6 +173,20 @@ local function check_fuel_canes(here)
             local ia; pcall(function() ia = a.DrdInteractable end)
             local s = table.concat(f, " ") .. " | DrdInteractable " .. (ia and scalar_props(ia) or "nil")
             local key = full(a)
+            -- One-shot test: call the game's own entry point (DrdInteractableComponent::
+            -- TryToStartInteraction, as BP_Fuel_Cane does at L0856) when close. If the can is picked
+            -- up, the pickup works and only targeting fails.
+            if TRY_PICKUP_CM and d <= TRY_PICKUP_CM and not tried_pickup and ia ~= nil then
+                tried_pickup = true
+                local pawn = api:get_local_pawn(0)
+                local cam_d = "?"
+                pcall(function()
+                    local cl = xyz(api:get_player_controller(0).PlayerCameraManager:GetCameraLocation())
+                    cam_d = tostring(math.floor(diag.dist(cl, loc)))
+                end)
+                local okp, res = pcall(function() return ia:TryToStartInteraction(pawn) end)
+                log(string.format("cane pickup test @%dcm (head@%scm): ok=%s result=%s", math.floor(d), cam_d, tostring(okp), tostring(res)))
+            end
             if last_cane[key] ~= s then
                 last_cane[key] = s
                 log(string.format("cane %s @%dcm %s", key, math.floor(d), s))
