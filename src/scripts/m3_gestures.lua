@@ -314,6 +314,39 @@ function ui_scan.panel_click(vt, part, how)
     log("sluice " .. how .. " -> " .. fn_name .. (ok and " ok" or (" FAILED: " .. tostring(err))))
     return ok, (not ok) and tostring(err) or nil
 end
+-- Diag (2026-12-03): the visible VR arms (m2's BP_VRArms) finger ray, hand bone -> index_01,
+-- to compare with the controller-pose ray. Cached; re-found when the actor goes stale.
+local ARMS_CLASS = "BlueprintGeneratedClass /Game/DreadmoorVR/BP_VRArms.BP_VRArms_C"
+function ui_scan.arms_body()
+    local st = ui_scan.panel
+    if st.arms_body ~= nil then
+        local ok = pcall(function() return st.arms_body:GetSocketLocation("hand_l") end)
+        if ok then return st.arms_body end
+        st.arms_body = nil
+    end
+    if clock - (st.arms_looked_at or -10) < 2 then return nil end
+    st.arms_looked_at = clock
+    pcall(function()
+        local cls = uevr.api:find_uobject(ARMS_CLASS)
+        for _, a in ipairs(cls and cls:get_objects_matching(false) or {}) do
+            if not a:get_full_name():find("Default__") and a.Body ~= nil then st.arms_body = a.Body; return end
+        end
+    end)
+    return st.arms_body
+end
+function ui_scan.bone_ray(side)
+    local body = ui_scan.arms_body()
+    if body == nil then return nil end
+    local sfx = side == "L" and "_l" or "_r"
+    local ok, h, i = pcall(function()
+        return body:GetSocketLocation("hand" .. sfx), body:GetSocketLocation("index_01" .. sfx)
+    end)
+    if not ok or h == nil or i == nil then return nil end
+    local dx, dy, dz = i.X - h.X, i.Y - h.Y, i.Z - h.Z
+    local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+    if len < 1e-3 then return nil end
+    return { X = i.X, Y = i.Y, Z = i.Z }, { X = dx / len, Y = dy / len, Z = dz / len }
+end
 -- The pointing hand's index ray against the parts. The panel camera (PCM) carries no head
 -- rotation in panel view, so the rendered eye pose stands in for the HMD in fingeraim.to_world.
 function ui_scan.panel_finger(parts)
@@ -333,6 +366,8 @@ function ui_scan.panel_finger(parts)
                 if log_now then
                     log("sluice finger ray " .. side .. ": " .. ui_scan.panelaim.describe_ray(origin, dir, parts, st.eye_pos)
                         .. string.format(" eye_rot=%.1f,%.1f", st.eye_rot.Pitch, st.eye_rot.Yaw))
+                    local bo, bd = ui_scan.bone_ray(side)
+                    log("sluice bone ray " .. side .. ": " .. ui_scan.panelaim.describe_ray(bo, bd, parts, st.eye_pos))
                 end
                 if best_side == nil then
                     best = ui_scan.panelaim.pick_ray(origin, dir, parts, st.finger_side == side and st.finger_pick or nil)
