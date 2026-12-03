@@ -19,3 +19,6 @@ Requests from headset testing that aren't planned yet. Move an item into a spec 
   (docs/superpowers/plans/2026-12-02-world-glyphs-and-finger-aim.md).
 - Check whether gameapi.interactables_in_range is always empty (InteractablesInRange read empty even
   while targeting worked).
+
+## Known bugs
+- Right eye shows slightly different ray-traced occlusion/shadowing than the left eye. Minor. Likely the per-eye ray-traced effects (AO/shadows) being computed from each eye's own offset view, so the parallax differs between eyes. Reported 2026-12-03.
