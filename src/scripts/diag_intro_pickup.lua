@@ -132,8 +132,8 @@ end
 -- plus the can's own state, whenever it changes.
 local CANE_CLASS = "BlueprintGeneratedClass /Game/Dreadmoor/Core/Features/FuelStation/BP_Fuel_Cane.BP_Fuel_Cane_C"
 local cane_class, last_cane = nil, {}
-local TRY_PICKUP_CM = 150 -- nil disables the one-shot pickup test
-local tried_pickup = false
+local ACTIVATE_CM = 300 -- nil disables the one-shot SetActive(true) on the can
+local activated = false
 local function scalar_props(obj)
     local parts = {}
     pcall(function()
@@ -173,19 +173,16 @@ local function check_fuel_canes(here)
             local ia; pcall(function() ia = a.DrdInteractable end)
             local s = table.concat(f, " ") .. " | DrdInteractable " .. (ia and scalar_props(ia) or "nil")
             local key = full(a)
-            -- One-shot test: call the game's own entry point (DrdInteractableComponent::
-            -- TryToStartInteraction, as BP_Fuel_Cane does at L0856) when close. If the can is picked
-            -- up, the pickup works and only targeting fails.
-            if TRY_PICKUP_CM and d <= TRY_PICKUP_CM and not tried_pickup and ia ~= nil then
-                tried_pickup = true
-                local pawn = api:get_local_pawn(0)
-                local cam_d = "?"
-                pcall(function()
-                    local cl = xyz(api:get_player_controller(0).PlayerCameraManager:GetCameraLocation())
-                    cam_d = tostring(math.floor(diag.dist(cl, loc)))
-                end)
-                local okp, res = pcall(function() return ia:TryToStartInteraction(pawn) end)
-                log(string.format("cane pickup test @%dcm (head@%scm): ok=%s result=%s", math.floor(d), cam_d, tostring(okp), tostring(res)))
+            -- One-shot test (run 2): the native TryToStartInteraction returned false at 144 cm and the
+            -- component reports IsActive()=false. Activate it (ActorComponent.h:547 SetActive) and let
+            -- Bob use X normally. No pickup is triggered by the mod.
+            if ACTIVATE_CM and d <= ACTIVATE_CM and not activated and ia ~= nil then
+                activated = true
+                local before; pcall(function() before = ia:IsActive() end)
+                local oka, err = pcall(function() ia:SetActive(true, false) end)
+                local after; pcall(function() after = ia:IsActive() end)
+                log(string.format("cane activate @%dcm: before=%s call_ok=%s err=%s after=%s",
+                    math.floor(d), tostring(before), tostring(oka), tostring(err), tostring(after)))
             end
             if last_cane[key] ~= s then
                 last_cane[key] = s
@@ -198,6 +195,7 @@ end
 -- ---- interaction state ----
 local ic_class, ia_class
 local last_target, last_range, last_near = nil, nil, nil
+local census_done = false
 local function check_interaction()
     local pawn = api:get_local_pawn(0)
     if pawn == nil then return end
@@ -243,6 +241,18 @@ local function check_interaction()
         if o ~= nil and loc ~= nil then
             rows[#rows + 1] = { name = short_class(o) .. (active == false and "(inactive)" or ""), loc = loc }
         end
+    end
+    if not census_done then
+        census_done = true
+        local on, off, on_names = 0, 0, {}
+        for _, c in ipairs(all) do
+            local a; pcall(function() a = c:IsActive() end)
+            if a then
+                on = on + 1
+                if #on_names < 8 then local o; pcall(function() o = c:GetOwner() end); on_names[#on_names + 1] = short_class(o) end
+            else off = off + 1 end
+        end
+        log(string.format("census DrdInteractable active=%d inactive=%d e.g. %s", on, off, table.concat(on_names, ",")))
     end
     local s = diag.near_summary(rows, here, NEAR_CM)
     if s ~= last_near then last_near = s; log("near " .. s) end
