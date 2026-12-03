@@ -330,7 +330,9 @@ function ui_scan.arms_body()
     pcall(function()
         local cls = uevr.api:find_uobject(ARMS_CLASS)
         for _, a in ipairs(cls and cls:get_objects_matching(false) or {}) do
-            if not a:get_full_name():find("Default__") and a.Body ~= nil then st.arms_body = a.Body; return end
+            if not a:get_full_name():find("Default__") and a.Body ~= nil then
+                st.arms_body, st.arms_actor = a.Body, a; return
+            end
         end
     end)
     return st.arms_body
@@ -347,6 +349,20 @@ function ui_scan.bone_ray(side)
     local len = math.sqrt(dx * dx + dy * dy + dz * dz)
     if len < 1e-3 then return nil end
     return { X = i.X, Y = i.Y, Z = i.Z }, { X = dx / len, Y = dy / len, Z = dz / len }
+end
+-- Diag (2026-12-03): UEVR's own hand transform. UObjectHook attaches the arms actor's
+-- Left/RightHandTarget to the controllers (m2_arms), so its world pose is where the hand renders.
+-- Which local axis points along the finger is unknown (wrist-fit offsets), so return all three.
+function ui_scan.target_axes(side)
+    if ui_scan.arms_body() == nil then return nil end
+    local a = ui_scan.panel.arms_actor
+    local ok, o, f, r, u = pcall(function()
+        local t = side == "L" and a.LeftHandTarget or a.RightHandTarget
+        return t:K2_GetComponentLocation(), t:GetForwardVector(), t:GetRightVector(), t:GetUpVector()
+    end)
+    if not ok or o == nil or f == nil or r == nil or u == nil then return nil end
+    local function v(x) return { X = x.X, Y = x.Y, Z = x.Z } end
+    return v(o), { X = v(f), Y = v(r), Z = v(u) }
 end
 -- The pointing hand's index ray against the parts. The panel camera (PCM) carries no head
 -- rotation in panel view, so the rendered eye pose stands in for the HMD in fingeraim.to_world.
@@ -369,6 +385,17 @@ function ui_scan.panel_finger(parts)
                         .. string.format(" eye_rot=%.1f,%.1f", st.eye_rot.Pitch, st.eye_rot.Yaw))
                     local bo, bd = ui_scan.bone_ray(side)
                     log("sluice bone ray " .. side .. ": " .. ui_scan.panelaim.describe_ray(bo, bd, parts, st.eye_pos))
+                    local to, tax = ui_scan.target_axes(side)
+                    if to == nil then log("sluice target ray " .. side .. ": no target")
+                    else
+                        for _, k in ipairs({ "X", "Y", "Z" }) do
+                            local d = tax[k]
+                            for _, s in ipairs({ 1, -1 }) do
+                                log("sluice target ray " .. side .. " " .. (s > 0 and "+" or "-") .. k .. ": "
+                                    .. ui_scan.panelaim.describe_ray(to, { X = s * d.X, Y = s * d.Y, Z = s * d.Z }, parts, st.eye_pos))
+                            end
+                        end
+                    end
                 end
                 if best_side == nil then
                     best = ui_scan.panelaim.pick_ray(origin, dir, parts, st.finger_side == side and st.finger_pick or nil)
