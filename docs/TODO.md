@@ -1,0 +1,21 @@
+# Dreadmoor VR to-do
+
+Requests from headset testing that aren't planned yet. Move an item into a spec or plan when work starts.
+
+## Gestures
+
+- **Generator pull cord as a real pull (requested 2026-12-03).** Today, after fuelling the crane
+  generator (BP_GraneGeneratorProxy_C), starting it means pulling the right stick back several times.
+  Add an optional gesture: grab the cord and yank the hand back, with each pull counting as one stick
+  pull. Keep the stick working as before (gesture is an option, not a replacement). First find in the
+  generator's Blueprint how the stick pull is read (input action vs. axis value) so the gesture sends
+  the same signal.
+
+## Open from earlier sessions
+
+- Make the intro cutscene fix permanent (zero the CineCamera PostProcessBlendWeight); it only lives
+  in the diag script now.
+- World glyphs and finger aim: headset check of task 2, then tasks 3-5
+  (docs/superpowers/plans/2026-12-02-world-glyphs-and-finger-aim.md).
+- Check whether gameapi.interactables_in_range is always empty (InteractablesInRange read empty even
+  while targeting worked).
