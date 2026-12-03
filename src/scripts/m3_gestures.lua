@@ -293,6 +293,51 @@ ui_scan.perf = load_module("perf").new(log)
 -- Fingertip targeting (lib/fingeraim.lua); in ui_scan for the same local-limit reason.
 ui_scan.fingeraim = load_module("fingeraim")
 ui_scan.finger = { comp = nil, side = nil }
+-- Sluice panel head aim (lib/panelaim.lua): eye pose from the stereo callback, X edge from xinput.
+ui_scan.panelaim = load_module("panelaim")
+ui_scan.panel = { edge = ui_scan.panelaim.edge(), pick = nil, x_down = false, eye_pos = nil, eye_rot = nil }
+-- Each tick in panel view: highlight the looked-at part (SetRenderCustomDepth, PrimitiveComponent.h
+-- :2008, which PP_Outliner draws) and, on X's rising edge, call the panel's own ArrowBack_Clicked /
+-- ArrowForward_Clicked / Switch_Clicked (BlueprintCallable, no params) behind the same guard as
+-- IA_PanelElementClick. HighlightedObject is left alone: the game only clears what it set.
+-- vt == nil clears our highlight.
+function ui_scan.step_panel(vt)
+    local st, pa = ui_scan.panel, ui_scan.panelaim
+    local parts = {}
+    if vt ~= nil then
+        for _, name in ipairs(pa.PARTS) do
+            local ok, loc = pcall(function()
+                local l = vt[name]:K2_GetComponentLocation()
+                return { X = l.X or l.x, Y = l.Y or l.y, Z = l.Z or l.z }
+            end)
+            parts[#parts + 1] = { name = name, loc = ok and loc or nil }
+        end
+    end
+    local pick = vt ~= nil and pa.pick(st.eye_pos, st.eye_rot, parts, st.pick) or nil
+    if pick ~= st.pick then
+        if st.pick ~= nil and st.actor ~= nil then
+            local prev = st.pick
+            pcall(function() st.actor[prev]:SetRenderCustomDepth(false) end)
+        end
+        log("sluice head aim: " .. tostring(pick))
+        st.pick = pick
+    end
+    if vt == nil then st.edge:press(false); st.x_down = false; return end
+    -- Re-assert every tick: ClearHighliths turns all three off after a click.
+    if pick ~= nil then pcall(function() vt[pick]:SetRenderCustomDepth(true) end) end
+    if not st.edge:press(st.x_down) then return end
+    local fn_name = pick and pa.click_function(pick)
+    if fn_name == nil then log("sluice X: no part under head aim"); return end
+    local wheel, anim -- stay nil (fail closed) when unreadable
+    pcall(function() wheel = vt.bWheelRotating end)
+    pcall(function() anim = vt.bInteractionAnimationPlaying end)
+    if not pa.can_click(wheel, anim) then
+        log("sluice X on " .. pick .. " ignored: wheel=" .. tostring(wheel) .. " anim=" .. tostring(anim))
+        return
+    end
+    local ok, err = pcall(function() vt[fn_name](vt) end)
+    log("sluice X -> " .. fn_name .. (ok and " ok" or (" FAILED: " .. tostring(err))))
+end
 -- find_uobject on a widget class that is not loaded walks the whole object table: Run A
 -- (2026-12-01) measured 23 ms per miss, Run B 117 ms (98% of its 263 stalls). A widget can only
 -- be open while an instance of its class is live, so classes are never looked up by name: they
@@ -1957,10 +2002,16 @@ uevr.sdk.callbacks.on_pre_engine_tick(ui_scan.perf:wrap("tick", function(_, delt
     if clock - (ui_scan.panel_checked or -math.huge) >= 0.25 then
         ui_scan.panel_checked = clock
         local okpc, pc = pcall(function() return uevr.api:get_player_controller(0) end)
-        local panel = okpc and gameapi.puzzle_panel_view(pc) ~= nil
+        local actor = okpc and gameapi.puzzle_panel_view(pc) or nil
+        local panel = actor ~= nil
         if panel ~= (ui_scan.panel_view or false) then log(panel and "sluice panel view: game aim" or "sluice panel view left") end
+        if not panel then ui_scan.step_panel(nil) end -- drop our highlight on the way out
+        -- The X press that opened the panel may still be held: wait for its release first.
+        if panel and not ui_scan.panel_view then ui_scan.panel.edge.was = true end
         ui_scan.panel_view = panel
+        ui_scan.panel.actor = actor
     end
+    if ui_scan.panel_view then ui_scan.step_panel(ui_scan.panel.actor) end
     apply_aim(wanted_aim(false))
 end))
 
@@ -2021,7 +2072,12 @@ uevr.sdk.callbacks.on_post_engine_tick(ui_scan.perf:wrap("finger", function()
     end
 end))
 
-uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(ui_scan.perf:wrap("stereo", function(_, view_index)
+uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(ui_scan.perf:wrap("stereo", function(_, view_index, _, position, rotation)
+    if view_index == 0 and ui_scan.panel_view and position ~= nil and rotation ~= nil then
+        -- UEVR passes the rotator as a vector: x=pitch, y=yaw, z=roll (diag_sluice, live 2026-12-03).
+        ui_scan.panel.eye_pos = { X = position.x, Y = position.y, Z = position.z }
+        ui_scan.panel.eye_rot = { Pitch = rotation.x, Yaw = rotation.y, Roll = rotation.z }
+    end
     if view_index ~= 0 or active_mode ~= "boat" then return end
     local pawn = gameapi.local_pawn()
     if pawn ~= nil and supports_wheel_boat(pawn) then sync_cosmetic_wheel(pawn) end
@@ -2032,6 +2088,9 @@ end))
 -- player's own trigger passes through untouched.
 uevr.sdk.callbacks.on_xinput_get_state(function(retval, user_index, state)
     if user_index ~= 0 or state == nil then return end
+    -- Frame X reaches the game as Xbox X (0x4000, frame-plugin-phase2). Read only; the press
+    -- still passes through, and step_panel acts on its rising edge in the tick.
+    if ui_scan.panel_view then ui_scan.panel.x_down = ((state.Gamepad.wButtons or 0) & 0x4000) ~= 0 end
     -- BP_SmallBoat_V2 routes IA_BoatLook straight into AddControllerYawInput/PitchInput.
     -- In the tracked first-person helm, right-stick camera rotation turns the boat-relative
     -- controller frame underneath the hands. Keep HMD look active and suppress only this

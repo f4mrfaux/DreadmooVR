@@ -1,0 +1,55 @@
+local panelaim = require("panelaim")
+
+-- Eye at the origin looking down +X. Parts about 95 cm away, as in the 2026-12-03 sluice log.
+local EYE = { X = 0, Y = 0, Z = 0 }
+local FWD = { Pitch = 0, Yaw = 0, Roll = 0 }
+local function at_deg(yaw_deg)
+    local r = math.rad(yaw_deg)
+    return { X = 95 * math.cos(r), Y = 95 * math.sin(r), Z = 0 }
+end
+local PARTS = {
+    { name = "ArrowBack", loc = at_deg(1) },
+    { name = "ArrowForward", loc = at_deg(20) },
+    { name = "SwitchTrigger", loc = at_deg(-18) },
+}
+
+return {
+    pick_closest_inside_cone = function()
+        assert(panelaim.pick(EYE, FWD, PARTS, nil) == "ArrowBack")
+        assert(panelaim.pick(EYE, { Pitch = 0, Yaw = 19, Roll = 0 }, PARTS, nil) == "ArrowForward")
+    end,
+    pick_nil_outside_cone = function()
+        assert(panelaim.pick(EYE, { Pitch = 0, Yaw = 10, Roll = 0 }, PARTS, nil) == nil)
+        assert(panelaim.pick(EYE, { Pitch = 40, Yaw = 0, Roll = 0 }, PARTS, nil) == nil)
+    end,
+    pick_keeps_previous_a_little_longer = function()
+        -- 9 deg from ArrowBack: outside the 8 deg cone, inside the 11 deg keep.
+        local r = { Pitch = 0, Yaw = 10, Roll = 0 }
+        assert(panelaim.pick(EYE, r, PARTS, nil) == nil)
+        assert(panelaim.pick(EYE, r, PARTS, "ArrowBack") == "ArrowBack")
+    end,
+    pick_ignores_missing_locations = function()
+        assert(panelaim.pick(EYE, FWD, { { name = "ArrowBack", loc = nil } }, nil) == nil)
+        assert(panelaim.pick(nil, FWD, PARTS, nil) == nil)
+    end,
+    click_function_per_part = function()
+        assert(panelaim.click_function("ArrowBack") == "ArrowBack_Clicked")
+        assert(panelaim.click_function("ArrowForward") == "ArrowForward_Clicked")
+        assert(panelaim.click_function("SwitchTrigger") == "Switch_Clicked")
+        assert(panelaim.click_function("Other") == nil)
+    end,
+    click_on_rising_edge_only = function()
+        local e = panelaim.edge()
+        assert(e:press(false) == false)
+        assert(e:press(true) == true)
+        assert(e:press(true) == false)
+        assert(e:press(false) == false)
+        assert(e:press(true) == true)
+    end,
+    click_blocked_while_panel_busy = function()
+        assert(panelaim.can_click(false, false))
+        assert(not panelaim.can_click(true, false))
+        assert(not panelaim.can_click(false, true))
+        assert(not panelaim.can_click(nil, nil)) -- unreadable: fail closed
+    end,
+}
