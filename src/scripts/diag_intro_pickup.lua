@@ -125,6 +125,60 @@ local function check_view_target()
     end
 end
 
+-- ---- gas can (BP_Fuel_Cane_C) state ----
+-- The can is a hand tool: GA_HandTool_Pickup sets SetForceDisableInteraction(true) on it and only
+-- the tool's own events turn it back on, and InteractionBox collision is switched off while held.
+-- Dump every bool/number property on its DrdInteractable (names unknown, so walk reflection),
+-- plus the can's own state, whenever it changes.
+local CANE_CLASS = "BlueprintGeneratedClass /Game/Dreadmoor/Core/Features/FuelStation/BP_Fuel_Cane.BP_Fuel_Cane_C"
+local cane_class, last_cane = nil, {}
+local function scalar_props(obj)
+    local parts = {}
+    pcall(function()
+        local cls = obj:get_class()
+        while cls ~= nil do
+            local p = cls:get_child_properties()
+            while p ~= nil do
+                local n = p:get_fname():to_string()
+                local okv, v = pcall(function() return obj[n] end)
+                if okv and (type(v) == "boolean" or type(v) == "number") then
+                    parts[#parts + 1] = n .. "=" .. tostring(v)
+                end
+                p = p:get_next()
+            end
+            cls = cls:get_super_struct()
+            if cls ~= nil and cls:get_fname():to_string() == "ActorComponent" then break end
+        end
+    end)
+    return table.concat(parts, " ")
+end
+local function check_fuel_canes(here)
+    cane_class = cane_class or api:find_uobject(CANE_CLASS)
+    if cane_class == nil or here == nil then return end
+    local ok, all = pcall(function() return cane_class:get_objects_matching(false) end)
+    if not ok or all == nil then return end
+    for _, a in ipairs(all) do
+        local loc; pcall(function() loc = xyz(a:K2_GetActorLocation()) end)
+        local d = diag.dist(loc, here)
+        if d <= NEAR_CM then
+            local f = {}
+            pcall(function() f[#f + 1] = "CurrentFuel=" .. tostring(a.CurrentFuel) end)
+            pcall(function() f[#f + 1] = "bIsHeld=" .. tostring(a.bIsHeld) end)
+            pcall(function() f[#f + 1] = "bAttachedToHook=" .. tostring(a.bAttachedToHook) end)
+            pcall(function() f[#f + 1] = "boxColl=" .. tostring(a.InteractionBox:GetCollisionEnabled()) end)
+            pcall(function() f[#f + 1] = "meshColl=" .. tostring(a.RootMesh:GetCollisionEnabled()) end)
+            pcall(function() f[#f + 1] = "hidden=" .. tostring(a.bHidden) end)
+            local ia; pcall(function() ia = a.DrdInteractable end)
+            local s = table.concat(f, " ") .. " | DrdInteractable " .. (ia and scalar_props(ia) or "nil")
+            local key = full(a)
+            if last_cane[key] ~= s then
+                last_cane[key] = s
+                log(string.format("cane %s @%dcm %s", key, math.floor(d), s))
+            end
+        end
+    end
+end
+
 -- ---- interaction state ----
 local ic_class, ia_class
 local last_target, last_range, last_near = nil, nil, nil
@@ -158,15 +212,17 @@ local function check_interaction()
     elseif last_target ~= "no-component" then
         last_target = "no-component"; log("pawn has no DrdPlayerInteractionComponent: " .. full(pawn))
     end
-    if ia_class == nil then return end
     local here = xyz(pawn:K2_GetActorLocation())
+    pcall(check_fuel_canes, here)
+    if ia_class == nil then return end
     local ok, all = pcall(function() return ia_class:get_objects_matching(false) end)
     if not ok or all == nil or here == nil then return end
     local rows = {}
     for _, c in ipairs(all) do
         local o, loc, active
         pcall(function() o = c:GetOwner() end)
-        pcall(function() loc = xyz(c:K2_GetComponentLocation()) end)
+        -- DrdInteractableComponent is not a SceneComponent: use the owner's location.
+        pcall(function() loc = xyz(o:K2_GetActorLocation()) end)
         pcall(function() active = c:IsActive() end)
         if o ~= nil and loc ~= nil then
             rows[#rows + 1] = { name = short_class(o) .. (active == false and "(inactive)" or ""), loc = loc }
