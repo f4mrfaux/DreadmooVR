@@ -1,0 +1,22 @@
+# /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/ElectricityParts/BP_WaterPuzzle_RemoteController_FirstPuzzle
+# file: Dreadmoor/Content/Dreadmoor/Core/Features/MInigame/WaterPuzzle/ElectricityParts/BP_WaterPuzzle_RemoteController_FirstPuzzle.uasset
+
+## imported packages (2)
+  /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/ElectricityParts/BP_RotatiblePanelWheel
+  /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/ElectricityParts/BP_WaterPuzzle_RemoteController
+
+## exports (9)
+  [0] BP_WaterPuzzle_RemoteController_FirstPuzzle_C : BlueprintGeneratedClass (outer None) super=BP_WaterPuzzle_RemoteController_C size=112
+  [1] Default__BP_WaterPuzzle_RemoteController_FirstPuzzle_C : BP_WaterPuzzle_RemoteController_FirstPuzzle_C (outer None) size=20
+        refs: exp:DefaultComponent, exp:DrdActorTag, name:Q_V5_Main_26_SolveGatePuzzle_C
+  [2] DrdActorTag : DrdActorTagComponent (outer Default__BP_WaterPuzzle_RemoteController_FirstPuzzle_C) size=10
+  [3] DrdInteractable_GEN_VARIABLE : DrdInteractableComponent (outer BP_WaterPuzzle_RemoteController_FirstPuzzle_C) size=34
+        refs: name:Q_V5_Main_26_SolveGatePuzzle_C
+  [4] InheritableComponentHandler : InheritableComponentHandler (outer BP_WaterPuzzle_RemoteController_FirstPuzzle_C) size=57
+        refs: obj:/Script/Dreadmoor.DrdInteractableComponent, exp:DrdInteractable_GEN_VARIABLE, obj:/Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/ElectricityParts/BP_WaterPuzzle_RemoteController.BP_WaterPuzzle_RemoteController_C, name:DrdInteractable, name:BlueprintType
+  [5] DefaultSceneRoot_GEN_VARIABLE : SceneComponent (outer BP_WaterPuzzle_RemoteController_FirstPuzzle_C) size=10
+  [6] DefaultComponent : SceneComponent (outer Default__BP_WaterPuzzle_RemoteController_FirstPuzzle_C) size=10
+  [7] SCS_Node_0 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.SceneComponent, exp:DefaultSceneRoot_GEN_VARIABLE, name:DefaultSceneRoot
+  [8] SimpleConstructionScript_0 : SimpleConstructionScript (outer BP_WaterPuzzle_RemoteController_FirstPuzzle_C) size=10
+        refs: name:BP_WaterPuzzle_RemoteController_FirstPuzzle_C

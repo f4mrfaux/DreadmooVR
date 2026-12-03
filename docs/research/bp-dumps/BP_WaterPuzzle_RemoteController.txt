@@ -1,0 +1,666 @@
+# /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/ElectricityParts/BP_WaterPuzzle_RemoteController
+# file: Dreadmoor/Content/Dreadmoor/Core/Features/MInigame/WaterPuzzle/ElectricityParts/BP_WaterPuzzle_RemoteController.uasset
+
+## imported packages (22)
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/Materials/MI_Puzzle_Assets
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/Materials/MI_Puzzle_Controls
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_code_drum_arrow
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_code_drum_base
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_keyhole
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_keys
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_lever
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_lever_base
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_round_button
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_stand_bottom
+  /Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_stand_top_no_plates
+  /Game/Dreadmoor/Audio/SFX/Radio/SCUE_Radio_Button
+  /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/BP_WaterPuzzle_Controller
+  /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/ElectricityParts/BP_RotatiblePanelWheel
+  /Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/ElectricityParts/BP_WaterPuzzle_SwitchPoint
+  /Game/Dreadmoor/Core/Input/Character/IA_Look
+  /Game/Dreadmoor/Core/Input/RemoteController/IA_ExitPanel
+  /Game/Dreadmoor/Core/Input/RemoteController/IA_PanelElementClick
+  /Game/Dreadmoor/Dev/Testing/Outliner/PP_Outliner_Inst
+  /Game/Dreadmoor/Localization/ST_UI
+  /Game/Dreadmoor/UI/Common/WBP_CUI_InteractionInfo
+  /Game/EasyOptionsMenu/EasyGameUI/Utilities/BFL_EasyFunctionUtilities
+
+## exports (73)
+  [0] BP_WaterPuzzle_RemoteController_C : BlueprintGeneratedClass (outer None) super=DrdMinigameActorBase size=3279
+  [1] Wheel_GEN_VARIABLE_BP_RotatiblePanelWheel_C_CAT : BP_RotatiblePanelWheel_C (outer Wheel_GEN_VARIABLE) size=69
+        refs: exp:CheckSpecificSolvedState, name:CallFunc_IsUsingGamepad__ReturnValue
+  [2] Default__BP_WaterPuzzle_RemoteController_C : BP_WaterPuzzle_RemoteController_C (outer None) size=278
+        refs: exp:ArrowForward_GEN_VARIABLE, exp:DrdInteractable_GEN_VARIABLE, name:CallFunc_BreakHitResult_HitItem, exp:Default__BP_WaterPuzzle_RemoteController_C, name:CallFunc_BreakHitResult_ImpactNormal, exp:Camera_GEN_VARIABLE, exp:Wheel_GEN_VARIABLE, exp:ArrowBack_GEN_VARIABLE, exp:ComponentDelegateBinding_0, exp:DrdActorTag, exp:DefaultComponent, name:bUpdateCameraRotationInTick
+  [3] Camera_GEN_VARIABLE : CameraComponent (outer BP_WaterPuzzle_RemoteController_C) size=84
+        refs: obj:/Game/Dreadmoor/Dev/Testing/Outliner/PP_Outliner_Inst.PP_Outliner_Inst
+  [4] Wheel_GEN_VARIABLE : ChildActorComponent (outer BP_WaterPuzzle_RemoteController_C) size=94
+        refs: obj:/Game/Dreadmoor/Core/Features/MInigame/WaterPuzzle/ElectricityParts/BP_RotatiblePanelWheel.BP_RotatiblePanelWheel_C, exp:BndEvt__BP_WaterPuzzle_RemoteController_ArrowBack_K2Node_ComponentBoundEvent_4_ComponentEndCursorOverSignature__DelegateSignature, name:CallFunc_BreakHitResult_HitBoneName, name:CallFunc_BreakHitResult_HitItem
+  [5] ComponentDelegateBinding_0 : ComponentDelegateBinding (outer BP_WaterPuzzle_RemoteController_C) size=218
+        refs: exp:DrdInteractable_GEN_VARIABLE, name:DrdInteractable, name:OnTryToStartInteraction, exp:ReceiveBeginPlay, name:OnTryToStopInteraction, exp:ReceiveTick, name:SwitchTrigger, name:OnEndCursorOver, exp:UpdateInputMode, name:OnBeginCursorOver, exp:TryExitControllerWhenPuzzleSolved, name:ArrowForward, exp:TraceLineFromCamera, exp:Switch_Clicked, name:ArrowBack, exp:SetGamepadMode, exp:SequenceEnded
+  [6] DrdActorTag : DrdActorTagComponent (outer Default__BP_WaterPuzzle_RemoteController_C) size=25
+        refs: name:GameEntities.Minigame.RemoteControlPanel
+  [7] DrdInteractable_GEN_VARIABLE : DrdInteractableComponent (outer BP_WaterPuzzle_RemoteController_C) size=140
+        refs: exp:ArrowBack_Clicked, name:GA_RemoteControl_Interact_C, exp:BndEvt__BP_WaterPuzzle_RemoteController_ArrowForward_K2Node_ComponentBoundEvent_8_ComponentBeginCursorOverSignature__DelegateSignature, exp:CameraTilt, obj:/Game/Dreadmoor/UI/Common/WBP_CUI_InteractionInfo.WBP_CUI_InteractionInfo_C, name:CallFunc_BreakHitResult_ImpactNormal
+  [8] DrdLevelSequencePlayer_GEN_VARIABLE : DrdLevelSequencePlayerComponent (outer BP_WaterPuzzle_RemoteController_C) size=246
+        refs: exp:Default__BP_WaterPuzzle_RemoteController_C, name:BackButton_Sequence, exp:ArrowForward_Clicked, name:LS_BackPanelButton_Clicked, name:CallFunc_BreakHitResult_HitItem, name:ForwardButton_Sequence, exp:BndEvt__BP_Radio_DrdInteractable_K2Node_ComponentBoundEvent_0_OnTryToStartInteraction__DelegateSignature, name:LS_ForwardPanelButton_Clicked, name:Switch_Sequence, exp:BndEvt__BP_Radio_DrdInteractable_K2Node_ComponentBoundEvent_1_OnTryToStopInteraction__DelegateSignature, name:LS_SwitchlButton_Clicked, name:ST_UI
+  [9] EnhancedInputActionDelegateBinding_0 : EnhancedInputActionDelegateBinding (outer BP_WaterPuzzle_RemoteController_C) size=55
+        refs: exp:Default__BP_WaterPuzzle_RemoteController_C, obj:/Game/Dreadmoor/Core/Input/RemoteController/IA_ExitPanel.IA_ExitPanel, obj:/Game/Dreadmoor/Core/Input/Character/IA_Look.IA_Look, obj:/Game/Dreadmoor/Core/Input/RemoteController/IA_PanelElementClick.IA_PanelElementClick, name:SolvedPuzzleStates3_Value
+  [41] DefaultSceneRoot_GEN_VARIABLE : SceneComponent (outer BP_WaterPuzzle_RemoteController_C) size=10
+        refs: name:DrdInteractable_GEN_VARIABLE
+  [42] DefaultComponent : SceneComponent (outer Default__BP_WaterPuzzle_RemoteController_C) size=10
+        refs: name:DrdInteractable_GEN_VARIABLE
+  [43] SCS_Node_0 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.SceneComponent, exp:DefaultSceneRoot_GEN_VARIABLE, name:DefaultSceneRoot
+  [44] SCS_Node_1 : SCS_Node (outer SimpleConstructionScript_0) size=53
+        refs: obj:/Script/Engine.ChildActorComponent, exp:Wheel_GEN_VARIABLE, name:DefaultComponent, name:Wheel
+  [45] SCS_Node_10 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:SwitchTrigger_GEN_VARIABLE, name:SwitchTrigger
+  [46] SCS_Node_12 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:ArrowBack_GEN_VARIABLE, name:ArrowBack
+  [47] SCS_Node_13 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Dreadmoor.DrdInteractableComponent, exp:DrdInteractable_GEN_VARIABLE, name:DrdInteractable
+  [48] SCS_Node_14 : SCS_Node (outer SimpleConstructionScript_0) size=53
+        refs: obj:/Script/Engine.SphereComponent, exp:InteractionOverlapSphere_GEN_VARIABLE, name:DefaultComponent, name:InteractionOverlapSphere
+  [49] SCS_Node_15 : SCS_Node (outer SimpleConstructionScript_0) size=53
+        refs: obj:/Script/Engine.CameraComponent, exp:Camera_GEN_VARIABLE, name:DefaultComponent, name:Camera
+  [50] SCS_Node_16 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:ArrowForward_GEN_VARIABLE, name:ArrowForward
+  [51] SCS_Node_17 : SCS_Node (outer SimpleConstructionScript_0) size=61
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:SwitchPlatform_GEN_VARIABLE, name:DefaultComponent, exp:SCS_Node_10, name:SwitchPlatform
+  [52] SCS_Node_2 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:Keys_GEN_VARIABLE, name:Keys
+  [53] SCS_Node_24 : SCS_Node (outer SimpleConstructionScript_0) size=40
+        refs: obj:/Script/Dreadmoor.DrdLevelSequencePlayerComponent, exp:DrdLevelSequencePlayer_GEN_VARIABLE, name:DrdLevelSequencePlayer
+  [54] SCS_Node_3 : SCS_Node (outer SimpleConstructionScript_0) size=53
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:puzzle_stand_bottom_GEN_VARIABLE, name:DefaultComponent, name:puzzle_stand_bottom
+  [55] SCS_Node_4 : SCS_Node (outer SimpleConstructionScript_0) size=53
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:puzzle_code_drum_arrow_GEN_VARIABLE, name:DefaultComponent, name:puzzle_code_drum_arrow
+  [56] SCS_Node_5 : SCS_Node (outer SimpleConstructionScript_0) size=65
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:puzzle_code_drum_base_GEN_VARIABLE, name:DefaultComponent, exp:SCS_Node_12, exp:SCS_Node_16, name:puzzle_code_drum_base
+  [57] SCS_Node_6 : SCS_Node (outer SimpleConstructionScript_0) size=61
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:puzzle_keyhole_GEN_VARIABLE, name:DefaultComponent, exp:SCS_Node_2, name:puzzle_keyhole
+  [58] SCS_Node_7 : SCS_Node (outer SimpleConstructionScript_0) size=53
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:ControllerPlatform_GEN_VARIABLE, name:DefaultComponent, name:ControllerPlatform
+  [59] SCS_Node_8 : SCS_Node (outer SimpleConstructionScript_0) size=53
+        refs: obj:/Script/Engine.StaticMeshComponent, exp:StaticMesh1_GEN_VARIABLE, name:DefaultComponent, name:StaticMesh1
+  [60] SimpleConstructionScript_0 : SimpleConstructionScript (outer BP_WaterPuzzle_RemoteController_C) size=130
+        refs: exp:ArrowBack_Clicked, exp:SCS_Node_7, exp:SCS_Node_13, exp:SCS_Node_14, exp:SCS_Node_15, exp:SCS_Node_8, exp:SCS_Node_17, exp:SCS_Node_24, exp:SCS_Node_1, exp:SCS_Node_5, exp:SCS_Node_6, exp:SCS_Node_3, exp:SCS_Node_4, exp:BndEvt__BP_WaterPuzzle_RemoteController_ArrowBack_K2Node_ComponentBoundEvent_3_ComponentBeginCursorOverSignature__DelegateSignature, exp:SCS_Node_10, exp:SCS_Node_12, exp:SCS_Node_16, exp:SCS_Node_2, name:bWheelRotating
+  [61] InteractionOverlapSphere_GEN_VARIABLE : SphereComponent (outer BP_WaterPuzzle_RemoteController_C) size=169
+        refs: name:Custom, exp:DrdInteractable_GEN_VARIABLE, name:WorldStatic, name:WorldDynamic, name:Visibility, name:Camera, name:PhysicsBody, name:Vehicle, name:Destructible, name:Pawn, exp:ArrowForward_GEN_VARIABLE, name:CallFunc_BreakHitResult_ImpactNormal
+  [62] ArrowBack_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=78
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_round_button.puzzle_round_button, name:SolvedPuzzleStates3_Value
+  [63] ArrowForward_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=78
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_round_button.puzzle_round_button, name:CallFunc_BreakHitResult_HitComponent, name:SolvedPuzzleStates3_Value
+  [64] ControllerPlatform_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=62
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_stand_top_no_plates.puzzle_stand_top_no_plates, obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/Materials/MI_Puzzle_Assets.MI_Puzzle_Assets, exp:ArrowBack_GEN_VARIABLE, name:CallFunc_BreakHitResult_HitItem, name:SolvedPuzzleStates3_Value
+  [65] Keys_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=78
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_keys.puzzle_keys, name:K2Node_ComponentBoundEvent_TouchedComponent, name:SolvedPuzzleStates3_Value
+  [66] puzzle_code_drum_arrow_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=78
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_code_drum_arrow.puzzle_code_drum_arrow, name:CallFunc_BreakHitResult_ImpactNormal, name:SolvedPuzzleStates3_Value
+  [67] puzzle_code_drum_base_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=78
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_code_drum_base.puzzle_code_drum_base, name:CallFunc_BreakHitResult_ImpactNormal, name:SolvedPuzzleStates3_Value
+  [68] puzzle_keyhole_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=78
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_keyhole.puzzle_keyhole, name:CallFunc_BreakHitResult_ImpactNormal, name:CallFunc_Multiply_DoubleDouble_A_ImplicitCast, name:SolvedPuzzleStates3_Value
+  [69] puzzle_stand_bottom_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=26
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_stand_bottom.puzzle_stand_bottom, name:SolvedPuzzleStates3_Value
+  [70] StaticMesh1_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=22
+        refs: name:SolvedPuzzleStates3_Value
+  [71] SwitchPlatform_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=86
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_lever_base.puzzle_lever_base, obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/Materials/MI_Puzzle_Controls.MI_Puzzle_Controls, name:CallFunc_BreakHitResult_ImpactNormal, name:SolvedPuzzleStates3_Value
+  [72] SwitchTrigger_GEN_VARIABLE : StaticMeshComponent (outer BP_WaterPuzzle_RemoteController_C) size=78
+        refs: obj:/Game/Dreadmoor/Art/StaticMesh/New_Version_Assets/Environment/Props/Puzzle_assets/puzzle_lever.puzzle_lever, name:CallFunc_BreakHitResult_HitItem, name:K2Node_ComponentBoundEvent_TouchedComponent, name:SolvedPuzzleStates3_Value
+
+## function AddCameraTilt_FromController  flags=0x0C820000
+  L0000: BreakVector2D(Value, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y)
+  L0025: CallFunc_Abs_ReturnValue = Abs(CallFunc_BreakVector2D_Y)
+  L004A: CallFunc_GreaterEqual_DoubleDouble_ReturnValue = GreaterEqual_DoubleDouble(CallFunc_Abs_ReturnValue, 0.1)
+  L0070: CallFunc_Abs_ReturnValue_1 = Abs(CallFunc_BreakVector2D_X)
+  L0095: CallFunc_GreaterEqual_DoubleDouble_ReturnValue_1 = GreaterEqual_DoubleDouble(CallFunc_Abs_ReturnValue_1, 0.1)
+  L00BB: CallFunc_BooleanOR_ReturnValue = BooleanOR(CallFunc_GreaterEqual_DoubleDouble_ReturnValue_1, CallFunc_GreaterEqual_DoubleDouble_ReturnValue)
+  L00E1: if not (CallFunc_BooleanOR_ReturnValue) goto L0519
+  L00EF: BreakVector2D(self.CamTiltAngles, CallFunc_BreakVector2D_X_1, CallFunc_BreakVector2D_Y_1)
+  L0114: CallFunc_Multiply_DoubleDouble_ReturnValue = Multiply_DoubleDouble(CallFunc_BreakVector2D_Y_1, -1)
+  L0142: CallFunc_Multiply_DoubleDouble_ReturnValue_1 = Multiply_DoubleDouble(CallFunc_BreakVector2D_X_1, -1)
+  L0170: BreakRotator(self.CameraZeroRotation, CallFunc_BreakRotator_Roll, CallFunc_BreakRotator_Pitch, CallFunc_BreakRotator_Yaw)
+  L019E: CallFunc_NormalizedDeltaRotator_ReturnValue = NormalizedDeltaRotator(self.CachedCameraRotation, self.CameraZeroRotation)
+  L01CC: BreakRotator(CallFunc_NormalizedDeltaRotator_ReturnValue, CallFunc_BreakRotator_Roll_1, CallFunc_BreakRotator_Pitch_1, CallFunc_BreakRotator_Yaw_1)
+  L01FA: BreakVector2D(Value, CallFunc_BreakVector2D_X_2, CallFunc_BreakVector2D_Y_2)
+  L021F: CallFunc_Multiply_DoubleDouble_ReturnValue_2 = Multiply_DoubleDouble(CallFunc_BreakVector2D_Y_2, self.ControllerRotationSpeedMult)
+  L024D: CallFunc_Multiply_DoubleDouble_ReturnValue_3 = Multiply_DoubleDouble(CallFunc_BreakVector2D_X_2, self.ControllerRotationSpeedMult)
+  L027B: CallFunc_Multiply_DoubleDouble_ReturnValue_4 = Multiply_DoubleDouble(CallFunc_Multiply_DoubleDouble_ReturnValue_2, -1)
+  L02A9: CallFunc_Add_DoubleDouble_A_ImplicitCast_3 = CallFunc_BreakRotator_Yaw_1
+  L02C6: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(CallFunc_Add_DoubleDouble_A_ImplicitCast_3, CallFunc_Multiply_DoubleDouble_ReturnValue_3)
+  L02F4: CallFunc_Add_DoubleDouble_A_ImplicitCast_2 = CallFunc_BreakRotator_Pitch_1
+  L0311: CallFunc_Add_DoubleDouble_ReturnValue_1 = Add_DoubleDouble(CallFunc_Add_DoubleDouble_A_ImplicitCast_2, CallFunc_Multiply_DoubleDouble_ReturnValue_4)
+  L033F: CallFunc_FClamp_ReturnValue = FClamp(CallFunc_Add_DoubleDouble_ReturnValue, CallFunc_Multiply_DoubleDouble_ReturnValue_1, CallFunc_BreakVector2D_X_1)
+  L0376: CallFunc_FClamp_ReturnValue_1 = FClamp(CallFunc_Add_DoubleDouble_ReturnValue_1, CallFunc_Multiply_DoubleDouble_ReturnValue, CallFunc_BreakVector2D_Y_1)
+  L03AD: CallFunc_Add_DoubleDouble_A_ImplicitCast_1 = CallFunc_BreakRotator_Yaw
+  L03CA: CallFunc_Add_DoubleDouble_ReturnValue_2 = Add_DoubleDouble(CallFunc_Add_DoubleDouble_A_ImplicitCast_1, CallFunc_FClamp_ReturnValue)
+  L03F8: CallFunc_Add_DoubleDouble_A_ImplicitCast = CallFunc_BreakRotator_Pitch
+  L0415: CallFunc_Add_DoubleDouble_ReturnValue_3 = Add_DoubleDouble(CallFunc_Add_DoubleDouble_A_ImplicitCast, CallFunc_FClamp_ReturnValue_1)
+  L0443: CallFunc_MakeRotator_Pitch_ImplicitCast = CallFunc_Add_DoubleDouble_ReturnValue_3
+  L0460: CallFunc_MakeRotator_Yaw_ImplicitCast = CallFunc_Add_DoubleDouble_ReturnValue_2
+  L047D: CallFunc_MakeRotator_ReturnValue = MakeRotator(CallFunc_BreakRotator_Roll, CallFunc_MakeRotator_Pitch_ImplicitCast, CallFunc_MakeRotator_Yaw_ImplicitCast)
+  L04B4: self.Camera.SceneComponent.K2_SetRelativeRotation(CallFunc_MakeRotator_ReturnValue, false, CallFunc_K2_SetRelativeRotation_SweepHitResult, false)
+  L04E8: self.CachedCameraRotation = self.Camera.self.RelativeRotation
+  L0519: return
+
+## function ArrowBack_Clicked  flags=0x0C000000
+  L0000: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4768)
+  L000F: return
+
+## function ArrowForward_Clicked  flags=0x0C000000
+  L0000: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4478)
+  L000F: return
+
+## function BndEvt__BP_Radio_DrdInteractable_K2Node_ComponentBoundEvent_0_OnTryToStartInteraction__DelegateSignature  flags=0x08000000
+  L0000: frame.K2Node_ComponentBoundEvent_Interactor = Interactor
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4763)
+  L0021: return
+
+## function BndEvt__BP_Radio_DrdInteractable_K2Node_ComponentBoundEvent_1_OnTryToStopInteraction__DelegateSignature  flags=0x08000000
+  L0000: frame.K2Node_ComponentBoundEvent_Interactor_1 = Interactor
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4591)
+  L0021: return
+
+## function BndEvt__BP_WaterPuzzle_RemoteController_ArrowBack_K2Node_ComponentBoundEvent_3_ComponentBeginCursorOverSignature__DelegateSignature  flags=0x08000000
+  L0000: frame.K2Node_ComponentBoundEvent_TouchedComponent_5 = TouchedComponent
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4467)
+  L0021: return
+
+## function BndEvt__BP_WaterPuzzle_RemoteController_ArrowBack_K2Node_ComponentBoundEvent_4_ComponentEndCursorOverSignature__DelegateSignature  flags=0x08000000
+  L0000: frame.K2Node_ComponentBoundEvent_TouchedComponent_4 = TouchedComponent
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4473)
+  L0021: return
+
+## function BndEvt__BP_WaterPuzzle_RemoteController_ArrowForward_K2Node_ComponentBoundEvent_8_ComponentBeginCursorOverSignature__DelegateSignature  flags=0x08000000
+  L0000: frame.K2Node_ComponentBoundEvent_TouchedComponent_3 = TouchedComponent
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4474)
+  L0021: return
+
+## function BndEvt__BP_WaterPuzzle_RemoteController_ArrowForward_K2Node_ComponentBoundEvent_9_ComponentEndCursorOverSignature__DelegateSignature  flags=0x08000000
+  L0000: frame.K2Node_ComponentBoundEvent_TouchedComponent_2 = TouchedComponent
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4475)
+  L0021: return
+
+## function BndEvt__BP_WaterPuzzle_RemoteController_SwitchTrigger_K2Node_ComponentBoundEvent_10_ComponentBeginCursorOverSignature__DelegateSignature  flags=0x08000000
+  L0000: frame.K2Node_ComponentBoundEvent_TouchedComponent_1 = TouchedComponent
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4476)
+  L0021: return
+
+## function BndEvt__BP_WaterPuzzle_RemoteController_SwitchTrigger_K2Node_ComponentBoundEvent_11_ComponentEndCursorOverSignature__DelegateSignature  flags=0x08000000
+  L0000: frame.K2Node_ComponentBoundEvent_TouchedComponent = TouchedComponent
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4477)
+  L0021: return
+
+## function CameraTilt  flags=0x0C820000
+  L0000: CallFunc_GetPlayerController_ReturnValue = GameplayStatics.GetPlayerController(self, 0)
+  L001A: CallFunc_GetMousePosition_ReturnValue = CallFunc_GetPlayerController_ReturnValue.PlayerController.GetMousePosition(CallFunc_GetMousePosition_LocationX, CallFunc_GetMousePosition_LocationY)
+  L0056: BreakVector2D(self.CamTiltAngles, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y)
+  L007B: BreakVector2D(self.CamTiltAngles, CallFunc_BreakVector2D_X_1, CallFunc_BreakVector2D_Y_1)
+  L00A0: BreakRotator(self.CameraZeroRotation, CallFunc_BreakRotator_Roll, CallFunc_BreakRotator_Pitch, CallFunc_BreakRotator_Yaw)
+  L00CE: CallFunc_GetViewportSize_ReturnValue = Default__WidgetLayoutLibrary.WidgetLayoutLibrary.GetViewportSize(self)
+  L0101: BreakVector2D(CallFunc_GetViewportSize_ReturnValue, CallFunc_BreakVector2D_X_2, CallFunc_BreakVector2D_Y_2)
+  L0126: CallFunc_Divide_DoubleDouble_A_ImplicitCast = CallFunc_GetMousePosition_LocationX
+  L0143: CallFunc_Divide_DoubleDouble_ReturnValue = Divide_DoubleDouble(CallFunc_Divide_DoubleDouble_A_ImplicitCast, CallFunc_BreakVector2D_X_2)
+  L0171: CallFunc_Divide_DoubleDouble_A_ImplicitCast_1 = CallFunc_GetMousePosition_LocationY
+  L018E: CallFunc_Divide_DoubleDouble_ReturnValue_1 = Divide_DoubleDouble(CallFunc_Divide_DoubleDouble_A_ImplicitCast_1, CallFunc_BreakVector2D_Y_2)
+  L01BC: CallFunc_FClamp_ReturnValue = FClamp(CallFunc_Divide_DoubleDouble_ReturnValue, 0, 1)
+  L01F3: CallFunc_FClamp_ReturnValue_1 = FClamp(CallFunc_Divide_DoubleDouble_ReturnValue_1, 0, 1)
+  L022A: CallFunc_Multiply_DoubleDouble_ReturnValue = Multiply_DoubleDouble(CallFunc_FClamp_ReturnValue, 2)
+  L0258: CallFunc_Multiply_DoubleDouble_ReturnValue_1 = Multiply_DoubleDouble(CallFunc_FClamp_ReturnValue_1, 2)
+  L0286: CallFunc_Subtract_DoubleDouble_ReturnValue = Subtract_DoubleDouble(CallFunc_Multiply_DoubleDouble_ReturnValue, 1)
+  L02B4: CallFunc_Subtract_DoubleDouble_ReturnValue_1 = Subtract_DoubleDouble(CallFunc_Multiply_DoubleDouble_ReturnValue_1, 1)
+  L02E2: CallFunc_Multiply_DoubleDouble_ReturnValue_2 = Multiply_DoubleDouble(CallFunc_Subtract_DoubleDouble_ReturnValue, CallFunc_BreakVector2D_X_1)
+  L0310: CallFunc_Multiply_DoubleDouble_ReturnValue_3 = Multiply_DoubleDouble(CallFunc_Subtract_DoubleDouble_ReturnValue_1, -1)
+  L033E: CallFunc_Add_DoubleDouble_A_ImplicitCast_1 = CallFunc_BreakRotator_Yaw
+  L035B: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(CallFunc_Add_DoubleDouble_A_ImplicitCast_1, CallFunc_Multiply_DoubleDouble_ReturnValue_2)
+  L0389: CallFunc_Multiply_DoubleDouble_ReturnValue_4 = Multiply_DoubleDouble(CallFunc_Multiply_DoubleDouble_ReturnValue_3, CallFunc_BreakVector2D_Y)
+  L03B7: CallFunc_Add_DoubleDouble_A_ImplicitCast = CallFunc_BreakRotator_Pitch
+  L03D4: CallFunc_Add_DoubleDouble_ReturnValue_1 = Add_DoubleDouble(CallFunc_Add_DoubleDouble_A_ImplicitCast, CallFunc_Multiply_DoubleDouble_ReturnValue_4)
+  L0402: CallFunc_MakeRotator_Pitch_ImplicitCast = CallFunc_Add_DoubleDouble_ReturnValue_1
+  L041F: CallFunc_MakeRotator_Yaw_ImplicitCast = CallFunc_Add_DoubleDouble_ReturnValue
+  L043C: CallFunc_MakeRotator_ReturnValue = MakeRotator(CallFunc_BreakRotator_Roll, CallFunc_MakeRotator_Pitch_ImplicitCast, CallFunc_MakeRotator_Yaw_ImplicitCast)
+  L0473: self.Camera.SceneComponent.K2_SetRelativeRotation(CallFunc_MakeRotator_ReturnValue, false, CallFunc_K2_SetRelativeRotation_SweepHitResult, false)
+  L04A7: return
+
+## function CheckSpecificSolvedState  flags=0x0CC20000
+  L0000: push L0397
+  L0005: Temp_int_Variable = 0
+  L001C: CallFunc_Map_Length_ReturnValue = Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_Length(self.ElectricityPointsData)
+  L0057: CallFunc_Less_IntInt_ReturnValue = Less_IntInt(Temp_int_Variable, CallFunc_Map_Length_ReturnValue)
+  L007D: if not (CallFunc_Less_IntInt_ReturnValue) goto L0324
+  L008B: push L0342
+  L0090: Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_GetKeyValueByIndex(self.ElectricityPointsData, Temp_int_Variable, CallFunc_Map_GetKeyValueByIndex_Key, CallFunc_Map_GetKeyValueByIndex_Value)
+  L00D4: CallFunc_Map_Find_ReturnValue = Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_Find(States, CallFunc_Map_GetKeyValueByIndex_Value, CallFunc_Map_Find_Value)
+  L0119: if not (CallFunc_Map_Find_ReturnValue) goto L038C
+  L0127: Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_GetKeyValueByIndex(self.ElectricityPointsData, Temp_int_Variable, CallFunc_Map_GetKeyValueByIndex_Key, CallFunc_Map_GetKeyValueByIndex_Value)
+  L016B: K2Node_MakeStruct_DrdObjectId.Tag = GameplayTag{'GameEntities.Minigame.SwitchPoint'}
+  L01A1: K2Node_MakeStruct_DrdObjectId.Guid = CallFunc_Map_GetKeyValueByIndex_Value
+  L01C5: CallFunc_GetActorById_ReturnValue = DrdActorRefsSubsystem.GetActorById(self, K2Node_MakeStruct_DrdObjectId)
+  L01E3: K2Node_DynamicCast_AsBP_Water_Puzzle_Switch_Point = cast<BP_WaterPuzzle_SwitchPoint_C>(CallFunc_GetActorById_ReturnValue)
+  L0207: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Water_Puzzle_Switch_Point
+  L0224: if not (K2Node_DynamicCast_bSuccess) pop-flow
+  L022E: Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_GetKeyValueByIndex(self.ElectricityPointsData, Temp_int_Variable, CallFunc_Map_GetKeyValueByIndex_Key, CallFunc_Map_GetKeyValueByIndex_Value)
+  L0272: CallFunc_Map_Find_ReturnValue = Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_Find(States, CallFunc_Map_GetKeyValueByIndex_Value, CallFunc_Map_Find_Value)
+  L02B7: K2Node_DynamicCast_AsBP_Water_Puzzle_Switch_Point.GetSwitchPointStatus(CallFunc_GetSwitchPointStatus_Status)
+  L02E4: CallFunc_NotEqual_BoolBool_ReturnValue = NotEqual_BoolBool(CallFunc_GetSwitchPointStatus_Status, CallFunc_Map_Find_Value)
+  L030A: if not (CallFunc_NotEqual_BoolBool_ReturnValue) pop-flow
+  L0314: PuzzleSolved = false
+  L031F: goto L0397
+  L0324: InitializePlayerExit()
+  L0332: PuzzleSolved = true
+  L033D: goto L0397
+  L0342: CallFunc_Add_IntInt_ReturnValue = Add_IntInt(Temp_int_Variable, 1)
+  L036C: Temp_int_Variable = CallFunc_Add_IntInt_ReturnValue
+  L0387: goto L001C
+  L038C: PuzzleSolved = false
+  L0397: return
+
+## function ClearHighliths  flags=0x0C020000
+  L0000: self.SwitchTrigger.PrimitiveComponent.SetRenderCustomDepth(false)
+  L0021: self.ArrowForward.PrimitiveComponent.SetRenderCustomDepth(false)
+  L0042: self.ArrowBack.PrimitiveComponent.SetRenderCustomDepth(false)
+  L0063: return
+
+## function ExecuteUbergraph_BP_WaterPuzzle_RemoteController  flags=0x00808001
+  L0000: push L170E
+  L0005: goto computed(EntryPoint)
+  L000F: CallFunc_GetPlayerPawn_ReturnValue_1 = GameplayStatics.GetPlayerPawn(self, 0)
+  L0029: AbilitySystemBlueprintLibrary.SendGameplayEventToActor(CallFunc_GetPlayerPawn_ReturnValue_1, GameplayTag{'GAS.Event.PuzzleCancelPress'}, GameplayEventData{GameplayTag{'None'}, null, null, null, null, GameplayEffectContextHandle{}, GameplayTagContainer{[]}, GameplayTagContainer{[]}, 0, GameplayAbilityTargetDataHandle{}})
+  L00DD: CallFunc_GetNarrativeComponent_ReturnValue = NarrativeFunctionLibrary.GetNarrativeComponent(self)
+  L00F2: CallFunc_CompleteLooseNarrativeDataTask_ReturnValue = Default__NarrativeFunctionLibrary.NarrativeFunctionLibrary.CompleteLooseNarrativeDataTask(CallFunc_GetNarrativeComponent_ReturnValue, self.NarrativeTaskToCompliteWithPuzzleSolved, 1)
+  L0133: pop-flow
+  L0134: ArrowForward_Clicked()
+  L0142: pop-flow
+  L0143: Switch_Clicked()
+  L0151: pop-flow
+  L0152: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.CommonInputSubsystem)
+  L016F: if not (CallFunc_IsValid_ReturnValue) pop-flow
+  L0179: CallFunc_GetCurrentInputType_ReturnValue_1 = self.CommonInputSubsystem.CommonInputSubsystem.GetCurrentInputType()
+  L01AB: CallFunc_EqualEqual_ByteByte_ReturnValue_1 = EqualEqual_ByteByte(CallFunc_GetCurrentInputType_ReturnValue_1, 1)
+  L01CA: UpdateInputMode(CallFunc_EqualEqual_ByteByte_ReturnValue_1)
+  L01E1: CallFunc_GetCurrentInputType_ReturnValue_1 = self.CommonInputSubsystem.CommonInputSubsystem.GetCurrentInputType()
+  L0213: CallFunc_EqualEqual_ByteByte_ReturnValue_1 = EqualEqual_ByteByte(CallFunc_GetCurrentInputType_ReturnValue_1, 1)
+  L0232: CallFunc_NotEqual_BoolBool_ReturnValue = NotEqual_BoolBool(CallFunc_EqualEqual_ByteByte_ReturnValue_1, self.bGamepadMode)
+  L0258: if not (CallFunc_NotEqual_BoolBool_ReturnValue) goto L0296
+  L0266: if not (self.bGamepadMode) goto L02CC
+  L0274: self.CommonInputSubsystem.CommonInputSubsystem.SetCurrentInputType(1)
+  L0296: CallFunc_Not_PreBool_ReturnValue_3 = Not_PreBool(self.bGamepadMode)
+  L02B3: if not (CallFunc_Not_PreBool_ReturnValue_3) pop-flow
+  L02BD: CameraTilt()
+  L02CB: pop-flow
+  L02CC: self.CommonInputSubsystem.CommonInputSubsystem.SetCurrentInputType(0)
+  L02EE: goto L0296
+  L02F3: CallFunc_Conv_InputActionValueToBool_ReturnValue = EnhancedInputLibrary.Conv_InputActionValueToBool(K2Node_EnhancedInputActionEvent_ActionValue)
+  L0310: Temp_bool_Variable = CallFunc_Conv_InputActionValueToBool_ReturnValue
+  L0323: Temp_real_Variable_1 = K2Node_EnhancedInputActionEvent_ElapsedTime
+  L0340: Temp_real_Variable_1 = Temp_real_Variable_1
+  L035B: Temp_real_Variable = K2Node_EnhancedInputActionEvent_TriggeredTime
+  L0378: Temp_real_Variable = Temp_real_Variable
+  L0393: Temp_object_Variable = K2Node_EnhancedInputActionEvent_SourceAction
+  L03A6: CallFunc_Not_PreBool_ReturnValue = Not_PreBool(self.bWheelRotating)
+  L03C3: CallFunc_Not_PreBool_ReturnValue_1 = Not_PreBool(self.bInteractionAnimationPlaying)
+  L03E0: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_Not_PreBool_ReturnValue_1, CallFunc_Not_PreBool_ReturnValue)
+  L0406: if not (CallFunc_BooleanAND_ReturnValue) pop-flow
+  L0410: TraceLineFromCamera(CallFunc_TraceLineFromCamera_OutHit)
+  L0427: GameplayStatics.BreakHitResult(CallFunc_TraceLineFromCamera_OutHit, CallFunc_BreakHitResult_bBlockingHit, CallFunc_BreakHitResult_bInitialOverlap, CallFunc_BreakHitResult_Time, CallFunc_BreakHitResult_Distance, CallFunc_BreakHitResult_Location, CallFunc_BreakHitResult_ImpactPoint, CallFunc_BreakHitResult_Normal, CallFunc_BreakHitResult_ImpactNormal, CallFunc_BreakHitResult_PhysMat, CallFunc_BreakHitResult_HitActor, CallFunc_BreakHitResult_HitComponent, CallFunc_BreakHitResult_HitBoneName, CallFunc_BreakHitResult_BoneName, CallFunc_BreakHitResult_HitItem, CallFunc_BreakHitResult_ElementIndex, CallFunc_BreakHitResult_FaceIndex, CallFunc_BreakHitResult_TraceStart, CallFunc_BreakHitResult_TraceEnd)
+  L04DC: CallFunc_EqualEqual_ObjectObject_ReturnValue_2 = EqualEqual_ObjectObject(self.ArrowBack, CallFunc_BreakHitResult_HitComponent)
+  L0502: if not (CallFunc_EqualEqual_ObjectObject_ReturnValue_2) goto L051F
+  L0510: ArrowBack_Clicked()
+  L051E: pop-flow
+  L051F: GameplayStatics.BreakHitResult(CallFunc_TraceLineFromCamera_OutHit, CallFunc_BreakHitResult_bBlockingHit, CallFunc_BreakHitResult_bInitialOverlap, CallFunc_BreakHitResult_Time, CallFunc_BreakHitResult_Distance, CallFunc_BreakHitResult_Location, CallFunc_BreakHitResult_ImpactPoint, CallFunc_BreakHitResult_Normal, CallFunc_BreakHitResult_ImpactNormal, CallFunc_BreakHitResult_PhysMat, CallFunc_BreakHitResult_HitActor, CallFunc_BreakHitResult_HitComponent, CallFunc_BreakHitResult_HitBoneName, CallFunc_BreakHitResult_BoneName, CallFunc_BreakHitResult_HitItem, CallFunc_BreakHitResult_ElementIndex, CallFunc_BreakHitResult_FaceIndex, CallFunc_BreakHitResult_TraceStart, CallFunc_BreakHitResult_TraceEnd)
+  L05D4: CallFunc_EqualEqual_ObjectObject_ReturnValue = EqualEqual_ObjectObject(CallFunc_BreakHitResult_HitComponent, self.ArrowForward)
+  L05FA: if not (CallFunc_EqualEqual_ObjectObject_ReturnValue) goto L060D
+  L0608: goto L0134
+  L060D: GameplayStatics.BreakHitResult(CallFunc_TraceLineFromCamera_OutHit, CallFunc_BreakHitResult_bBlockingHit, CallFunc_BreakHitResult_bInitialOverlap, CallFunc_BreakHitResult_Time, CallFunc_BreakHitResult_Distance, CallFunc_BreakHitResult_Location, CallFunc_BreakHitResult_ImpactPoint, CallFunc_BreakHitResult_Normal, CallFunc_BreakHitResult_ImpactNormal, CallFunc_BreakHitResult_PhysMat, CallFunc_BreakHitResult_HitActor, CallFunc_BreakHitResult_HitComponent, CallFunc_BreakHitResult_HitBoneName, CallFunc_BreakHitResult_BoneName, CallFunc_BreakHitResult_HitItem, CallFunc_BreakHitResult_ElementIndex, CallFunc_BreakHitResult_FaceIndex, CallFunc_BreakHitResult_TraceStart, CallFunc_BreakHitResult_TraceEnd)
+  L06C2: CallFunc_EqualEqual_ObjectObject_ReturnValue_1 = EqualEqual_ObjectObject(CallFunc_BreakHitResult_HitComponent, self.SwitchTrigger)
+  L06E8: if not (CallFunc_EqualEqual_ObjectObject_ReturnValue_1) pop-flow
+  L06F2: goto L0143
+  L06F7: self.DrdLevelSequencePlayer.DrdLevelSequencePlayerComponent.PlaySequence('BackButton_Sequence', false, true, false, true)
+  L0728: self.bInteractionAnimationPlaying = true
+  L0733: CallFunc_K2_GetComponentLocation_ReturnValue = self.ArrowBack.SceneComponent.K2_GetComponentLocation()
+  L0765: GameplayStatics.PlaySoundAtLocation(self, SCUE_Radio_Button, CallFunc_K2_GetComponentLocation_ReturnValue, Rot(0,0,0), 1, 1, 0, null, null, null, null)
+  L07AE: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel = cast<BP_RotatiblePanelWheel_C>(self.Wheel.self.ChildActor)
+  L07E8: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel
+  L0805: if not (K2Node_DynamicCast_bSuccess) pop-flow
+  L080F: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel.CheckCanRotatateWheelInNextPosition(true, CallFunc_CheckCanRotatateWheelInNextPosition_Result)
+  L083D: if not (CallFunc_CheckCanRotatateWheelInNextPosition_Result) pop-flow
+  L0847: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel.StartWheelRotation(true)
+  L086C: self.bWheelRotating = true
+  L0877: pop-flow
+  L0878: self.DrdLevelSequencePlayer.DrdLevelSequencePlayerComponent.PlaySequence('ForwardButton_Sequence', false, true, false, true)
+  L08A9: self.bInteractionAnimationPlaying = true
+  L08B4: CallFunc_K2_GetComponentLocation_ReturnValue_1 = self.ArrowBack.SceneComponent.K2_GetComponentLocation()
+  L08E6: GameplayStatics.PlaySoundAtLocation(self, SCUE_Radio_Button, CallFunc_K2_GetComponentLocation_ReturnValue_1, Rot(0,0,0), 1, 1, 0, null, null, null, null)
+  L092F: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel_1 = cast<BP_RotatiblePanelWheel_C>(self.Wheel.self.ChildActor)
+  L0969: K2Node_DynamicCast_bSuccess_1 = K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel_1
+  L0986: if not (K2Node_DynamicCast_bSuccess_1) pop-flow
+  L0990: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel_1.CheckCanRotatateWheelInNextPosition(false, CallFunc_CheckCanRotatateWheelInNextPosition_Result_1)
+  L09BE: if not (CallFunc_CheckCanRotatateWheelInNextPosition_Result_1) pop-flow
+  L09C8: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel_1.StartWheelRotation(false)
+  L09ED: self.bWheelRotating = true
+  L09F8: pop-flow
+  L09F9: bind(K2Node_CreateDelegate_OutputDelegate_1, self, 'SequenceEnded')
+  L0A10: self.DrdLevelSequencePlayer.self.OnSequenceFinishedEvent += K2Node_CreateDelegate_OutputDelegate_1
+  L0A39: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel_3 = cast<BP_RotatiblePanelWheel_C>(self.Wheel.self.ChildActor)
+  L0A73: K2Node_DynamicCast_bSuccess_3 = K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel_3
+  L0A90: if not (K2Node_DynamicCast_bSuccess_3) pop-flow
+  L0A9A: bind(K2Node_CreateDelegate_OutputDelegate, self, 'OnWheelRotationEnded_Event')
+  L0AB1: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel_3.self.OnWheelRotationEnded += K2Node_CreateDelegate_OutputDelegate
+  L0ADA: self.CameraZeroRotation = self.Camera.self.RelativeRotation
+  L0B0B: self.CachedCameraRotation = self.CameraZeroRotation
+  L0B26: pop-flow
+  L0B27: self.DrdLevelSequencePlayer.DrdLevelSequencePlayerComponent.PlaySequence('Switch_Sequence', false, true, false, true)
+  L0B58: pop-flow
+  L0B59: self.bInteractionAnimationPlaying = false
+  L0B64: pop-flow
+  L0B65: self.bInteractionAnimationPlaying = true
+  L0B70: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel_2 = cast<BP_RotatiblePanelWheel_C>(self.Wheel.self.ChildActor)
+  L0BAA: K2Node_DynamicCast_bSuccess_2 = K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel_2
+  L0BC7: if not (K2Node_DynamicCast_bSuccess_2) pop-flow
+  L0BD1: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel_2.GetCurrentWheelValue(CallFunc_GetCurrentWheelValue_Value)
+  L0BFE: ProcessNumberSwitch(CallFunc_GetCurrentWheelValue_Value)
+  L0C15: TryExitControllerWhenPuzzleSolved()
+  L0C23: goto L0B27
+  L0C28: CallFunc_Map_Find_ReturnValue = Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_Find(self.ElectricityPointsData, K2Node_CustomEvent_Number, CallFunc_Map_Find_Value)
+  L0C6D: if not (CallFunc_Map_Find_ReturnValue) pop-flow
+  L0C77: CallFunc_Map_Find_ReturnValue = Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_Find(self.ElectricityPointsData, K2Node_CustomEvent_Number, CallFunc_Map_Find_Value)
+  L0CBC: K2Node_MakeStruct_DrdObjectId.Tag = GameplayTag{'GameEntities.Minigame.SwitchPoint'}
+  L0CF2: K2Node_MakeStruct_DrdObjectId.Guid = CallFunc_Map_Find_Value
+  L0D16: CallFunc_GetActorById_ReturnValue = DrdActorRefsSubsystem.GetActorById(self, K2Node_MakeStruct_DrdObjectId)
+  L0D34: K2Node_DynamicCast_AsBP_Water_Puzzle_Switch_Point = cast<BP_WaterPuzzle_SwitchPoint_C>(CallFunc_GetActorById_ReturnValue)
+  L0D58: K2Node_DynamicCast_bSuccess_4 = K2Node_DynamicCast_AsBP_Water_Puzzle_Switch_Point
+  L0D75: if not (K2Node_DynamicCast_bSuccess_4) pop-flow
+  L0D7F: K2Node_DynamicCast_AsBP_Water_Puzzle_Switch_Point.SwitchPointStatus(true)
+  L0DA4: pop-flow
+  L0DA5: self.bWheelRotating = false
+  L0DB0: pop-flow
+  L0DB1: FastCameraObjectsHighlight()
+  L0DBF: goto L0152
+  L0DC4: SetActorTickEnabled(true)
+  L0DD3: CallFunc_GetPlayerController_ReturnValue_1 = GameplayStatics.GetPlayerController(self, 0)
+  L0DED: CallFunc_GetViewportSize_ReturnValue = Default__WidgetLayoutLibrary.WidgetLayoutLibrary.GetViewportSize(self)
+  L0E20: BreakVector2D(CallFunc_GetViewportSize_ReturnValue, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y)
+  L0E45: CallFunc_Divide_DoubleDouble_ReturnValue = Divide_DoubleDouble(CallFunc_BreakVector2D_Y, 2)
+  L0E73: CallFunc_Divide_DoubleDouble_ReturnValue_1 = Divide_DoubleDouble(CallFunc_BreakVector2D_X, 2)
+  L0EA1: CallFunc_FTrunc_ReturnValue = FTrunc(CallFunc_Divide_DoubleDouble_ReturnValue)
+  L0EC6: CallFunc_FTrunc_ReturnValue_1 = FTrunc(CallFunc_Divide_DoubleDouble_ReturnValue_1)
+  L0EEB: CallFunc_GetPlayerController_ReturnValue_1.PlayerController.SetMouseLocation(CallFunc_FTrunc_ReturnValue_1, CallFunc_FTrunc_ReturnValue)
+  L0F1D: CallFunc_IsUsingGamepad__ReturnValue = Default__BFL_EasyFunctionUtilities_C.IsUsingGamepad?(self)
+  L0F4C: CallFunc_Not_PreBool_ReturnValue_2 = Not_PreBool(CallFunc_IsUsingGamepad__ReturnValue)
+  L0F69: self.bUpdateCameraRotationInTick = CallFunc_Not_PreBool_ReturnValue_2
+  L0F7C: CallFunc_GetCurrentInputType_ReturnValue = self.CommonInputSubsystem.CommonInputSubsystem.GetCurrentInputType()
+  L0FAE: CallFunc_EqualEqual_ByteByte_ReturnValue = EqualEqual_ByteByte(CallFunc_GetCurrentInputType_ReturnValue, 1)
+  L0FCD: self.bGamepadMode = CallFunc_EqualEqual_ByteByte_ReturnValue
+  L0FE0: self.CachedCameraRotation = self.CameraZeroRotation
+  L0FFB: self.Camera.SceneComponent.K2_SetRelativeRotation(self.CachedCameraRotation, false, CallFunc_K2_SetRelativeRotation_SweepHitResult, false)
+  L102F: CallFunc_GetViewportSize_ReturnValue = Default__WidgetLayoutLibrary.WidgetLayoutLibrary.GetViewportSize(self)
+  L1062: BreakVector2D(CallFunc_GetViewportSize_ReturnValue, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y)
+  L1087: CallFunc_Divide_DoubleDouble_ReturnValue = Divide_DoubleDouble(CallFunc_BreakVector2D_Y, 2)
+  L10B5: CallFunc_Divide_DoubleDouble_ReturnValue_1 = Divide_DoubleDouble(CallFunc_BreakVector2D_X, 2)
+  L10E3: CallFunc_MakeVector2D_ReturnValue = MakeVector2D(CallFunc_Divide_DoubleDouble_ReturnValue_1, CallFunc_Divide_DoubleDouble_ReturnValue)
+  L1111: self.LastMousePosition = CallFunc_MakeVector2D_ReturnValue
+  L112C: self.LastMouseMoveTime = -1000
+  L1147: self.LastStickInputTime = -1000
+  L1162: pop-flow
+  L1163: SetActorTickEnabled(false)
+  L1172: pop-flow
+  L1173: pop-flow
+  L1174: goto L0B65
+  L1179: pop-flow
+  L117A: pop-flow
+  L117B: pop-flow
+  L117C: pop-flow
+  L117D: pop-flow
+  L117E: goto L0878
+  L1183: CallFunc_GetPlayerController_ReturnValue = GameplayStatics.GetPlayerController(self, 0)
+  L119D: DisableInput(CallFunc_GetPlayerController_ReturnValue)
+  L11B4: goto L1163
+  L11B9: CallFunc_GetPlayerController_ReturnValue_1 = GameplayStatics.GetPlayerController(self, 0)
+  L11D3: EnableInput(CallFunc_GetPlayerController_ReturnValue_1)
+  L11EA: goto L0DC4
+  L11EF: goto L1183
+  L11F4: CallFunc_GetPlayerController_ReturnValue_1 = GameplayStatics.GetPlayerController(self, 0)
+  L120E: CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue = SubsystemBlueprintLibrary.GetLocalPlayerSubSystemFromPlayerController(CallFunc_GetPlayerController_ReturnValue_1, CommonInputSubsystem)
+  L1234: K2Node_DynamicCast_AsCommonInput = cast<CommonInputSubsystem>(CallFunc_GetLocalPlayerSubSystemFromPlayerController_ReturnValue)
+  L1258: K2Node_DynamicCast_bSuccess_5 = K2Node_DynamicCast_AsCommonInput
+  L1275: if not (K2Node_DynamicCast_bSuccess_5) goto L11B9
+  L1283: self.CommonInputSubsystem = K2Node_DynamicCast_AsCommonInput
+  L1296: goto L11B9
+  L129B: goto L11F4
+  L12A0: goto L06F7
+  L12A5: CallFunc_GetPlayerPawn_ReturnValue = GameplayStatics.GetPlayerPawn(self, 0)
+  L12BF: AbilitySystemBlueprintLibrary.SendGameplayEventToActor(CallFunc_GetPlayerPawn_ReturnValue, GameplayTag{'GAS.Event.PuzzleCancelPress'}, GameplayEventData{GameplayTag{'None'}, null, null, null, null, GameplayEffectContextHandle{}, GameplayTagContainer{[]}, GameplayTagContainer{[]}, 0, GameplayAbilityTargetDataHandle{}})
+  L1373: pop-flow
+  L1374: AddCameraTilt_FromController(Temp_struct_Variable)
+  L138B: pop-flow
+  L138C: CallFunc_Conv_InputActionValueToAxis2D_ReturnValue = EnhancedInputLibrary.Conv_InputActionValueToAxis2D(K2Node_EnhancedInputActionEvent_ActionValue_1)
+  L13B1: Temp_struct_Variable = CallFunc_Conv_InputActionValueToAxis2D_ReturnValue
+  L13CC: Temp_real_Variable_2 = K2Node_EnhancedInputActionEvent_ElapsedTime_1
+  L13E9: Temp_real_Variable_2 = Temp_real_Variable_2
+  L1404: Temp_real_Variable_3 = K2Node_EnhancedInputActionEvent_TriggeredTime_1
+  L1421: Temp_real_Variable_3 = Temp_real_Variable_3
+  L143C: Temp_object_Variable_1 = K2Node_EnhancedInputActionEvent_SourceAction_1
+  L144F: CallFunc_VSize2D_ReturnValue = VSize2D(Temp_struct_Variable)
+  L1474: CallFunc_GreaterEqual_DoubleDouble_ReturnValue = GreaterEqual_DoubleDouble(CallFunc_VSize2D_ReturnValue, self.GamepadStickThreshold)
+  L149A: if not (CallFunc_GreaterEqual_DoubleDouble_ReturnValue) goto L14E0
+  L14A8: CallFunc_GetGameTimeInSeconds_ReturnValue = KismetSystemLibrary.GetGameTimeInSeconds(self)
+  L14C5: self.LastStickInputTime = CallFunc_GetGameTimeInSeconds_ReturnValue
+  L14E0: if not (self.bGamepadMode) pop-flow
+  L14EA: goto L1374
+  L14EF: self.bPuzzleSolved = true
+  L14FA: CallFunc_GetParentActor_ReturnValue = Actor.GetParentActor()
+  L150E: K2Node_DynamicCast_AsBP_Water_Puzzle_Controller = cast<BP_WaterPuzzle_Controller_C>(CallFunc_GetParentActor_ReturnValue)
+  L1532: K2Node_DynamicCast_bSuccess_6 = K2Node_DynamicCast_AsBP_Water_Puzzle_Controller
+  L154F: if not (K2Node_DynamicCast_bSuccess_6) goto L15D8
+  L155D: CallFunc_IsValid_ReturnValue_1 = KismetSystemLibrary.IsValid(K2Node_DynamicCast_AsBP_Water_Puzzle_Controller.self.OwnerProxy)
+  L1590: if not (CallFunc_IsValid_ReturnValue_1) goto L15D8
+  L159E: K2Node_DynamicCast_AsBP_Water_Puzzle_Controller.self.OwnerProxy.NotifyPuzzleSolved()
+  L15D8: self.SwitchTrigger.SetCollisionEnabled(0)
+  L15FE: self.DrdInteractable.DrdInteractableComponent.SetForceDisableInteraction(true)
+  L161F: KismetSystemLibrary.Delay(self, 0.5, LatentActionInfo{L000F, -1245629423, 'ExecuteUbergraph_BP_WaterPuzzle_RemoteController', self})
+  L1655: pop-flow
+  L1656: CallFunc_Conv_InputActionValueToBool_ReturnValue_1 = EnhancedInputLibrary.Conv_InputActionValueToBool(K2Node_EnhancedInputActionEvent_ActionValue_2)
+  L1673: Temp_bool_Variable_1 = CallFunc_Conv_InputActionValueToBool_ReturnValue_1
+  L1686: Temp_real_Variable_4 = K2Node_EnhancedInputActionEvent_ElapsedTime_2
+  L16A3: Temp_real_Variable_4 = Temp_real_Variable_4
+  L16BE: Temp_real_Variable_5 = K2Node_EnhancedInputActionEvent_TriggeredTime_2
+  L16DB: Temp_real_Variable_5 = Temp_real_Variable_5
+  L16F6: Temp_object_Variable_2 = K2Node_EnhancedInputActionEvent_SourceAction_2
+  L1709: goto L12A5
+  L170E: return
+
+## function FastCameraObjectsHighlight  flags=0x0C820000
+  L0000: CallFunc_IsValid_ReturnValue = KismetSystemLibrary.IsValid(self.HighlightedObject)
+  L001D: if not (CallFunc_IsValid_ReturnValue) goto L004C
+  L002B: self.HighlightedObject.PrimitiveComponent.SetRenderCustomDepth(false)
+  L004C: TraceLineFromCamera(CallFunc_TraceLineFromCamera_OutHit)
+  L0063: GameplayStatics.BreakHitResult(CallFunc_TraceLineFromCamera_OutHit, CallFunc_BreakHitResult_bBlockingHit, CallFunc_BreakHitResult_bInitialOverlap, CallFunc_BreakHitResult_Time, CallFunc_BreakHitResult_Distance, CallFunc_BreakHitResult_Location, CallFunc_BreakHitResult_ImpactPoint, CallFunc_BreakHitResult_Normal, CallFunc_BreakHitResult_ImpactNormal, CallFunc_BreakHitResult_PhysMat, CallFunc_BreakHitResult_HitActor, CallFunc_BreakHitResult_HitComponent, CallFunc_BreakHitResult_HitBoneName, CallFunc_BreakHitResult_BoneName, CallFunc_BreakHitResult_HitItem, CallFunc_BreakHitResult_ElementIndex, CallFunc_BreakHitResult_FaceIndex, CallFunc_BreakHitResult_TraceStart, CallFunc_BreakHitResult_TraceEnd)
+  L0118: CallFunc_EqualEqual_ObjectObject_ReturnValue_2 = EqualEqual_ObjectObject(CallFunc_BreakHitResult_HitComponent, self.ArrowBack)
+  L013E: if not (CallFunc_EqualEqual_ObjectObject_ReturnValue_2) goto L023A
+  L014C: GameplayStatics.BreakHitResult(CallFunc_TraceLineFromCamera_OutHit, CallFunc_BreakHitResult_bBlockingHit, CallFunc_BreakHitResult_bInitialOverlap, CallFunc_BreakHitResult_Time, CallFunc_BreakHitResult_Distance, CallFunc_BreakHitResult_Location, CallFunc_BreakHitResult_ImpactPoint, CallFunc_BreakHitResult_Normal, CallFunc_BreakHitResult_ImpactNormal, CallFunc_BreakHitResult_PhysMat, CallFunc_BreakHitResult_HitActor, CallFunc_BreakHitResult_HitComponent, CallFunc_BreakHitResult_HitBoneName, CallFunc_BreakHitResult_BoneName, CallFunc_BreakHitResult_HitItem, CallFunc_BreakHitResult_ElementIndex, CallFunc_BreakHitResult_FaceIndex, CallFunc_BreakHitResult_TraceStart, CallFunc_BreakHitResult_TraceEnd)
+  L0201: self.HighlightedObject = CallFunc_BreakHitResult_HitComponent
+  L0214: self.HighlightedObject.PrimitiveComponent.SetRenderCustomDepth(true)
+  L0235: goto L0416
+  L023A: GameplayStatics.BreakHitResult(CallFunc_TraceLineFromCamera_OutHit, CallFunc_BreakHitResult_bBlockingHit, CallFunc_BreakHitResult_bInitialOverlap, CallFunc_BreakHitResult_Time, CallFunc_BreakHitResult_Distance, CallFunc_BreakHitResult_Location, CallFunc_BreakHitResult_ImpactPoint, CallFunc_BreakHitResult_Normal, CallFunc_BreakHitResult_ImpactNormal, CallFunc_BreakHitResult_PhysMat, CallFunc_BreakHitResult_HitActor, CallFunc_BreakHitResult_HitComponent, CallFunc_BreakHitResult_HitBoneName, CallFunc_BreakHitResult_BoneName, CallFunc_BreakHitResult_HitItem, CallFunc_BreakHitResult_ElementIndex, CallFunc_BreakHitResult_FaceIndex, CallFunc_BreakHitResult_TraceStart, CallFunc_BreakHitResult_TraceEnd)
+  L02EF: CallFunc_EqualEqual_ObjectObject_ReturnValue_1 = EqualEqual_ObjectObject(CallFunc_BreakHitResult_HitComponent, self.ArrowForward)
+  L0315: if not (CallFunc_EqualEqual_ObjectObject_ReturnValue_1) goto L0328
+  L0323: goto L014C
+  L0328: GameplayStatics.BreakHitResult(CallFunc_TraceLineFromCamera_OutHit, CallFunc_BreakHitResult_bBlockingHit, CallFunc_BreakHitResult_bInitialOverlap, CallFunc_BreakHitResult_Time, CallFunc_BreakHitResult_Distance, CallFunc_BreakHitResult_Location, CallFunc_BreakHitResult_ImpactPoint, CallFunc_BreakHitResult_Normal, CallFunc_BreakHitResult_ImpactNormal, CallFunc_BreakHitResult_PhysMat, CallFunc_BreakHitResult_HitActor, CallFunc_BreakHitResult_HitComponent, CallFunc_BreakHitResult_HitBoneName, CallFunc_BreakHitResult_BoneName, CallFunc_BreakHitResult_HitItem, CallFunc_BreakHitResult_ElementIndex, CallFunc_BreakHitResult_FaceIndex, CallFunc_BreakHitResult_TraceStart, CallFunc_BreakHitResult_TraceEnd)
+  L03DD: CallFunc_EqualEqual_ObjectObject_ReturnValue = EqualEqual_ObjectObject(CallFunc_BreakHitResult_HitComponent, self.SwitchTrigger)
+  L0403: if not (CallFunc_EqualEqual_ObjectObject_ReturnValue) goto L0416
+  L0411: goto L014C
+  L0416: return
+
+## function InitializePlayerExit  flags=0x0C000000
+  L0000: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(5359)
+  L000F: return
+
+## function InpActEvt_IA_ExitPanel_K2Node_EnhancedInputActionEvent_2  flags=0x08000000
+  L0000: frame.K2Node_EnhancedInputActionEvent_ActionValue_2 = ActionValue
+  L0012: frame.K2Node_EnhancedInputActionEvent_ElapsedTime_2 = ElapsedTime
+  L0024: frame.K2Node_EnhancedInputActionEvent_TriggeredTime_2 = TriggeredTime
+  L0036: frame.K2Node_EnhancedInputActionEvent_SourceAction_2 = SourceAction
+  L0048: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(5718)
+  L0057: return
+
+## function InpActEvt_IA_Look_K2Node_EnhancedInputActionEvent_1  flags=0x08000000
+  L0000: frame.K2Node_EnhancedInputActionEvent_ActionValue_1 = ActionValue
+  L0012: frame.K2Node_EnhancedInputActionEvent_ElapsedTime_1 = ElapsedTime
+  L0024: frame.K2Node_EnhancedInputActionEvent_TriggeredTime_1 = TriggeredTime
+  L0036: frame.K2Node_EnhancedInputActionEvent_SourceAction_1 = SourceAction
+  L0048: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(5004)
+  L0057: return
+
+## function InpActEvt_IA_PanelElementClick_K2Node_EnhancedInputActionEvent_0  flags=0x08000000
+  L0000: frame.K2Node_EnhancedInputActionEvent_ActionValue = ActionValue
+  L0012: frame.K2Node_EnhancedInputActionEvent_ElapsedTime = ElapsedTime
+  L0024: frame.K2Node_EnhancedInputActionEvent_TriggeredTime = TriggeredTime
+  L0036: frame.K2Node_EnhancedInputActionEvent_SourceAction = SourceAction
+  L0048: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(755)
+  L0057: return
+
+## function OnWheelRotationEnded_Event  flags=0x0C000000
+  L0000: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(3493)
+  L000F: return
+
+## function ProcessNumberSwitch  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_Number = Number
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(3112)
+  L0021: return
+
+## function ReceiveBeginPlay  flags=0x08080800
+  L0000: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(2553)
+  L000F: return
+
+## function ReceiveTick  flags=0x08020800
+  L0000: frame.K2Node_Event_DeltaSeconds = DeltaSeconds
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(3505)
+  L0021: return
+
+## function SequenceEnded  flags=0x0C000000
+  L0000: frame.K2Node_CustomEvent_SequenceName = SequenceName
+  L0012: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(2905)
+  L0021: return
+
+## function SetGamepadMode  flags=0x0C020000
+  L0000: CallFunc_EqualEqual_BoolBool_ReturnValue = EqualEqual_BoolBool(bEnable, self.bGamepadMode)
+  L0026: if not (CallFunc_EqualEqual_BoolBool_ReturnValue) goto L0039
+  L0034: goto L07D9
+  L0039: self.bGamepadMode = bEnable
+  L004C: if not (bEnable) goto L0090
+  L005A: self.CachedCameraRotation = self.Camera.self.RelativeRotation
+  L008B: goto L07D9
+  L0090: CallFunc_GetPlayerController_ReturnValue = GameplayStatics.GetPlayerController(self, 0)
+  L00AA: CallFunc_GetViewportSize_ReturnValue = Default__WidgetLayoutLibrary.WidgetLayoutLibrary.GetViewportSize(self)
+  L00DD: BreakVector2D(CallFunc_GetViewportSize_ReturnValue, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y)
+  L0102: BreakVector2D(self.CamTiltAngles, CallFunc_BreakVector2D_X_1, CallFunc_BreakVector2D_Y_1)
+  L0127: CallFunc_NormalizedDeltaRotator_ReturnValue = NormalizedDeltaRotator(self.Camera.self.RelativeRotation, self.CameraZeroRotation)
+  L016B: BreakRotator(CallFunc_NormalizedDeltaRotator_ReturnValue, CallFunc_BreakRotator_Roll, CallFunc_BreakRotator_Pitch, CallFunc_BreakRotator_Yaw)
+  L0199: CallFunc_SafeDivide_A_ImplicitCast = CallFunc_BreakRotator_Yaw
+  L01B6: CallFunc_SafeDivide_ReturnValue = SafeDivide(CallFunc_SafeDivide_A_ImplicitCast, CallFunc_BreakVector2D_X_1)
+  L01E4: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(CallFunc_SafeDivide_ReturnValue, 1)
+  L0212: CallFunc_Multiply_DoubleDouble_ReturnValue = Multiply_DoubleDouble(CallFunc_Add_DoubleDouble_ReturnValue, 0.5)
+  L0240: CallFunc_Multiply_DoubleDouble_A_ImplicitCast = CallFunc_BreakRotator_Pitch
+  L025D: CallFunc_Multiply_DoubleDouble_ReturnValue_1 = Multiply_DoubleDouble(CallFunc_Multiply_DoubleDouble_A_ImplicitCast, -1)
+  L028B: CallFunc_FClamp_ReturnValue = FClamp(CallFunc_Multiply_DoubleDouble_ReturnValue, 0, 1)
+  L02C2: CallFunc_SafeDivide_ReturnValue_1 = SafeDivide(CallFunc_Multiply_DoubleDouble_ReturnValue_1, CallFunc_BreakVector2D_Y_1)
+  L02F0: CallFunc_Multiply_DoubleDouble_ReturnValue_2 = Multiply_DoubleDouble(CallFunc_FClamp_ReturnValue, CallFunc_BreakVector2D_X)
+  L031E: CallFunc_Add_DoubleDouble_ReturnValue_1 = Add_DoubleDouble(CallFunc_SafeDivide_ReturnValue_1, 1)
+  L034C: CallFunc_FTrunc_ReturnValue = FTrunc(CallFunc_Multiply_DoubleDouble_ReturnValue_2)
+  L0371: CallFunc_Multiply_DoubleDouble_ReturnValue_3 = Multiply_DoubleDouble(CallFunc_Add_DoubleDouble_ReturnValue_1, 0.5)
+  L039F: CallFunc_FClamp_ReturnValue_1 = FClamp(CallFunc_Multiply_DoubleDouble_ReturnValue_3, 0, 1)
+  L03D6: CallFunc_Multiply_DoubleDouble_ReturnValue_4 = Multiply_DoubleDouble(CallFunc_FClamp_ReturnValue_1, CallFunc_BreakVector2D_Y)
+  L0404: CallFunc_FTrunc_ReturnValue_1 = FTrunc(CallFunc_Multiply_DoubleDouble_ReturnValue_4)
+  L0429: CallFunc_GetPlayerController_ReturnValue.PlayerController.SetMouseLocation(CallFunc_FTrunc_ReturnValue, CallFunc_FTrunc_ReturnValue_1)
+  L045B: CallFunc_GetViewportSize_ReturnValue = Default__WidgetLayoutLibrary.WidgetLayoutLibrary.GetViewportSize(self)
+  L048E: BreakVector2D(CallFunc_GetViewportSize_ReturnValue, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y)
+  L04B3: BreakVector2D(self.CamTiltAngles, CallFunc_BreakVector2D_X_1, CallFunc_BreakVector2D_Y_1)
+  L04D8: CallFunc_NormalizedDeltaRotator_ReturnValue = NormalizedDeltaRotator(self.Camera.self.RelativeRotation, self.CameraZeroRotation)
+  L051C: BreakRotator(CallFunc_NormalizedDeltaRotator_ReturnValue, CallFunc_BreakRotator_Roll, CallFunc_BreakRotator_Pitch, CallFunc_BreakRotator_Yaw)
+  L054A: CallFunc_SafeDivide_A_ImplicitCast = CallFunc_BreakRotator_Yaw
+  L0567: CallFunc_SafeDivide_ReturnValue = SafeDivide(CallFunc_SafeDivide_A_ImplicitCast, CallFunc_BreakVector2D_X_1)
+  L0595: CallFunc_Add_DoubleDouble_ReturnValue = Add_DoubleDouble(CallFunc_SafeDivide_ReturnValue, 1)
+  L05C3: CallFunc_Multiply_DoubleDouble_ReturnValue = Multiply_DoubleDouble(CallFunc_Add_DoubleDouble_ReturnValue, 0.5)
+  L05F1: CallFunc_Multiply_DoubleDouble_A_ImplicitCast = CallFunc_BreakRotator_Pitch
+  L060E: CallFunc_Multiply_DoubleDouble_ReturnValue_1 = Multiply_DoubleDouble(CallFunc_Multiply_DoubleDouble_A_ImplicitCast, -1)
+  L063C: CallFunc_FClamp_ReturnValue = FClamp(CallFunc_Multiply_DoubleDouble_ReturnValue, 0, 1)
+  L0673: CallFunc_SafeDivide_ReturnValue_1 = SafeDivide(CallFunc_Multiply_DoubleDouble_ReturnValue_1, CallFunc_BreakVector2D_Y_1)
+  L06A1: CallFunc_Multiply_DoubleDouble_ReturnValue_2 = Multiply_DoubleDouble(CallFunc_FClamp_ReturnValue, CallFunc_BreakVector2D_X)
+  L06CF: CallFunc_Add_DoubleDouble_ReturnValue_1 = Add_DoubleDouble(CallFunc_SafeDivide_ReturnValue_1, 1)
+  L06FD: CallFunc_Multiply_DoubleDouble_ReturnValue_3 = Multiply_DoubleDouble(CallFunc_Add_DoubleDouble_ReturnValue_1, 0.5)
+  L072B: CallFunc_FClamp_ReturnValue_1 = FClamp(CallFunc_Multiply_DoubleDouble_ReturnValue_3, 0, 1)
+  L0762: CallFunc_Multiply_DoubleDouble_ReturnValue_4 = Multiply_DoubleDouble(CallFunc_FClamp_ReturnValue_1, CallFunc_BreakVector2D_Y)
+  L0790: CallFunc_MakeVector2D_ReturnValue = MakeVector2D(CallFunc_Multiply_DoubleDouble_ReturnValue_2, CallFunc_Multiply_DoubleDouble_ReturnValue_4)
+  L07BE: self.LastMousePosition = CallFunc_MakeVector2D_ReturnValue
+  L07D9: return
+
+## function Switch_Clicked  flags=0x0C000000
+  L0000: BP_WaterPuzzle_RemoteController_C.ExecuteUbergraph_BP_WaterPuzzle_RemoteController(4468)
+  L000F: return
+
+## function TraceLineFromCamera  flags=0x0CC20000
+  L0000: CallFunc_Conv_DoubleToVector_ReturnValue = Conv_DoubleToVector(500)
+  L0025: CallFunc_GetForwardVector_ReturnValue = self.Camera.SceneComponent.GetForwardVector()
+  L0057: CallFunc_K2_GetComponentLocation_ReturnValue = self.Camera.SceneComponent.K2_GetComponentLocation()
+  L0089: CallFunc_Multiply_VectorVector_ReturnValue = Multiply_VectorVector(CallFunc_GetForwardVector_ReturnValue, CallFunc_Conv_DoubleToVector_ReturnValue)
+  L00B7: CallFunc_Add_VectorVector_ReturnValue = Add_VectorVector(CallFunc_K2_GetComponentLocation_ReturnValue, CallFunc_Multiply_VectorVector_ReturnValue)
+  L00E5: CallFunc_LineTraceSingle_ReturnValue = KismetSystemLibrary.LineTraceSingle(self, CallFunc_K2_GetComponentLocation_ReturnValue, CallFunc_Add_VectorVector_ReturnValue, 0, false, Temp_object_Variable, 0, CallFunc_LineTraceSingle_OutHit, false, LinearColor{1, 0, 0, 1}, LinearColor{0, 1, 0, 1}, 5)
+  L016D: OutHit = CallFunc_LineTraceSingle_OutHit
+  L0188: return
+
+## function TryExitControllerWhenPuzzleSolved  flags=0x0C020000
+  L0000: CallFunc_Map_IsEmpty_ReturnValue_2 = Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_IsEmpty(self.SolvedPuzzleStates)
+  L0033: if not (CallFunc_Map_IsEmpty_ReturnValue_2) goto L00C8
+  L0041: CallFunc_Map_IsEmpty_ReturnValue_1 = Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_IsEmpty(self.SolvedPuzzleStates2)
+  L0074: if not (CallFunc_Map_IsEmpty_ReturnValue_1) goto L00FB
+  L0082: CallFunc_Map_IsEmpty_ReturnValue = Default__BlueprintMapLibrary.BlueprintMapLibrary.Map_IsEmpty(self.SolvedPuzzleStates3)
+  L00B5: if not (CallFunc_Map_IsEmpty_ReturnValue) goto L012E
+  L00C3: goto L014E
+  L00C8: CheckSpecificSolvedState(self.SolvedPuzzleStates, CallFunc_CheckSpecificSolvedState_PuzzleSolved_2)
+  L00E8: if not (CallFunc_CheckSpecificSolvedState_PuzzleSolved_2) goto L0041
+  L00F6: goto L014E
+  L00FB: CheckSpecificSolvedState(self.SolvedPuzzleStates2, CallFunc_CheckSpecificSolvedState_PuzzleSolved)
+  L011B: if not (CallFunc_CheckSpecificSolvedState_PuzzleSolved) goto L0082
+  L0129: goto L014E
+  L012E: CheckSpecificSolvedState(self.SolvedPuzzleStates3, CallFunc_CheckSpecificSolvedState_PuzzleSolved_1)
+  L014E: return
+
+## function UpdateInputMode  flags=0x0C020000
+  L0000: CallFunc_GetPlayerController_ReturnValue = GameplayStatics.GetPlayerController(self, 0)
+  L001A: CallFunc_GetMousePosition_ReturnValue = CallFunc_GetPlayerController_ReturnValue.PlayerController.GetMousePosition(CallFunc_GetMousePosition_LocationX, CallFunc_GetMousePosition_LocationY)
+  L0056: CallFunc_MakeVector2D_X_ImplicitCast = CallFunc_GetMousePosition_LocationX
+  L0073: CallFunc_MakeVector2D_Y_ImplicitCast = CallFunc_GetMousePosition_LocationY
+  L0090: CallFunc_MakeVector2D_ReturnValue = MakeVector2D(CallFunc_MakeVector2D_X_ImplicitCast, CallFunc_MakeVector2D_Y_ImplicitCast)
+  L00BE: CallFunc_Distance2D_ReturnValue = Distance2D(CallFunc_MakeVector2D_ReturnValue, self.LastMousePosition)
+  L00EC: CallFunc_Greater_DoubleDouble_ReturnValue = Greater_DoubleDouble(CallFunc_Distance2D_ReturnValue, 2)
+  L0112: CallFunc_BooleanAND_ReturnValue_1 = BooleanAND(CallFunc_Greater_DoubleDouble_ReturnValue, CallFunc_GetMousePosition_ReturnValue)
+  L0138: if not (CallFunc_BooleanAND_ReturnValue_1) goto L0257
+  L0146: CallFunc_GetPlayerController_ReturnValue = GameplayStatics.GetPlayerController(self, 0)
+  L0160: CallFunc_GetMousePosition_ReturnValue = CallFunc_GetPlayerController_ReturnValue.PlayerController.GetMousePosition(CallFunc_GetMousePosition_LocationX, CallFunc_GetMousePosition_LocationY)
+  L019C: CallFunc_MakeVector2D_X_ImplicitCast = CallFunc_GetMousePosition_LocationX
+  L01B9: CallFunc_MakeVector2D_Y_ImplicitCast = CallFunc_GetMousePosition_LocationY
+  L01D6: CallFunc_MakeVector2D_ReturnValue = MakeVector2D(CallFunc_MakeVector2D_X_ImplicitCast, CallFunc_MakeVector2D_Y_ImplicitCast)
+  L0204: self.LastMousePosition = CallFunc_MakeVector2D_ReturnValue
+  L021F: CallFunc_GetGameTimeInSeconds_ReturnValue = KismetSystemLibrary.GetGameTimeInSeconds(self)
+  L023C: self.LastMouseMoveTime = CallFunc_GetGameTimeInSeconds_ReturnValue
+  L0257: CallFunc_GetGameTimeInSeconds_ReturnValue = KismetSystemLibrary.GetGameTimeInSeconds(self)
+  L0274: CallFunc_Subtract_DoubleDouble_ReturnValue = Subtract_DoubleDouble(CallFunc_GetGameTimeInSeconds_ReturnValue, self.LastStickInputTime)
+  L02A2: CallFunc_Less_DoubleDouble_ReturnValue = Less_DoubleDouble(CallFunc_Subtract_DoubleDouble_ReturnValue, 0.15)
+  L02C8: CallFunc_BooleanOR_ReturnValue = BooleanOR(CallFunc_Less_DoubleDouble_ReturnValue, bCommonInputGamepad)
+  L02EE: CallFunc_Subtract_DoubleDouble_ReturnValue_1 = Subtract_DoubleDouble(CallFunc_GetGameTimeInSeconds_ReturnValue, self.LastMouseMoveTime)
+  L031C: CallFunc_Less_DoubleDouble_ReturnValue_1 = Less_DoubleDouble(CallFunc_Subtract_DoubleDouble_ReturnValue_1, self.MousePriorityTime)
+  L0342: CallFunc_Not_PreBool_ReturnValue = Not_PreBool(CallFunc_Less_DoubleDouble_ReturnValue_1)
+  L035F: CallFunc_BooleanAND_ReturnValue = BooleanAND(CallFunc_Not_PreBool_ReturnValue, CallFunc_BooleanOR_ReturnValue)
+  L0385: SetGamepadMode(CallFunc_BooleanAND_ReturnValue)
+  L039C: return
+
+## function UserConstructionScript  flags=0x0C020800
+  L0000: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel = cast<BP_RotatiblePanelWheel_C>(self.Wheel.self.ChildActor)
+  L003A: K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel
+  L0057: if not (K2Node_DynamicCast_bSuccess) goto L00EC
+  L0065: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel.SetupWheelTextures(self.CoordinatesForWheelTextures)
+  L0092: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel.SetupStartWheelIndex(self.StartWheelIndex)
+  L00BF: K2Node_DynamicCast_AsBP_Rotatible_Panel_Wheel.SetupMaxIndex(self.MaxWheelIndex)
+  L00EC: return
