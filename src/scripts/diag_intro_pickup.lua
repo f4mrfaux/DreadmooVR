@@ -5,7 +5,7 @@
 -- carries the screen-space post-process material PPI_Screen_Droplets plus animated vignette and
 -- fringe. Hypothesis: that camera's post-process breaks the second eye in UEVR native stereo
 -- (UI/subtitles fine in both eyes, world black in the right, fixed once the pawn camera returns).
--- FIX_CINE_PP = true zeroes the cine camera's PostProcessBlendWeight while it is the view target.
+-- FIX_CINE_PP: the post-process fix moved to intro_stereo_fix.lua (headset-verified); keep false here.
 -- UE 5.6 checked: CameraComponent.h:317 PostProcessBlendWeight (Interp, BlueprintReadWrite);
 -- CineCameraActor.h:86 GetCineCameraComponent; Controller.h:250 GetViewTarget;
 -- Actor.h K2_GetActorLocation; ActorComponent.h GetOwner, IsActive.
@@ -14,7 +14,7 @@
 -- and every DrdInteractableComponent within NEAR_CM of the player, with its owner class.
 -- If the can's owner never appears, it has no interactable component the player can find.
 
-local FIX_CINE_PP = true
+local FIX_CINE_PP = false -- the fix now lives in intro_stereo_fix.lua; this script only logs
 local NEAR_CM = 600
 local SCAN_S = 1.0
 

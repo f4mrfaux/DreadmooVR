@@ -30,6 +30,7 @@ $pakFiles = @('DreadmoorVR_P.utoc','DreadmoorVR_P.ucas','DreadmoorVR_P.pak')
 $required = @($plugin) + @($pakFiles | ForEach-Object { Join-Path $pakDir $_ }) + @(
     (Join-Path $Repo 'src\scripts\m2_arms.lua'),
     (Join-Path $Repo 'src\scripts\m3_gestures.lua'),
+    (Join-Path $Repo 'src\scripts\intro_stereo_fix.lua'),
     (Join-Path $Repo 'src\data\dreadmoorvr_arms_tuning.lua'),
     (Join-Path $Repo 'profile\steamvr\dreadmoorvr_bindings_frame_controller.json')
 )

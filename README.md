@@ -31,7 +31,7 @@ headset check still to do; **Planned** = not built yet.
 | Feature | How it works | Status |
 |---|---|---|
 | Mod loads in game | Content pak, native plugin and Lua scripts load through UEVR | Confirmed (2026-11-16) |
-| Intro cutscene in both eyes | Zeroes the intro cine camera's post-process weight while it is the view (ships in `diag_intro_pickup.lua`) | Confirmed |
+| Intro cutscene in both eyes | Zeroes the intro cine camera's post-process weight while it is the view (`intro_stereo_fix.lua`) | Confirmed |
 | Head-driven view | The HMD stays on the view; gentle camera pitch/yaw smoothing (speed 8) | Confirmed with in-world targeting (2026-12-02) |
 | Tracked arms and hands | Your own arms follow the controllers; five-finger curl from the Frame's finger tracking; smoothed hand motion | Pending |
 | Point to target | Point with the index finger to pick what you interact with | Confirmed for in-world targets (2026-12-02); UI and panels pending |
