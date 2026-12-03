@@ -295,7 +295,43 @@ ui_scan.fingeraim = load_module("fingeraim")
 ui_scan.finger = { comp = nil, side = nil }
 -- Sluice panel head aim (lib/panelaim.lua): eye pose from the stereo callback, X edge from xinput.
 ui_scan.panelaim = load_module("panelaim")
-ui_scan.panel = { edge = ui_scan.panelaim.edge(), pick = nil, x_down = false, eye_pos = nil, eye_rot = nil }
+ui_scan.panel = { edge = ui_scan.panelaim.edge(), pick = nil, x_down = false, eye_pos = nil, eye_rot = nil,
+    finger_pick = nil, finger_side = nil, shown = nil }
+-- Click a panel part through its own *_Clicked behind IA_PanelElementClick's guard. how = "X" or
+-- "poke" (log text). Returns ok, err; refusals are logged here and return false, nil.
+function ui_scan.panel_click(vt, part, how)
+    local pa = ui_scan.panelaim
+    local fn_name = part and pa.click_function(part)
+    if vt == nil or fn_name == nil then log("sluice " .. how .. ": no part aimed"); return false, nil end
+    local wheel, anim -- stay nil (fail closed) when unreadable
+    pcall(function() wheel = vt.bWheelRotating end)
+    pcall(function() anim = vt.bInteractionAnimationPlaying end)
+    if not pa.can_click(wheel, anim) then
+        log("sluice " .. how .. " on " .. part .. " ignored: wheel=" .. tostring(wheel) .. " anim=" .. tostring(anim))
+        return false, nil
+    end
+    local ok, err = pcall(function() vt[fn_name](vt) end)
+    log("sluice " .. how .. " -> " .. fn_name .. (ok and " ok" or (" FAILED: " .. tostring(err))))
+    return ok, (not ok) and tostring(err) or nil
+end
+-- The pointing hand's index ray against the parts. The panel camera (PCM) carries no head
+-- rotation in panel view, so the rendered eye pose stands in for the HMD in fingeraim.to_world.
+function ui_scan.panel_finger(parts)
+    local st, fa, vr = ui_scan.panel, ui_scan.fingeraim, uevr.params.vr
+    for _, side in ipairs({ "L", "R" }) do
+        local curls, received = ui_finger_curls[side], ui_finger_received_at[side]
+        if received ~= nil and clock - received <= 0.20 and fa.pointing(curls) then
+            local hand_p, hand_q = validated_pose(side == "L" and vr.get_left_controller_index
+                or vr.get_right_controller_index)
+            local hmd_p, hmd_q = validated_hmd_pose()
+            local origin, dir = fa.to_world(st.eye_pos, st.eye_rot, hmd_p, hmd_q, hand_p, hand_q)
+            if origin ~= nil then
+                return ui_scan.panelaim.pick_ray(origin, dir, parts, st.finger_side == side and st.finger_pick or nil), side
+            end
+        end
+    end
+    return nil, nil
+end
 -- Each tick in panel view: highlight the looked-at part (SetRenderCustomDepth, PrimitiveComponent.h
 -- :2008, which PP_Outliner draws) and, on X's rising edge, call the panel's own ArrowBack_Clicked /
 -- ArrowForward_Clicked / Switch_Clicked (BlueprintCallable, no params) behind the same guard as
@@ -314,29 +350,26 @@ function ui_scan.step_panel(vt)
         end
     end
     local pick = vt ~= nil and pa.pick(st.eye_pos, st.eye_rot, parts, st.pick) or nil
-    if pick ~= st.pick then
-        if st.pick ~= nil and st.actor ~= nil then
-            local prev = st.pick
+    if pick ~= st.pick then log("sluice head aim: " .. tostring(pick)); st.pick = pick end
+    local fpick, fside = nil, nil
+    if vt ~= nil then fpick, fside = ui_scan.panel_finger(parts) end
+    if fpick ~= st.finger_pick or fside ~= st.finger_side then
+        log("sluice finger aim: " .. tostring(fpick) .. (fside and (" " .. fside) or ""))
+        st.finger_pick, st.finger_side = fpick, fside
+    end
+    -- A pointing finger owns the outline; otherwise the head does.
+    local shown = fpick or pick
+    if shown ~= st.shown then
+        if st.shown ~= nil and st.actor ~= nil then
+            local prev = st.shown
             pcall(function() st.actor[prev]:SetRenderCustomDepth(false) end)
         end
-        log("sluice head aim: " .. tostring(pick))
-        st.pick = pick
+        st.shown = shown
     end
     if vt == nil then st.edge:press(false); st.x_down = false; return end
     -- Re-assert every tick: ClearHighliths turns all three off after a click.
-    if pick ~= nil then pcall(function() vt[pick]:SetRenderCustomDepth(true) end) end
-    if not st.edge:press(st.x_down) then return end
-    local fn_name = pick and pa.click_function(pick)
-    if fn_name == nil then log("sluice X: no part under head aim"); return end
-    local wheel, anim -- stay nil (fail closed) when unreadable
-    pcall(function() wheel = vt.bWheelRotating end)
-    pcall(function() anim = vt.bInteractionAnimationPlaying end)
-    if not pa.can_click(wheel, anim) then
-        log("sluice X on " .. pick .. " ignored: wheel=" .. tostring(wheel) .. " anim=" .. tostring(anim))
-        return
-    end
-    local ok, err = pcall(function() vt[fn_name](vt) end)
-    log("sluice X -> " .. fn_name .. (ok and " ok" or (" FAILED: " .. tostring(err))))
+    if shown ~= nil then pcall(function() vt[shown]:SetRenderCustomDepth(true) end) end
+    if st.edge:press(st.x_down) then ui_scan.panel_click(vt, shown, "X") end
 end
 -- find_uobject on a widget class that is not loaded walks the whole object table: Run A
 -- (2026-12-01) measured 23 ms per miss, Run B 117 ms (98% of its 263 stalls). A widget can only
@@ -765,12 +798,14 @@ local function step_lockpick()
 end
 
 local function step_ui_poke(action)
-    local curls, received = ui_finger_curls.L, ui_finger_received_at.L
+    -- The sluice panel pokes with whichever hand is pointing at a part; everything else is left-hand.
+    local side = action == "panel" and ui_scan.panel.finger_side or "L"
+    local curls, received = ui_finger_curls[side], ui_finger_received_at[side]
     local fresh = curls ~= nil and received ~= nil and clock - received <= 0.20
     local pointing = fresh and curls.index <= 0.28 and curls.middle >= 0.55
         and curls.ring >= 0.55 and curls.pinky >= 0.55
     local vr = uevr.params.vr
-    local hand, q = validated_pose(vr.get_left_controller_index)
+    local hand, q = validated_pose(side == "R" and vr.get_right_controller_index or vr.get_left_controller_index)
     if hand == nil then
         reset_ui_poke()
         return
@@ -809,6 +844,8 @@ local function step_ui_poke(action)
                     if action == "qte_interact" then
                         ui_qte_interact_until = clock + 0.085
                         ok = true
+                    elseif action == "panel" then
+                        ok, err = ui_scan.panel_click(ui_scan.panel.actor, ui_scan.panel.finger_pick, "poke")
                     elseif action == "world_interact" then
                         local target_stable = world_target_key ~= nil and world_interact_target == world_target_key
                             and world_interact_target_since ~= nil and clock - world_interact_target_since >= 0.18
@@ -838,12 +875,13 @@ local function step_ui_poke(action)
                     if ok then
                         ui_poke_armed, ui_poke_origin, ui_poke_forward = false, hand, forward
                         local action_log = action == "qte_interact" and "UI index poke: QTE interact pulse requested"
+                            or action == "panel" and ("Sluice index poke (" .. side .. ")")
                             or action == "world_interact" and "World index poke: native TryToStartInteraction accepted for stable game target"
                             or ("UI index poke: mouse-left click queued id=" .. tostring(ui_click_serial))
                         log(action_log)
                         if action ~= "mouse" then
                             pcall(function()
-                                local source = vr.get_left_joystick_source()
+                                local source = side == "R" and vr.get_right_joystick_source() or vr.get_left_joystick_source()
                                 vr.trigger_haptic_vibration(0, 0.018, 140, 0.30, source)
                             end)
                         end
@@ -1979,7 +2017,8 @@ uevr.sdk.callbacks.on_pre_engine_tick(ui_scan.perf:wrap("tick", function(_, delt
         apply_aim(1)
         return
     end
-    local world_poke_ok, world_poke_err = pcall(step_ui_poke, "world_interact")
+    -- In the sluice panel view the poke clicks the panel part under the finger instead.
+    local world_poke_ok, world_poke_err = pcall(step_ui_poke, ui_scan.panel_view and "panel" or "world_interact")
     if not world_poke_ok then log("World interaction poke FAILED: " .. tostring(world_poke_err)) end
     local ok, err = pcall(step, pawn)
     if not ok then deactivate(); log("FAILED: " .. tostring(err)) end
@@ -2056,7 +2095,8 @@ ui_scan.step_finger = function(pawn)
     end
 end
 uevr.sdk.callbacks.on_post_engine_tick(ui_scan.perf:wrap("finger", function()
-    if not cfg.enabled or active_mode ~= "walking" or ui_scan.AIMED_TOOLS[tool] then
+    -- Panel view: the PCM is the panel camera, and the panel's own finger aim takes over.
+    if not cfg.enabled or active_mode ~= "walking" or ui_scan.AIMED_TOOLS[tool] or ui_scan.panel_view then
         ui_scan.finger.comp, ui_scan.finger.side = nil, nil
         return
     end

@@ -32,6 +32,31 @@ return {
         assert(panelaim.pick(EYE, FWD, { { name = "ArrowBack", loc = nil } }, nil) == nil)
         assert(panelaim.pick(nil, FWD, PARTS, nil) == nil)
     end,
+    ray_pick_closest_inside_finger_cone = function()
+        -- Hand 40 cm below the eye, pointing straight at ArrowForward.
+        local o = { X = 0, Y = 0, Z = -40 }
+        local t = at_deg(20)
+        local dx, dy, dz = t.X - o.X, t.Y - o.Y, t.Z - o.Z
+        local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+        assert(panelaim.pick_ray(o, { X = dx / len, Y = dy / len, Z = dz / len }, PARTS, nil) == "ArrowForward")
+    end,
+    ray_pick_nil_outside_and_keeps_previous = function()
+        -- Straight down +X from the eye: 12 deg off ArrowBack's neighbours is the test below.
+        local d = { X = math.cos(math.rad(12)), Y = math.sin(math.rad(12)), Z = 0 }
+        -- ArrowBack (1 deg) is 11 deg away, ArrowForward (20 deg) 8 deg: picks ArrowForward.
+        assert(panelaim.pick_ray(EYE, d, PARTS, nil) == "ArrowForward")
+        local d2 = { X = math.cos(math.rad(-6)), Y = math.sin(math.rad(-6)), Z = 0 }
+        -- ArrowBack 7, SwitchTrigger 12: inside the 10 deg cone only ArrowBack.
+        assert(panelaim.pick_ray(EYE, d2, PARTS, nil) == "ArrowBack")
+        local d3 = { X = math.cos(math.rad(13)), Y = math.sin(math.rad(13)), Z = 0 }
+        -- ArrowBack 12 (outside 10, inside the 14 keep), ArrowForward 7: nearest wins anyway.
+        assert(panelaim.pick_ray(EYE, d3, PARTS, "ArrowBack") == "ArrowForward")
+        local up = { X = math.cos(math.rad(12)), Y = 0, Z = math.sin(math.rad(12)) }
+        -- 12 deg above ArrowBack only: nil fresh, held when it was the pick.
+        assert(panelaim.pick_ray(EYE, up, PARTS, nil) == nil)
+        assert(panelaim.pick_ray(EYE, up, PARTS, "ArrowBack") == "ArrowBack")
+        assert(panelaim.pick_ray(nil, up, PARTS, nil) == nil)
+    end,
     click_function_per_part = function()
         assert(panelaim.click_function("ArrowBack") == "ArrowBack_Clicked")
         assert(panelaim.click_function("ArrowForward") == "ArrowForward_Clicked")
